@@ -1,3 +1,9 @@
+## November 18 Home hover spacing repair
+
+Invisible bar link targets now fill the horizontal spacing and meet between
+rotated lanes. Visible artwork, lane placement, fade timing and generator/export
+geometry remain unchanged. User acceptance is pending.
+
 # November 18 Frontify surface synchronization — layout accepted, Safari pending
 
 The local `fix/frontify-surface-sync` branch adds a versioned color-only

@@ -893,6 +893,9 @@ function syncRowVerticalLayout(rowStates, stage, bindRowFocus) {
 
   rowStates.forEach((state, index) => {
     state.element.style.top = `${rowPositions[index]}px`;
+    // Adjacent rotated lanes meet halfway through their invisible spacing.
+    state.element.style.setProperty('--marquee-hit-padding',
+      `${Math.max(0, (rowStep * Math.cos(tiltRadians) - state.element.offsetHeight) / 2) + 0.5}px`);
   });
 }
 
