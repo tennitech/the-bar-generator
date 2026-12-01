@@ -27,7 +27,7 @@
   },
   "ticker": {
     "title": "Ticker",
-    "text": "Count Ratio sets how many top ticks repeat for each bottom tick. Repeats sets how often that group appears, and Width Ratio sets the relative tick widths. The pattern does not measure time or distance."
+    "text": "Each repeat has one bottom tick. Top Ticks sets how many ticks sit above it. Bottom Span sets how far the bottom tick reaches across the top ticks and the spaces between them. The pattern does not measure time or distance."
   },
   "binary": {
     "title": "Binary",

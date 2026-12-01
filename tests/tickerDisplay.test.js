@@ -1,17 +1,19 @@
 const {
   applyTickerWidthRatioBounds,
   getTickerWidthRatioMax,
+  getTickerBottomSpan,
   setTickerWidthRatioDisplayValue
 } = require('../js/utils/tickerDisplay');
 
-describe('Ticker Width Ratio Display', () => {
+describe('Ticker Bottom Span', () => {
   test('updates the display label text from slider value', () => {
     const slider = { value: '5' };
     const display = { textContent: '' };
 
     setTickerWidthRatioDisplayValue(slider, display);
 
-    expect(display.textContent).toBe('1:5');
+    expect(display.textContent).toBe('3');
+    expect(['1', '2', '3', '4', '5'].map(getTickerBottomSpan)).toEqual([1, 1.5, 2, 2.5, 3]);
   });
 
   test('does nothing when elements are missing', () => {

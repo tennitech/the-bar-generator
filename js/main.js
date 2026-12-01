@@ -2899,7 +2899,7 @@ function setup() {
         const numericValue = parseSliderNumericInput(value, { token: 'first' });
         return numericValue === null ? null : normalizeSliderValue(tickerRatioSlider, numericValue);
       },
-      ariaLabel: 'Set ticker count ratio',
+      ariaLabel: 'Set top ticks per repeat',
       getEditorValue: () => tickerRatioDisplay ? tickerRatioDisplay.textContent.trim() : ''
     },
     {
@@ -2908,11 +2908,13 @@ function setup() {
       refreshDisplay: updateTickerWidthRatioDisplay,
       commit: () => { updateTickerWidthRatioDisplay(); updateUrlParameters(); requestUpdate(); },
       parseValue: (value) => {
-        const numericValue = parseSliderNumericInput(value, { token: 'last' });
-        return numericValue === null ? null : normalizeSliderValue(tickerWidthRatioSlider, numericValue);
+        const span = parseSliderNumericInput(value);
+        return span === null ? null : normalizeSliderValue(tickerWidthRatioSlider, 2 * span - 1);
       },
-      limitToken: 'last',
-      ariaLabel: 'Set ticker width ratio',
+      limitMessage: value => window.InputLimitFeedback.rangeMessage(
+        parseSliderNumericInput(value) ?? NaN, 1, getTickerBottomSpan(tickerWidthRatioSlider.max)
+      ),
+      ariaLabel: 'Set bottom span',
       getEditorValue: () => tickerWidthRatioDisplay ? tickerWidthRatioDisplay.textContent.trim() : ''
     },
     {
@@ -3230,7 +3232,7 @@ function updateTickerDisplay() {
 function updateTickerRatioDisplay() {
   // Display the current ticker ratio slider value as ratio
   const sliderValue = parseInt(tickerRatioSlider.value);
-  tickerRatioDisplay.textContent = sliderValue + ':1';
+  tickerRatioDisplay.textContent = String(sliderValue);
   applyTickerWidthRatioBounds(tickerRatioSlider, tickerWidthRatioSlider);
   setTickerWidthRatioDisplayValue(tickerWidthRatioSlider, tickerWidthRatioDisplay);
 }

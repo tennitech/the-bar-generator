@@ -1,3 +1,24 @@
+# December 1 Ticker span and resting edges
+
+The resting frame now includes only spaces between top ticks. This places
+the first and last top tick at the bar viewport edges in the preview, SVG,
+PNG and the first GIF frame. Motion travels one repeat at the same pitch,
+with natural clipping and gaps as the ticks move. Export padding and the
+official bar viewport are preserved.
+
+Top Ticks says how many top ticks sit over each bottom tick. Bottom Span
+uses the same count so a span of 3 reaches the third top tick. Half steps
+include the next space. Saved URLs and snapshots retain their stored width
+values and render the equivalent span. The bottom ticks remain individually
+countable and the rows meet and start aligned on the left in each repeat.
+In-app keyboard and visual checks covered the reproduced settings.
+Chromium and WebKit verified saved widths, header edges, and downloaded
+SVG and PNG. The first of 31 decoded GIF frames reached both viewport
+edges. The remaining frames stayed inside the viewport as the ticks moved.
+After the local handoff for `1e16aa0`, the owner requested “make this
+live in prod” on December 1, accepting this revision for release. Safari
+app testing remains pending.
+
 # December 1 Ticker count and width ratios
 
 Issue #217 reported that count ratios above 2:1 looked incorrect. At 14

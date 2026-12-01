@@ -3,54 +3,67 @@
   "reviewedOn": "2026-12-01",
   "reviewer": "OpenAI GPT-6 via Codex desktop (implementation, testing and self-review)",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "838d7be5155628796b16bb1d477f404de1362e269c11a3cb10279477b14a8d5f",
+  "changeFingerprint": "e96915faf64039f33afb8efb00ce21e519751e1c6569190cf80013e53bbafc4f",
   "areas": {
     "foundations": {
       "status": "reviewed",
-      "rationale": "One count-dependent geometric rule preserves individually countable bottom ticks and the owner-requested alignment.",
       "sources": [
         "home",
         "about-our-brand",
         "who-we-are"
-      ]
+      ],
+      "rationale": "The two controls explain what each repeat draws. The resting edges come from placing whole top ticks and their interior spaces in the fixed viewport."
     },
     "copy": {
       "status": "reviewed",
-      "rationale": "The ratio hints and Ticker documentation explain the actual count and width relationship. The width hint describes why the maximum is bounded.",
       "sources": [
         "naming-conventions",
         "voice-tone"
-      ]
+      ],
+      "rationale": "Top Ticks gives the count in one repeat. Bottom Span uses the same units and explains coverage of spaces and half steps."
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "Width uses an accessible native range and fixed value state at 1:1 count. In-app arrow, Home and End inputs showed focus and correct bounds. Chromium and WebKit measured the new hint at 9.12:1 on Gray on Black. The shared shell version keeps the controls and model synchronized across routes.",
       "sources": [
         "design-principles",
         "color",
         "typography",
         "pattern"
-      ]
+      ],
+      "rationale": "Native range and numeric editing support whole and half spans. The number, accessibility text and default feedback use the same units. The new hint has 7.17:1 contrast in Black on White."
     },
     "bar-and-exports": {
       "status": "reviewed",
-      "rationale": "The bottom tick has a maximum width of 2N minus 1 top tick widths in a 2N repeat. Neighboring bottom ticks stay separate while the two rows touch and share left edges. The official viewport, letterforms, and palette are retained.",
       "sources": [
         "logo-system",
         "the-bar",
         "color",
         "pattern"
-      ]
+      ],
+      "rationale": "A common phase-independent pitch lays out the resting row across the viewport and travels one full repeat during Loop. The pattern remains primitive rectangles, with touching and left-aligned subrows, fixed mark dimensions, natural moving gaps and viewport clipping."
     },
     "media": {
-      "status": "not-applicable",
-      "sources": [],
-      "rationale": "The final change against main adds explanatory copy and geometry regression coverage. Image assets, media, and institutional asset permissions are outside the change."
+      "status": "reviewed",
+      "sources": [
+        "photography",
+        "video",
+        "spirit-marks",
+        "seal",
+        "email-signature",
+        "inspiration-gallery-1"
+      ],
+      "rationale": "Three existing generated Home SVG samples are recaptured from the resting geometry. No photographs, external illustration, video, seal, spirit mark or email application is involved."
     },
     "assets-and-approvals": {
-      "status": "not-applicable",
-      "sources": [],
-      "rationale": "The final change against main adds explanatory copy and geometry regression coverage. Image assets, media, and institutional asset permissions are outside the change."
+      "status": "reviewed",
+      "sources": [
+        "logo-system",
+        "the-bar",
+        "typography",
+        "seal",
+        "spirit-marks"
+      ],
+      "rationale": "The recaptured Home samples are original project rectangle geometry under the existing marquee capture record. The existing institutional asset permissions remain open."
     },
     "governance": {
       "status": "not-applicable",
@@ -72,43 +85,43 @@
       "B09",
       "B10"
     ],
-    "disposition": "Existing B01–B10 remain open. The bound uses the established rectangles, viewport and color combinations."
+    "disposition": "B01–B10 stay open. This change defines a resting tick layout within the existing fixed viewport. Moving frames keep a constant pitch and use the existing natural clipping rule."
   },
   "requiresFormalApproval": false,
-  "approvalStatus": "not-required-for-local-ticker-ratio-bound",
-  "approvalRationale": "The local repair defines widths for an existing rectangle pattern and uses the existing color combinations. The scope excludes formal library submission and new institutional assets.",
+  "approvalStatus": "not-required-for-local-ticker-layout-and-control",
+  "approvalRationale": "The local repair uses existing primitive geometry and original generated samples. The scope has no formal library submission or new institutional asset.",
   "approvalEvidence": "Formal institutional approval is not asserted.",
-  "publicationScope": "Owner-authorized Ticker ratio release to the public tennitech/the-bar-generator repository and GitHub Pages. Release preparation changes only the review and project-status documentation from the accepted 6a2952c behavior. Safari app verification is pending.",
+  "publicationScope": "Owner-authorized release of Ticker span controls, resting edges and regenerated Home SVGs to tennitech/the-bar-generator and GitHub Pages. Runtime and asset files retain the accepted 1e16aa0 state.",
   "checks": [
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "All 1,286 tests in 106 suites passed. Ticker checks cover bounds and fixed state, geometry at rest and in motion, and legacy links. Routed shell cache keys are synchronized."
+      "evidence": "1,287 Jest tests in 106 suites passed, including exact phase-zero and full-period wrap equality, resting edges and whole/half span display."
     },
     {
       "name": "brand-policy",
       "result": "passed",
-      "evidence": "Applicable full captured pages and asset records reviewed. The guard verifies source integrity and the fingerprint for this change."
+      "evidence": "Applicable full captured sources, geometry, export and asset records reviewed. The guard verifies source integrity and the final diff fingerprint."
     },
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "At 14 repeats and 5:1 count, the in-app browser recovered the old 1:10 width to 1:9 and showed bottom gaps with the rows touching. Keyboard Home and End verified fixed 1:1 width and the adjustable 1:9 maximum. Chromium and WebKit verified all five limits, both old snapshot states, Reset, reduced-motion startup and 9.12:1 hint contrast."
+      "evidence": "The visible in-app Black on White preview was checked at five repeats and four top ticks. Arrow input showed a 1.5 span, direct entry selected span 4, and Loop on and off were inspected with visible focus. Chromium and WebKit also verified legacy restoration and reduced-motion startup at 1569 by 990. The width hint measured 7.17:1."
     },
     {
       "name": "preview-export-parity",
       "result": "passed",
-      "evidence": "In-app visual review showed touching left alignment and gaps between bottom ticks. Downloaded SVG and decoded PNG in Chromium and WebKit showed 70 top and 14 bottom ticks, with the SVG gap exactly one top tick width at the maximum. All 31 decoded Chromium GIF frames retained contact and separate bottom ticks. The three Home samples matched existing captures."
+      "evidence": "In-app paused preview and Chromium/WebKit header buffers reached both edges. Actual SVG and decoded PNG in both engines contained 20 top and five bottom ticks, with the top row filling the fixed width and the original export padding retained. Independently decoded 31 Chromium GIF frames, with edge contact in the first and fixed containment through motion. All three generated Home samples matched WebKit captures."
     },
     {
       "name": "Safari-device",
       "result": "pending",
-      "evidence": "Playwright WebKit passed legacy recovery, controls, and still-file verification. Safari app validation is pending."
+      "evidence": "Playwright WebKit passed preview controls, legacy restore and still exports. Safari app and physical-device testing are pending."
     },
     {
       "name": "user acceptance",
       "result": "passed",
-      "evidence": "After the in-app preview handoff for local revision 6a2952c, the owner exercised the preview with a 5:1 count and 1:9 width and requested “make this live in prod” on December 1. Individual manual test steps were not itemized. The release record leaves the accepted runtime unchanged."
+      "evidence": "After handoff of local revision 1e16aa0, the preview was exercised at 10 repeats, 5 Top Ticks and Bottom Span 5, and the owner requested “make this live in prod” on December 1. Individual manual steps were not itemized. Release preparation changes only documentation."
     }
   ]
 }
