@@ -829,6 +829,7 @@ function activateSliderValueEditor(config) {
 
   const input = document.createElement('input');
   input.type = 'text';
+  input.maxLength = 32;
   input.className = 'slider_value-input';
   input.autocomplete = 'off';
   input.spellcheck = false;
