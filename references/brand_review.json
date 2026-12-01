@@ -3,11 +3,11 @@
   "reviewedOn": "2026-12-01",
   "reviewer": "OpenAI GPT-6 via Codex desktop (implementation, testing and self-review)",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "e1f1aff0c677ebe7fcef39858e7ccdba80820d6a6084dfb0fb268fa1dae841d4",
+  "changeFingerprint": "92e20e2f2de681ffd176030381fc150a5330b61c24b97dc5f4c3c355cdfb8859",
   "areas": {
     "foundations": {
       "status": "reviewed",
-      "rationale": "The Count Ratio hint explains how to read the repeating pattern. The owner confirmed that the intended geometry uses touching rows with a common left edge.",
+      "rationale": "One count-dependent geometric rule preserves individually countable bottom ticks and the owner-requested alignment.",
       "sources": [
         "home",
         "about-our-brand",
@@ -16,7 +16,7 @@
     },
     "copy": {
       "status": "reviewed",
-      "rationale": "The Count Ratio hint and About Ticker explain the selected number of top ticks per bottom tick using the existing control names and implemented rule.",
+      "rationale": "The ratio hints and Ticker documentation explain the actual count and width relationship. The width hint describes why the maximum is bounded.",
       "sources": [
         "naming-conventions",
         "voice-tone"
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "The visible hint uses the established control-hint style and describes the native range input. Keyboard focus and range changes were verified in the in-app browser. The hint measured 9.12:1 in Gray on Black in Chromium and WebKit.",
+      "rationale": "Width uses an accessible native range and fixed value state at 1:1 count. In-app arrow, Home and End inputs showed focus and correct bounds. Chromium and WebKit measured the new hint at 9.12:1 on Gray on Black. The shared shell version keeps the controls and model synchronized across routes.",
       "sources": [
         "design-principles",
         "color",
@@ -34,7 +34,7 @@
     },
     "bar-and-exports": {
       "status": "reviewed",
-      "rationale": "The branch restores the original touching geometry with a common left edge in each repeat. Shared preview and export renderer files match main byte for byte. The fixed viewport, letterforms, motion timing, clear space and Home samples use the baseline assets and code.",
+      "rationale": "The bottom tick has a maximum width of 2N minus 1 top tick widths in a 2N repeat. Neighboring bottom ticks stay separate while the two rows touch and share left edges. The official viewport, letterforms, and palette are retained.",
       "sources": [
         "logo-system",
         "the-bar",
@@ -72,18 +72,18 @@
       "B09",
       "B10"
     ],
-    "disposition": "B01–B10 remain open. This clarification uses the baseline primitive bar geometry and documented picker choices."
+    "disposition": "Existing B01–B10 remain open. The bound uses the established rectangles, viewport and color combinations."
   },
   "requiresFormalApproval": false,
-  "approvalStatus": "not-required-for-local-ticker-control-clarification",
-  "approvalRationale": "This local application change explains the existing control and adds regression coverage. It does not submit artwork to the official library or introduce a special mark or external asset.",
+  "approvalStatus": "not-required-for-local-ticker-ratio-bound",
+  "approvalRationale": "The local repair defines widths for an existing rectangle pattern and uses the existing color combinations. The scope excludes formal library submission and new institutional assets.",
   "approvalEvidence": "Formal institutional approval is not asserted.",
   "publicationScope": "Local branch and preview for issue #217. User review and Safari app verification are pending.",
   "checks": [
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "All 1,286 tests in 106 Jest suites passed. The five Ticker ratio cases verify counts, contact and shared left edges in still and moving geometry."
+      "evidence": "All 1,286 tests in 106 suites passed. Ticker checks cover bounds and fixed state, geometry at rest and in motion, and legacy links. Routed shell cache keys are synchronized."
     },
     {
       "name": "brand-policy",
@@ -93,22 +93,22 @@
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Reopened the reported Gray on Black route in the in-app browser, checked visible focus and arrow-key changes from 3:1 through 5:1, and verified the paused preview at 3:1. Chromium and WebKit confirmed the hint is linked to the range control and measured 9.12:1 text contrast."
+      "evidence": "At 14 repeats and 5:1 count, the in-app browser recovered the old 1:10 width to 1:9 and showed bottom gaps with the rows touching. Keyboard Home and End verified fixed 1:1 width and the adjustable 1:9 maximum. Chromium and WebKit verified all five limits, both old snapshot states, Reset, reduced-motion startup and 9.12:1 hint contrast."
     },
     {
       "name": "preview-export-parity",
       "result": "passed",
-      "evidence": "The in-app preview showed touching rows starting flush left when paused. Actual SVG downloads in Chromium and WebKit had 42 top ticks and 14 bottom ticks with touching, left-aligned repeats. PNG and GIF rendering code and generated Home samples match main. PNG and GIF were not re-exported for this copy-only revision against main."
+      "evidence": "In-app visual review showed touching left alignment and gaps between bottom ticks. Downloaded SVG and decoded PNG in Chromium and WebKit showed 70 top and 14 bottom ticks, with the SVG gap exactly one top tick width at the maximum. All 31 decoded Chromium GIF frames retained contact and separate bottom ticks. The three Home samples matched existing captures."
     },
     {
       "name": "Safari-device",
       "result": "pending",
-      "evidence": "Playwright WebKit checked the hint and downloaded SVG. Safari app and physical-device verification are pending."
+      "evidence": "Playwright WebKit passed legacy recovery, controls, and still-file verification. Safari app validation is pending."
     },
     {
       "name": "user acceptance",
       "result": "pending",
-      "evidence": "The owner requested that the rows touch and share a left edge after reviewing two alternate layouts. Acceptance of the left-aligned revision is pending."
+      "evidence": "The owner requested consistent ratio logic after reviewing earlier versions. Acceptance of this revision is pending."
     }
   ]
 }

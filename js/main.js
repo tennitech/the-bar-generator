@@ -822,7 +822,7 @@ function commitSliderValueEditor(config) {
 }
 
 function activateSliderValueEditor(config) {
-  if (!config || !config.display || !config.slider || config.editorInput) return;
+  if (!config || !config.display || !config.slider || config.slider.disabled || config.editorInput) return;
 
   const valueGroup = config.display.parentElement;
   if (!valueGroup) return;
@@ -880,10 +880,11 @@ function registerSliderValueEditor(config) {
   if (!config || !config.display || !config.slider) return;
 
   window.ParameterControls.prepareSliderValueLabel(config.display);
-  config.display.classList.add('slider_value-display');
-  config.display.tabIndex = 0;
+  config.display.classList.add(config.slider.disabled ? 'slider_value-text' : 'slider_value-display');
+  config.display.tabIndex = config.slider.disabled ? -1 : 0;
   config.display.setAttribute('role', 'button');
-  config.display.setAttribute('title', 'Click to enter a value');
+  if (config.slider.disabled) config.display.setAttribute('aria-disabled', 'true');
+  config.display.setAttribute('title', config.slider.disabled ? 'This value is fixed' : 'Click to enter a value');
   if (config.ariaLabel) {
     config.display.setAttribute('aria-label', config.ariaLabel);
   }
@@ -1246,6 +1247,7 @@ function resetStyleParameters(style) {
     case 'ticker':
       if (tickerSlider) tickerSlider.value = 34;
       if (tickerRatioSlider) tickerRatioSlider.value = 2;
+      applyTickerWidthRatioBounds(tickerRatioSlider, tickerWidthRatioSlider);
       if (tickerWidthRatioSlider) tickerWidthRatioSlider.value = 2;
       if (tickerSpeedSlider) tickerSpeedSlider.value = getDefaultLoopSpeed('ticker');
       if (tickerReverseToggle) tickerReverseToggle.checked = false;
@@ -5770,6 +5772,7 @@ function applyUrlParameters() {
   if (tickerRatioSlider) {
     tickerRatioSlider.value = params.tickerRatio;
   }
+  applyTickerWidthRatioBounds(tickerRatioSlider, tickerWidthRatioSlider);
   if (tickerWidthRatioSlider) {
     tickerWidthRatioSlider.value = params.tickerWidthRatio;
   }

@@ -1,15 +1,22 @@
-# December 1 Ticker count ratio clarification
+# December 1 Ticker count and width ratios
 
-Issue #217 reports that ratios above 2:1 look incorrect. At 14 repeats and
-3:1, the bar contains 42 top ticks and 14 bottom ticks at rest. The first
-top tick and bottom tick in each repeat touch, share a left edge, and can
-look like a single mark. The owner asked to retain that arrangement after
-reviewing versions with a gap and a horizontal offset. The resulting bar,
-motion, exports, and Home samples use the original geometry. The Count
-Ratio control and About Ticker explain that the ratio counts top ticks per
-bottom tick. Regression tests cover counts, contact, and alignment across
-all supported ratios. Final user acceptance and Safari app testing are
-pending.
+Issue #217 reported that count ratios above 2:1 looked incorrect. At 14
+repeats and 3:1, there are 42 top ticks and 14 bottom ticks at rest. The first
+top tick and bottom tick in each repeat touch and share a left edge, as
+requested by the owner. The controls explain that both ratios read top to
+bottom.
+
+Each top tick and its following space have equal widths. For N top ticks,
+a repeat spans 2N top tick widths. A bottom tick may use at most 2N − 1
+widths, leaving one full top tick width between adjacent bottom ticks at
+the maximum. The width setting is fixed at 1:1 when Count Ratio is 1:1.
+Older URLs and saved configurations that used 1:2 width at 1:1 count or
+1:10 width at 5:1 count load at the nearest allowed width. The same bound
+applies to preview, header and export geometry. All three Home samples
+match existing captures. Chromium and WebKit verified legacy restoration,
+keyboard bounds, Reset, reduced motion, and downloaded SVG and PNG. All 31
+decoded Chromium GIF frames retained contact across rows and separate
+bottom ticks. Final user acceptance and Safari app testing are pending.
 
 # November 18 Frontify surface synchronization — layout accepted, Safari pending
 

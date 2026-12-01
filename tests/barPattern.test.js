@@ -102,11 +102,11 @@ function getTickerRectBoundsViolations(rects, barStartX = 0, barY = 0, exactBarW
 
 function getAllowedTickerWidthRatioMax(countRatio) {
   return {
-    1: 2,
+    1: 1,
     2: 3,
     3: 5,
     4: 7,
-    5: 10
+    5: 9
   }[countRatio];
 }
 
@@ -283,7 +283,7 @@ describe('createBarPatternSVG', () => {
     expect(numeric).toContain('<path');
   });
 
-  test('clips ticker SVG rectangles to the visible ticker pattern bounds for wide bottom ticks', () => {
+  test('caps oversized bottom ticks in Ticker geometry and SVG', () => {
     const geometry = createTickerPatternGeometry({
       exactBarWidth: 500,
       barHeight: 36,
@@ -311,6 +311,10 @@ describe('createBarPatternSVG', () => {
     }));
 
     expectTickerRectsInsideBar(rects);
+    expect(geometry.bottomTickWidth).toBeCloseTo(geometry.topTickWidth);
+    const bottom = rects.filter(rect => rect.y === 18);
+    expect(bottom).toHaveLength(34);
+    expect(bottom[0].width).toBeCloseTo(geometry.topTickWidth);
     expect(Math.max(...rects.map((rect) => rect.x + rect.width))).toBeCloseTo(geometry.patternEndX);
     expect(geometry.patternEndX).toBe(500);
   });
@@ -318,7 +322,9 @@ describe('createBarPatternSVG', () => {
   test.each([1, 2, 3, 4, 5])('keeps the %i:1 ticker repeat left-aligned and touching', ratio => {
     const options = { barY: 4, barHeight: 36, exactBarWidth: 500, tickerRepeats: 14, tickerRatio: ratio };
     for (const loopOffsetX of [undefined, 0, 1.25]) {
-      const geometry = createTickerPatternGeometry({ ...options, loopOffsetX });
+      // A legacy or direct input above the new limit still leaves a full tick-width gap.
+      const geometry = createTickerPatternGeometry({ ...options, tickerWidthRatio: 2 * ratio, loopOffsetX });
+      expect(geometry.repeatWidth - geometry.bottomTickWidth).toBeCloseTo(geometry.topTickWidth);
       const top = geometry.rects.filter(rect => rect.row === 'top');
       const bottom = geometry.rects.filter(rect => rect.row === 'bottom');
 
