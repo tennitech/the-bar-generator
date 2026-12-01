@@ -77,9 +77,14 @@ test('Ticker validates width against the restored count ratio rather than the pr
   global.getTickerWidthRatioMax = require('../js/utils/tickerDisplay').getTickerWidthRatioMax;
   const manifest = { 'ticker-ratio-slider': {type:'range',min:1,max:5,step:1}, 'ticker-width-ratio-slider': {type:'range',min:1,max:3,step:1} };
   try {
-    const state = {v:1,controls:{'ticker-ratio-slider':'5','ticker-width-ratio-slider':'10'}};
-    expect(decodeState(encodeState(state,manifest),manifest).controls['ticker-width-ratio-slider']).toBe('10');
+    const state = {v:1,controls:{'ticker-ratio-slider':'5','ticker-width-ratio-slider':'9'}};
+    expect(decodeState(encodeState(state,manifest),manifest).controls['ticker-width-ratio-slider']).toBe('9');
     expect(() => encodeState({...state,controls:{...state.controls,'ticker-ratio-slider':'2'}},manifest)).toThrow(/out-of-range/);
+    for (const [count, oldWidth, width] of [['1', '2', '1'], ['5', '10', '9']]) {
+      const controls = { 'ticker-ratio-slider': count, 'ticker-width-ratio-slider': oldWidth };
+      const oldLink = '#bar=' + Buffer.from(JSON.stringify({ v: 1, controls })).toString('base64url');
+      expect(decodeState(oldLink, manifest).controls).toEqual({ ...controls, 'ticker-width-ratio-slider': width });
+    }
   } finally {
     if (previous === undefined) delete global.getTickerWidthRatioMax;
     else global.getTickerWidthRatioMax = previous;

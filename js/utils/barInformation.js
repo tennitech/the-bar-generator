@@ -27,7 +27,7 @@
   },
   "ticker": {
     "title": "Ticker",
-    "text": "Two rows of repeating ticks shift against each other. Adjust spacing and width ratios to change their alignment. The pattern does not measure time or distance."
+    "text": "Count Ratio sets how many top ticks repeat for each bottom tick. Repeats sets how often that group appears, and Width Ratio sets the relative tick widths. The pattern does not measure time or distance."
   },
   "binary": {
     "title": "Binary",

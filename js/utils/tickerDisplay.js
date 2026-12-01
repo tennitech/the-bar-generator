@@ -1,28 +1,15 @@
-function getTickerWidthRatioMax(countRatio) {
-  const ratio = parseInt(countRatio, 10);
-
-  switch (ratio) {
-    case 1:
-      return 2;
-    case 2:
-      return 3;
-    case 4:
-      return 7;
-    case 5:
-      return 10;
-    case 3:
-    default:
-      return 5;
-  }
-}
+const resolveTickerWidthRatioMax = typeof module !== 'undefined' && module.exports
+  ? require('./barPattern').getTickerWidthRatioMax
+  : window.getTickerWidthRatioMax;
 
 function applyTickerWidthRatioBounds(countRatioElement, widthRatioElement) {
   if (!widthRatioElement) {
     return;
   }
 
-  const max = getTickerWidthRatioMax(countRatioElement ? countRatioElement.value : 3);
-  widthRatioElement.max = `${max}`;
+  const max = resolveTickerWidthRatioMax(countRatioElement?.value);
+  widthRatioElement.max = String(max);
+  widthRatioElement.disabled = max === 1;
 
   const currentValue = parseInt(widthRatioElement.value, 10);
   if (!Number.isFinite(currentValue) || currentValue < 1) {
@@ -39,18 +26,24 @@ function setTickerWidthRatioDisplayValue(sliderElement, displayElement) {
 
   const sliderValue = parseInt(sliderElement.value, 10);
   displayElement.textContent = `1:${sliderValue}`;
+  if (displayElement.getAttribute?.('role') === 'button') {
+    displayElement.tabIndex = sliderElement.disabled ? -1 : 0;
+    displayElement.setAttribute('aria-disabled', String(sliderElement.disabled));
+    displayElement.setAttribute('title', sliderElement.disabled ? 'Equal widths at 1:1 count' : 'Click to enter a value');
+    displayElement.classList.toggle('slider_value-text', sliderElement.disabled);
+    displayElement.classList.toggle('slider_value-display', !sliderElement.disabled);
+  }
 }
 
 if (typeof window !== 'undefined') {
   window.applyTickerWidthRatioBounds = applyTickerWidthRatioBounds;
-  window.getTickerWidthRatioMax = getTickerWidthRatioMax;
   window.setTickerWidthRatioDisplayValue = setTickerWidthRatioDisplayValue;
 }
 
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     applyTickerWidthRatioBounds,
-    getTickerWidthRatioMax,
+    getTickerWidthRatioMax: resolveTickerWidthRatioMax,
     setTickerWidthRatioDisplayValue
   };
 }

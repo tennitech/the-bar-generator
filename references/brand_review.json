@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "reviewedOn": "2026-11-18",
-  "reviewer": "OpenAI GPT-6 via Codex desktop, reconciliation and self-review; original gpt-6.1-sol review retained in Git history",
+  "reviewedOn": "2026-12-01",
+  "reviewer": "OpenAI GPT-6 via Codex desktop (implementation, testing and self-review)",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "63fe813c6ca6636abc9478229cff2f66d3fbe8967c12699cc8cfef865613ef4d",
+  "changeFingerprint": "838d7be5155628796b16bb1d477f404de1362e269c11a3cb10279477b14a8d5f",
   "areas": {
     "foundations": {
       "status": "reviewed",
-      "rationale": "Propagates real existing display surfaces to the embedding host without unsupported branding claims.",
+      "rationale": "One count-dependent geometric rule preserves individually countable bottom ticks and the owner-requested alignment.",
       "sources": [
         "home",
         "about-our-brand",
@@ -16,7 +16,7 @@
     },
     "copy": {
       "status": "reviewed",
-      "rationale": "Contributor documentation distinguishes implementation, automated checks, user acceptance and production validation.",
+      "rationale": "The ratio hints and Ticker documentation explain the actual count and width relationship. The width hint describes why the maximum is bounded.",
       "sources": [
         "naming-conventions",
         "voice-tone"
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "Reports existing computed surfaces without new palette values, typography, patterns or controls. Current-Mac in-app Chromium loaded Home, navigated to the generator and returned Home; physical Safari and updated production wrapper checks remain pending.",
+      "rationale": "Width uses an accessible native range and fixed value state at 1:1 count. In-app arrow, Home and End inputs showed focus and correct bounds. Chromium and WebKit measured the new hint at 9.12:1 on Gray on Black. The shared shell version keeps the controls and model synchronized across routes.",
       "sources": [
         "design-principles",
         "color",
@@ -34,7 +34,7 @@
     },
     "bar-and-exports": {
       "status": "reviewed",
-      "rationale": "The color-only bridge is isolated from logo geometry, render state, text input, scientific models and export generation. No export pixels or files are transmitted.",
+      "rationale": "The bottom tick has a maximum width of 2N minus 1 top tick widths in a 2N repeat. Neighboring bottom ticks stay separate while the two rows touch and share left edges. The official viewport, letterforms, and palette are retained.",
       "sources": [
         "logo-system",
         "the-bar",
@@ -44,17 +44,17 @@
     },
     "media": {
       "status": "not-applicable",
-      "rationale": "No change to media, assets, licensing, source captures or governance policy.",
-      "sources": []
+      "sources": [],
+      "rationale": "The final change against main adds explanatory copy and geometry regression coverage. Image assets, media, and institutional asset permissions are outside the change."
     },
     "assets-and-approvals": {
       "status": "not-applicable",
-      "rationale": "No change to media, assets, licensing, source captures or governance policy.",
-      "sources": []
+      "sources": [],
+      "rationale": "The final change against main adds explanatory copy and geometry regression coverage. Image assets, media, and institutional asset permissions are outside the change."
     },
     "governance": {
       "status": "not-applicable",
-      "rationale": "No change to media, assets, licensing, source captures or governance policy.",
+      "rationale": "This repair uses the dated captures and existing review gate. It does not change guidance, captured material or policy enforcement.",
       "sources": []
     }
   },
@@ -72,43 +72,43 @@
       "B09",
       "B10"
     ],
-    "disposition": "Existing B01\u2013B10 questions remain open; the handshake does not add or expand their disputed treatments."
+    "disposition": "Existing B01–B10 remain open. The bound uses the established rectangles, viewport and color combinations."
   },
   "requiresFormalApproval": false,
-  "approvalStatus": "not-required-for-color-only-host-handshake",
-  "approvalRationale": "Only existing computed UI colors are sent to a trusted direct parent; no artwork, media, fonts, palette options or permission changes.",
-  "approvalEvidence": "No formal institutional approval claimed.",
-  "publicationScope": "Owner-requested release of the paired layout and surface-color feature after accepted local preview. Physical Safari verification remains pending.",
+  "approvalStatus": "not-required-for-local-ticker-ratio-bound",
+  "approvalRationale": "The local repair defines widths for an existing rectangle pattern and uses the existing color combinations. The scope excludes formal library submission and new institutional assets.",
+  "approvalEvidence": "Formal institutional approval is not asserted.",
+  "publicationScope": "Owner-authorized Ticker ratio release to the public tennitech/the-bar-generator repository and GitHub Pages. Release preparation changes only the review and project-status documentation from the accepted 6a2952c behavior. Safari app verification is pending.",
   "checks": [
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "After integrating main 1e6f67e: npm test -- --runInBand passed the brand guard and all 1,281 Jest tests in 106 suites. Companion wrapper: 10 node tests, TypeScript and local production build passed; ESLint zero errors and one preexisting warning. Frontify manifest/dry run blocked by account policy after successful OAuth login."
+      "evidence": "All 1,286 tests in 106 suites passed. Ticker checks cover bounds and fixed state, geometry at rest and in motion, and legacy links. Routed shell cache keys are synchronized."
     },
     {
       "name": "brand-policy",
       "result": "passed",
-      "evidence": "Applicable captured source pages reviewed, source hashes/fingerprint checked by scripts/checkBrandPolicy.js; rendered-ui evidence is the user report, not an agent browser pass."
+      "evidence": "Applicable full captured pages and asset records reviewed. The guard verifies source integrity and the fingerprint for this change."
     },
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "User accepted paired local layout at transferred commit 76a7a13 on November 18. Current-Mac in-app Chromium visually inspected Home, loaded generator and returned Home; white generator top surface/light scheme confirmed. No physical Safari pass. Runtime/test blob hashes match the transferred patch; only current-main HTML cache keys and additive documentation reconciled."
+      "evidence": "At 14 repeats and 5:1 count, the in-app browser recovered the old 1:10 width to 1:9 and showed bottom gaps with the rows touching. Keyboard Home and End verified fixed 1:1 width and the adjustable 1:9 maximum. Chromium and WebKit verified all five limits, both old snapshot states, Reset, reduced-motion startup and 9.12:1 hint contrast."
     },
     {
       "name": "preview-export-parity",
-      "result": "not-applicable",
-      "evidence": "Only existing computed UI colors are transmitted. Renderer, geometry, export generation, export payloads and permissions are unchanged."
-    },
-    {
-      "name": "user acceptance",
       "result": "passed",
-      "evidence": "User accepted paired local layout at transferred commit 76a7a13 and authorized release in the continuation request. Current-main reconciliation preserves identical surface-handshake runtime/test blobs and newer main behavior."
+      "evidence": "In-app visual review showed touching left alignment and gaps between bottom ticks. Downloaded SVG and decoded PNG in Chromium and WebKit showed 70 top and 14 bottom ticks, with the SVG gap exactly one top tick width at the maximum. All 31 decoded Chromium GIF frames retained contact and separate bottom ticks. The three Home samples matched existing captures."
     },
     {
       "name": "Safari-device",
       "result": "pending",
-      "evidence": "User will test iPhone Safari after release; no device or browser-toolbar visual pass claimed."
+      "evidence": "Playwright WebKit passed legacy recovery, controls, and still-file verification. Safari app validation is pending."
+    },
+    {
+      "name": "user acceptance",
+      "result": "passed",
+      "evidence": "After the in-app preview handoff for local revision 6a2952c, the owner exercised the preview with a 5:1 count and 1:9 width and requested “make this live in prod” on December 1. Individual manual test steps were not itemized. The release record leaves the accepted runtime unchanged."
     }
   ]
 }

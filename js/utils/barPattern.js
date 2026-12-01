@@ -57,7 +57,7 @@ function createNumericHeightPolygons({ digits, barStartX, barY, exactBarWidth, b
 function getTickerHeaderSampling(options = {}) {
   const repeats = normalizeTickerWholeNumber(options.tickerRepeats, 34);
   const ratio = normalizeTickerWholeNumber(options.tickerRatio, 2);
-  const widthRatio = normalizeTickerWholeNumber(options.tickerWidthRatio, 2);
+  const widthRatio = normalizeTickerWidthRatio(options.tickerWidthRatio, ratio);
   const pixelWidth = Math.max(0, Number(options.pixelWidth) || 0);
   return {
     top: { resolved: pixelWidth / (repeats * ratio) >= 3, coverage: 0.5 },
@@ -340,6 +340,15 @@ function normalizeTickerWholeNumber(value, fallback, min = 1) {
   return Math.max(min, parsed);
 }
 
+function getTickerWidthRatioMax(countRatio) {
+  // One repeat is N tick widths plus N equally wide spaces. Reserve one space.
+  return 2 * normalizeTickerWholeNumber(countRatio, 2) - 1;
+}
+
+function normalizeTickerWidthRatio(widthRatio, countRatio) {
+  return Math.min(normalizeTickerWholeNumber(widthRatio, 2), getTickerWidthRatioMax(countRatio));
+}
+
 function clipTickerRectToBar(rect, barStartX, barY, exactBarWidth, barHeight, maxX) {
   const barEndX = Number.isFinite(maxX) ? Math.min(barStartX + exactBarWidth, maxX) : barStartX + exactBarWidth;
   const barEndY = barY + barHeight;
@@ -409,7 +418,7 @@ function createTickerPatternGeometry(options = {}) {
   const barHeight = Math.max(1, Number(options.barHeight || 18));
   const tickerRepeats = normalizeTickerWholeNumber(options.tickerRepeats, 34);
   const tickerRatio = normalizeTickerWholeNumber(options.tickerRatio, 2);
-  const tickerWidthRatio = normalizeTickerWholeNumber(options.tickerWidthRatio, 2);
+  const tickerWidthRatio = normalizeTickerWidthRatio(options.tickerWidthRatio, tickerRatio);
   const halfHeight = barHeight / 2;
   const rects = [];
   const addRect = (rect, maxX) => {
@@ -423,7 +432,7 @@ function createTickerPatternGeometry(options = {}) {
     const repeatWidth = exactBarWidth / tickerRepeats;
     const topTickSpacing = repeatWidth / tickerRatio;
     const topTickWidth = topTickSpacing / 2;
-    const bottomTickWidth = Math.min(topTickWidth * tickerWidthRatio, repeatWidth);
+    const bottomTickWidth = topTickWidth * tickerWidthRatio;
     const wrappedOffset = ((options.loopOffsetX % repeatWidth) + repeatWidth) % repeatWidth;
     const drawBaseX = barStartX - wrappedOffset;
     const drawEndX = barStartX + exactBarWidth;
@@ -468,7 +477,7 @@ function createTickerPatternGeometry(options = {}) {
   const topTickWidth = exactBarWidth / ((topTicks * 2) - 1);
   const tickerSpacing = topTickWidth * 2;
   const repeatWidth = tickerSpacing * tickerRatio;
-  const bottomTickWidth = Math.min(topTickWidth * tickerWidthRatio, repeatWidth);
+  const bottomTickWidth = topTickWidth * tickerWidthRatio;
   const patternEndX = barStartX + exactBarWidth;
 
   for (let i = 0; i < topTicks; i++) {
@@ -1948,6 +1957,7 @@ if (typeof window !== 'undefined') {
   window.createPointConnectPatternGeometry = createPointConnectPatternGeometry;
   window.createRulerPatternGeometry = createRulerPatternGeometry;
   window.createTickerPatternGeometry = createTickerPatternGeometry;
+  window.getTickerWidthRatioMax = getTickerWidthRatioMax;
   window.normalizeTriangleGridSettings = normalizeTriangleGridSettings;
   window.createTriangleGridPatternGeometry = createTriangleGridPatternGeometry;
   window.createTrussPatternGeometry = createTrussPatternGeometry;
@@ -1973,6 +1983,7 @@ if (typeof module !== 'undefined' && module.exports) {
     applyWaveformEnvelope,
     generateWaveValue,
     getTickerHeaderSampling,
+    getTickerWidthRatioMax,
     createBarPatternSVG,
     createNumericHeightPolygons,
     createBinaryPatternGeometry,

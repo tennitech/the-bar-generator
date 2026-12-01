@@ -27,15 +27,15 @@
   <script src="js/utils/loopingGif.js?v=20261118-static-gradient"></script>
   <script src="js/utils/featherIcons.js?v=20261104-parameter-action-recovery"></script>
   <script src="js/utils/numericControls.js?v=20261103-save-removal"></script>
-  <script src="js/utils/shareState.js?v=20261118-retire-gradient"></script>
+  <script src="js/utils/shareState.js?v=20261201-ticker-ratios"></script>
   <script src="js/utils/randomizeHistory.js?v=20261104-parameter-action-recovery"></script>
   <script src="js/utils/musicStyle.js?v=20261111-music-score-r2"></script>
   <script src="js/utils/nucleotidePattern.js?v=20261110-input-limit-feedback"></script>
   <script src="js/utils/waveformNotes.js?v=20261111-waveform-notes-r2"></script>
   <script src="js/utils/dataGraph.js?v=20261111-data-graph-r3"></script>
   <script src="js/utils/dataGraphControls.js?v=20261111-data-graph-r3"></script>
-  <script src="js/utils/barPattern.js?v=20261118-retire-gradient"></script>
-  <script src="js/utils/tickerDisplay.js"></script>
+  <script src="js/utils/barPattern.js?v=20261201-ticker-ratios"></script>
+  <script src="js/utils/tickerDisplay.js?v=20261201-ticker-ratios"></script>
   <script src="js/utils/profanityFilter.js?v=20261103-save-removal"></script>
   <script src="js/utils/motionSpeed.js?v=20261111-quantum-studies-r2"></script>
   <script src="js/utils/sidebarSections.js?v=20261111-waveform-notes-r2"></script>
@@ -370,14 +370,16 @@
             <label for="ticker-ratio-slider" class="control-label">COUNT RATIO <span
                 id="ticker-ratio-display" data-slider-value>2:1</span></label>
             <input type="range" id="ticker-ratio-slider" data-url-parameter="tickerRatio" min="1" max="5" value="2" class="control-slider"
-              aria-label="Ticker Count Ratio">
+              aria-label="Ticker Count Ratio" aria-describedby="ticker-ratio-hint">
+            <div id="ticker-ratio-hint" class="control-hint">Top ticks per bottom tick.</div>
           </div>
 
           <div class="control slider-control">
             <label for="ticker-width-ratio-slider" class="control-label">WIDTH RATIO <span
                 id="ticker-width-ratio-display" data-slider-value>1:2</span></label>
             <input type="range" id="ticker-width-ratio-slider" data-url-parameter="tickerWidthRatio" min="1" max="3" value="2" class="control-slider"
-              aria-label="Ticker Width Ratio">
+              aria-label="Ticker Width Ratio" aria-describedby="ticker-width-ratio-hint">
+            <div id="ticker-width-ratio-hint" class="control-hint">Top width to bottom width. The maximum keeps bottom ticks separate.</div>
           </div>
           <div class="runtime_section motion_section">
             <div class="control-header">MOTION</div>
@@ -1096,13 +1098,13 @@
   <script src="js/utils/transparentGif.js?v=20261110-ring-release"></script>
   <script src="js/utils/embedSupport.js?v=20261103-save-removal"></script>
   <script src="js/utils/exportUi.js?v=20261111-quantum-studies-r2"></script>
-  <script src="js/utils/barInformation.js?v=20261118-retire-gradient"></script>
+  <script src="js/utils/barInformation.js?v=20261201-ticker-rows"></script>
   <script>BarInformation.sync();</script>
   <script src="js/utils/animationPalette.js?v=20261103-save-removal"></script>
   <script src="js/utils/secretIntro.js?v=20261103-intro-dropdown"></script>
   <script src="js/utils/keyboardShortcuts.js?v=20261111-menu-consistency"></script>
   <script src="js/utils/inputLimitFeedback.js?v=20261110-input-limit-feedback"></script>
-  <script src="js/main.js?v=20261118-retire-gradient"></script>
+  <script src="js/main.js?v=20261201-ticker-ratios"></script>
   <script src="js/utils/logoClipboard.js?v=20261110-export-composition-r2"></script>
   <script src="js/drawing.js?v=20261118-static-gradient"></script>
   <script>

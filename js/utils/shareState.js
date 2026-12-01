@@ -160,7 +160,9 @@
     const controls = {};
     for (const id of Object.keys(manifest).sort()) {
       if (!Object.hasOwn(sourceControls, id)) continue;
-      const spec = id === 'ticker-width-ratio-slider' && typeof scope.getTickerWidthRatioMax === 'function'
+      const tickerCount = id === 'ticker-width-ratio-slider' ? Number(sourceControls['ticker-ratio-slider']) : null;
+      const hasTickerLimit = tickerCount !== null && typeof scope.getTickerWidthRatioMax === 'function';
+      const spec = hasTickerLimit
         ? { ...manifest[id], max: scope.getTickerWidthRatioMax(sourceControls['ticker-ratio-slider']) }
         : manifest[id];
       const raw = sourceControls[id];
@@ -171,7 +173,11 @@
         if (typeof raw !== 'string' || !spec.options.includes(raw)) throw new Error('This share link has an unavailable option.');
         controls[id] = raw;
       } else if (spec.type === 'range' || spec.type === 'number') {
-        const number = typeof raw === 'string' && raw.trim() ? Number(raw) : NaN;
+        let number = typeof raw === 'string' && raw.trim() ? Number(raw) : NaN;
+        // Older snapshots allowed a solid bottom row at these two count ratios.
+        if (hasTickerLimit && ((tickerCount === 1 && number === 2) || (tickerCount === 5 && number === 10))) {
+          number = spec.max;
+        }
         if (!Number.isFinite(number) || number < spec.min || number > spec.max) throw new Error('This share link has an out-of-range control.');
         if (spec.step && Math.abs((number - spec.min) / spec.step - Math.round((number - spec.min) / spec.step)) > 1e-6) throw new Error('This share link has an invalid control step.');
         controls[id] = String(number);
