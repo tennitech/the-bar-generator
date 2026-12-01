@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-01",
   "reviewer": "OpenAI GPT-6 via Codex desktop (implementation, testing and self-review)",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "92e20e2f2de681ffd176030381fc150a5330b61c24b97dc5f4c3c355cdfb8859",
+  "changeFingerprint": "838d7be5155628796b16bb1d477f404de1362e269c11a3cb10279477b14a8d5f",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -78,7 +78,7 @@
   "approvalStatus": "not-required-for-local-ticker-ratio-bound",
   "approvalRationale": "The local repair defines widths for an existing rectangle pattern and uses the existing color combinations. The scope excludes formal library submission and new institutional assets.",
   "approvalEvidence": "Formal institutional approval is not asserted.",
-  "publicationScope": "Local branch and preview for issue #217. User review and Safari app verification are pending.",
+  "publicationScope": "Owner-authorized Ticker ratio release to the public tennitech/the-bar-generator repository and GitHub Pages. Release preparation changes only the review and project-status documentation from the accepted 6a2952c behavior. Safari app verification is pending.",
   "checks": [
     {
       "name": "unit-tests",
@@ -107,8 +107,8 @@
     },
     {
       "name": "user acceptance",
-      "result": "pending",
-      "evidence": "The owner requested consistent ratio logic after reviewing earlier versions. Acceptance of this revision is pending."
+      "result": "passed",
+      "evidence": "After the in-app preview handoff for local revision 6a2952c, the owner exercised the preview with a 5:1 count and 1:9 width and requested “make this live in prod” on December 1. Individual manual test steps were not itemized. The release record leaves the accepted runtime unchanged."
     }
   ]
 }

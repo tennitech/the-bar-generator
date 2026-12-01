@@ -16,7 +16,9 @@ applies to preview, header and export geometry. All three Home samples
 match existing captures. Chromium and WebKit verified legacy restoration,
 keyboard bounds, Reset, reduced motion, and downloaded SVG and PNG. All 31
 decoded Chromium GIF frames retained contact across rows and separate
-bottom ticks. Final user acceptance and Safari app testing are pending.
+bottom ticks. After the local handoff for `6a2952c`, the owner requested
+“make this live in prod” on December 1, accepting the ratio behavior for
+release. Safari app testing remains pending.
 
 # November 18 Frontify surface synchronization — layout accepted, Safari pending
 
