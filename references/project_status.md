@@ -1,3 +1,11 @@
+# December 1 text field length limits
+
+Issue #13 adds native limits of 32 characters to the preview zoom and inline
+slider editors and 4,096 to each report textarea. The numeric cap accommodates
+decimal values and formatted entries such as speed multipliers. Each report
+textarea has an explicit accessible label and a separate live description for
+limit feedback. Routed entries request the updated generator shell.
+
 # December 1 Ticker span and resting edges
 
 The resting frame now includes only spaces between top ticks. This places
