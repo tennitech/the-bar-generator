@@ -1,3 +1,17 @@
+# December 1 Ticker count ratio repair
+
+Issue #217 reports that ratios above 2:1 look incorrect. The reported 14
+repeats at 3:1 produce 42 top ticks and 14 bottom ticks at rest. An aligned top
+and bottom tick previously touched and looked like a single mark. Both rows
+now sit on either side of a gap equal to one eighth of the bar height.
+Horizontal counts, widths, positions, and loop timing use the existing math.
+The preview, header, exports, and regenerated Home samples use the shared
+geometry. The reported 3:1 setup and keyboard changes to 4:1 and 5:1 were
+checked in the in-app browser. Downloaded SVG and decoded PNG matched 42 top
+and 14 bottom ticks in Chromium and WebKit. All 31 decoded Chromium GIF frames
+kept the row gap through the loop. Physical Safari and user acceptance are
+pending.
+
 # November 18 Frontify surface synchronization — layout accepted, Safari pending
 
 The local `fix/frontify-surface-sync` branch adds a versioned color-only

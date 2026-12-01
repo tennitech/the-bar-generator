@@ -315,6 +315,27 @@ describe('createBarPatternSVG', () => {
     expect(geometry.patternEndX).toBe(500);
   });
 
+  test.each([1, 2, 3, 4, 5])('keeps the %i:1 ticker rows distinct at rest and in motion', ratio => {
+    const options = { barY: 4, barHeight: 36, exactBarWidth: 500, tickerRepeats: 14, tickerRatio: ratio };
+    for (const loopOffsetX of [undefined, 0, 1.25]) {
+      const geometry = createTickerPatternGeometry({ ...options, loopOffsetX });
+      const top = geometry.rects.filter(rect => rect.row === 'top');
+      const bottom = geometry.rects.filter(rect => rect.row === 'bottom');
+      const topRowEnd = Math.max(...top.map(rect => rect.y + rect.height));
+      const bottomRowStart = Math.min(...bottom.map(rect => rect.y));
+      expect(bottomRowStart - topRowEnd).toBe(options.barHeight / 8);
+
+      if (!loopOffsetX) {
+        expect(top).toHaveLength(options.tickerRepeats * ratio);
+        expect(bottom).toHaveLength(options.tickerRepeats);
+      } else {
+        const repeatStart = bottom[1].x;
+        const repeatEnd = repeatStart + geometry.repeatWidth;
+        expect(top.filter(rect => rect.x >= repeatStart && rect.x < repeatEnd - 1e-6)).toHaveLength(ratio);
+      }
+    }
+  });
+
   test('keeps all allowed ticker parameter combinations inside the bar and repeat bounds', () => {
     const violations = [];
 

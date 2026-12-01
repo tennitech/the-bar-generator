@@ -410,7 +410,10 @@ function createTickerPatternGeometry(options = {}) {
   const tickerRepeats = normalizeTickerWholeNumber(options.tickerRepeats, 34);
   const tickerRatio = normalizeTickerWholeNumber(options.tickerRatio, 2);
   const tickerWidthRatio = normalizeTickerWholeNumber(options.tickerWidthRatio, 2);
-  const halfHeight = barHeight / 2;
+  // Separate the two rows so an aligned pair still reads as two ticks.
+  const rowGap = barHeight / 8;
+  const rowHeight = (barHeight - rowGap) / 2;
+  const bottomRowY = barY + rowHeight + rowGap;
   const rects = [];
   const addRect = (rect, maxX) => {
     const clippedRect = clipTickerRectToBar(rect, barStartX, barY, exactBarWidth, barHeight, maxX);
@@ -441,16 +444,16 @@ function createTickerPatternGeometry(options = {}) {
           x: topTickX,
           y: barY,
           width: topTickWidth,
-          height: halfHeight,
+          height: rowHeight,
           row: 'top'
         });
       }
 
       addRect({
         x: repeatX,
-        y: barY + halfHeight,
+        y: bottomRowY,
         width: bottomTickWidth,
-        height: halfHeight,
+        height: rowHeight,
         row: 'bottom'
       });
     }
@@ -476,7 +479,7 @@ function createTickerPatternGeometry(options = {}) {
       x: barStartX + i * tickerSpacing,
       y: barY,
       width: topTickWidth,
-      height: halfHeight,
+      height: rowHeight,
       row: 'top'
     });
   }
@@ -484,9 +487,9 @@ function createTickerPatternGeometry(options = {}) {
   for (let i = 0; i < tickerRepeats; i++) {
     addRect({
       x: barStartX + i * tickerRatio * tickerSpacing,
-      y: barY + halfHeight,
+      y: bottomRowY,
       width: bottomTickWidth,
-      height: halfHeight,
+      height: rowHeight,
       row: 'bottom'
     }, patternEndX);
   }
