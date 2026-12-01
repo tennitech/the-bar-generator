@@ -3,11 +3,11 @@
   "reviewedOn": "2026-12-01",
   "reviewer": "OpenAI GPT-6 via Codex desktop (implementation, testing and self-review)",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "a7ac68954e182c0e848477fc5b9257efac8949f51671c6f0ef8b54987ff763e7",
+  "changeFingerprint": "5b1d91e85da4709480d7eabb4fae2722c0ae28b48605935bb5ad2d26a91c04a4",
   "areas": {
     "foundations": {
       "status": "reviewed",
-      "rationale": "An observable spacing change makes the selected numerical ratio visible within the existing Ticker design.",
+      "rationale": "A half-tick horizontal inset makes aligned pairs easier to read while honoring the owner’s direction to keep the rows touching.",
       "sources": [
         "home",
         "about-our-brand",
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "The in-app browser showed Gray on Black at 3:1, 4:1 and 5:1, including visible keyboard focus and paused and running previews. Gray ink against black is 12.69:1. Controls retain their existing labels, palette and typography.",
+      "rationale": "Gray on Black was inspected at 3:1, 4:1 and 5:1 in the in-app browser. Keyboard focus was visible and the preview was checked with Loop on and paused. Gray ink against black is 12.69:1. Existing labels, palette and typography are retained.",
       "sources": [
         "design-principles",
         "color",
@@ -34,7 +34,7 @@
     },
     "bar-and-exports": {
       "status": "reviewed",
-      "rationale": "An unpainted gap equal to one eighth of the bar height separates the two rectangle rows. The 250 by 18 reference viewport, letterforms, horizontal tick geometry, clear space and motion timing retain their established coordinates and rules.",
+      "rationale": "The upper ticks are inset by half their width within each repeat, while both rows meet at the midpoint. Still spacing accounts for the inset so the final top tick fits. The fixed 250 by 18 viewport, letterforms, clear space, and repeat timing stay in their established geometry.",
       "sources": [
         "logo-system",
         "the-bar",
@@ -96,7 +96,7 @@
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "All 1,286 Jest tests in 106 suites passed after updating the motion-direction test to locate the bottom tick by row. Five ratio regression cases also cover the still geometry and moving frames."
+      "evidence": "All 1,286 tests in 106 Jest suites passed. Five ratio regression cases verify counts, horizontal inset and contact in still and moving geometry. The motion-direction test confirms both directions."
     },
     {
       "name": "brand-policy",
@@ -106,12 +106,12 @@
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Verified the reported live route in the visible in-app browser, stepped through 3:1, 4:1 and 5:1 with arrow keys, saw keyboard focus, paused Loop, and visually checked the gap on the full preview and header. Chromium and WebKit also loaded the settings at 1569 by 990 with reduced motion and default Loop off."
+      "evidence": "In the visible in-app browser, verified the touching rows at the reported settings and used the keyboard to set 3:1, 4:1 and 5:1. Checked visible focus and the running and paused preview. Chromium and WebKit verified the reported setup at 1569 by 990 with reduced motion and default Loop off."
     },
     {
       "name": "preview-export-parity",
       "result": "passed",
-      "evidence": "Observed the reported separation in the in-app preview/header. In Chromium and WebKit, actual downloaded SVG and decoded PNG at the reported settings contained 42 top and 14 bottom ticks with a clear gap. Independent decode of 31 Chromium GIF frames confirmed the gap and moving ticks. All three Home samples generated in Chromium matched captures in WebKit. Chromium also confirmed two ink rows and a clear middle in the 2× device-scale header render buffer."
+      "evidence": "Browser-tested the touching geometry at 14 repeats and 3:1. Chromium and WebKit showed contact in the retina-scale header buffer and in actual downloaded SVG and decoded PNG, with 42 top and 14 bottom ticks in both still formats. Independently decoded 31 Chromium GIF frames and confirmed movement and contact. All three regenerated Home samples matched WebKit captures."
     },
     {
       "name": "Safari-device",
@@ -121,7 +121,7 @@
     {
       "name": "user acceptance",
       "result": "pending",
-      "evidence": "Preview is available for owner review. User acceptance has not been reported."
+      "evidence": "The owner requested that the rows touch after inspecting the first local revision. Acceptance of the staggered touching revision is pending."
     }
   ]
 }

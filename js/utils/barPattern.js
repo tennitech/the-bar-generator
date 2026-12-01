@@ -410,10 +410,11 @@ function createTickerPatternGeometry(options = {}) {
   const tickerRepeats = normalizeTickerWholeNumber(options.tickerRepeats, 34);
   const tickerRatio = normalizeTickerWholeNumber(options.tickerRatio, 2);
   const tickerWidthRatio = normalizeTickerWholeNumber(options.tickerWidthRatio, 2);
-  // Separate the two rows so an aligned pair still reads as two ticks.
-  const rowGap = barHeight / 8;
-  const rowHeight = (barHeight - rowGap) / 2;
-  const bottomRowY = barY + rowHeight + rowGap;
+  const rowHeight = barHeight / 2;
+  const bottomRowY = barY + rowHeight;
+  // Stagger the top row by half a top tick's width. The rows still touch,
+  // but a tick at the start of a repeat no longer shares the bottom tick's edge.
+  const topInsetInTickWidths = 0.5;
   const rects = [];
   const addRect = (rect, maxX) => {
     const clippedRect = clipTickerRectToBar(rect, barStartX, barY, exactBarWidth, barHeight, maxX);
@@ -439,7 +440,7 @@ function createTickerPatternGeometry(options = {}) {
       repeatX += repeatWidth
     ) {
       for (let tickIndex = 0; tickIndex < tickerRatio; tickIndex++) {
-        const topTickX = repeatX + tickIndex * topTickSpacing;
+        const topTickX = repeatX + tickIndex * topTickSpacing + topTickWidth * topInsetInTickWidths;
         addRect({
           x: topTickX,
           y: barY,
@@ -468,7 +469,7 @@ function createTickerPatternGeometry(options = {}) {
   }
 
   const topTicks = tickerRepeats * tickerRatio;
-  const topTickWidth = exactBarWidth / ((topTicks * 2) - 1);
+  const topTickWidth = exactBarWidth / (topTicks * 2 - 1 + topInsetInTickWidths);
   const tickerSpacing = topTickWidth * 2;
   const repeatWidth = tickerSpacing * tickerRatio;
   const bottomTickWidth = Math.min(topTickWidth * tickerWidthRatio, repeatWidth);
@@ -476,7 +477,7 @@ function createTickerPatternGeometry(options = {}) {
 
   for (let i = 0; i < topTicks; i++) {
     addRect({
-      x: barStartX + i * tickerSpacing,
+      x: barStartX + i * tickerSpacing + topTickWidth * topInsetInTickWidths,
       y: barY,
       width: topTickWidth,
       height: rowHeight,
