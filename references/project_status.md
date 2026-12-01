@@ -15,7 +15,9 @@ In-app keyboard and visual checks covered the reproduced settings.
 Chromium and WebKit verified saved widths, header edges, and downloaded
 SVG and PNG. The first of 31 decoded GIF frames reached both viewport
 edges. The remaining frames stayed inside the viewport as the ticks moved.
-User acceptance and Safari app testing are pending.
+After the local handoff for `1e16aa0`, the owner requested “make this
+live in prod” on December 1, accepting this revision for release. Safari
+app testing remains pending.
 
 # December 1 Ticker count and width ratios
 

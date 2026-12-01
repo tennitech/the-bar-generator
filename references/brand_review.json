@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-01",
   "reviewer": "OpenAI GPT-6 via Codex desktop (implementation, testing and self-review)",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "b1e568829b290b005510a2005f829ae9366c1e059811db85e451719c94f59b03",
+  "changeFingerprint": "e96915faf64039f33afb8efb00ce21e519751e1c6569190cf80013e53bbafc4f",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -91,7 +91,7 @@
   "approvalStatus": "not-required-for-local-ticker-layout-and-control",
   "approvalRationale": "The local repair uses existing primitive geometry and original generated samples. The scope has no formal library submission or new institutional asset.",
   "approvalEvidence": "Formal institutional approval is not asserted.",
-  "publicationScope": "Local branch and preview. Owner acceptance of this follow-up is pending.",
+  "publicationScope": "Owner-authorized release of Ticker span controls, resting edges and regenerated Home SVGs to tennitech/the-bar-generator and GitHub Pages. Runtime and asset files retain the accepted 1e16aa0 state.",
   "checks": [
     {
       "name": "unit-tests",
@@ -120,8 +120,8 @@
     },
     {
       "name": "user acceptance",
-      "result": "pending",
-      "evidence": "The owner reported asymmetric end space and unclear ratio labels on the deployed revision. Acceptance of this follow-up is pending."
+      "result": "passed",
+      "evidence": "After handoff of local revision 1e16aa0, the preview was exercised at 10 repeats, 5 Top Ticks and Bottom Span 5, and the owner requested “make this live in prod” on December 1. Individual manual steps were not itemized. Release preparation changes only documentation."
     }
   ]
 }
