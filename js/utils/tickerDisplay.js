@@ -19,17 +19,22 @@ function applyTickerWidthRatioBounds(countRatioElement, widthRatioElement) {
   }
 }
 
+function getTickerBottomSpan(widthRatio) {
+  return (Number(widthRatio) + 1) / 2;
+}
+
 function setTickerWidthRatioDisplayValue(sliderElement, displayElement) {
   if (!sliderElement || !displayElement) {
     return;
   }
 
-  const sliderValue = parseInt(sliderElement.value, 10);
-  displayElement.textContent = `1:${sliderValue}`;
+  const span = getTickerBottomSpan(sliderElement.value);
+  displayElement.textContent = String(span);
+  sliderElement.setAttribute?.('aria-valuetext', `${span} top ticks spanned`);
   if (displayElement.getAttribute?.('role') === 'button') {
     displayElement.tabIndex = sliderElement.disabled ? -1 : 0;
     displayElement.setAttribute('aria-disabled', String(sliderElement.disabled));
-    displayElement.setAttribute('title', sliderElement.disabled ? 'Equal widths at 1:1 count' : 'Click to enter a value');
+    displayElement.setAttribute('title', sliderElement.disabled ? 'Fixed span for one top tick' : 'Click to enter a value');
     displayElement.classList.toggle('slider_value-text', sliderElement.disabled);
     displayElement.classList.toggle('slider_value-display', !sliderElement.disabled);
   }
@@ -37,6 +42,7 @@ function setTickerWidthRatioDisplayValue(sliderElement, displayElement) {
 
 if (typeof window !== 'undefined') {
   window.applyTickerWidthRatioBounds = applyTickerWidthRatioBounds;
+  window.getTickerBottomSpan = getTickerBottomSpan;
   window.setTickerWidthRatioDisplayValue = setTickerWidthRatioDisplayValue;
 }
 
@@ -44,6 +50,7 @@ if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     applyTickerWidthRatioBounds,
     getTickerWidthRatioMax: resolveTickerWidthRatioMax,
+    getTickerBottomSpan,
     setTickerWidthRatioDisplayValue
   };
 }

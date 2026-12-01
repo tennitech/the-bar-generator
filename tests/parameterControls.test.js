@@ -65,7 +65,7 @@ function fixture(random = 0) {
     normalizeCirclesGradientSettings: require('../js/utils/barPattern').normalizeCirclesGradientSettings,
     quantumModel: require('../js/utils/quantumModel'),
     updateWaveformScopeControls: jest.fn(),
-    applyTickerWidthRatioBounds: () => {}, stopAudio: jest.fn() };
+    applyTickerWidthRatioBounds: () => {}, getTickerBottomSpan: require('../js/utils/tickerDisplay').getTickerBottomSpan, stopAudio: jest.fn() };
   context.window = context;
   for (const field of Object.values(fields)) context[field.id.replace(/-([a-z])/g, (_, char) => char.toUpperCase())] = field;
   context.envelopeSettingsGroup = { style: {} };
@@ -267,12 +267,12 @@ test('default descriptions reflect authored values, not the current edited value
   const describe = h.context.ParameterControls.defaultValueLabel;
   expect(describe(h.fields['waveform-type-slider'])).toBe('Sine');
   expect(describe(h.fields['lines-variant-slider'])).toBe('MD');
-  expect(describe(h.fields['ticker-ratio-slider'])).toBe('2:1');
-  expect(describe(h.fields['ticker-width-ratio-slider'])).toBe('1:2');
+  expect(describe(h.fields['ticker-ratio-slider'])).toBe('2');
+  expect(describe(h.fields['ticker-width-ratio-slider'])).toBe('1.5');
   expect(describe(h.fields['quantum-phase'])).toBe('0.0%');
   expect(describe(h.fields['waveform-reverse-toggle'])).toBe('Off');
   h.fields['ticker-ratio-slider'].value = 5;
-  expect(describe(h.fields['ticker-ratio-slider'])).toBe('2:1');
+  expect(describe(h.fields['ticker-ratio-slider'])).toBe('2');
   expect(describe({ type: 'text', defaultValue: '' })).toBe('Empty');
   expect(describe({ tagName: 'SELECT', options: [{ value: 'one', textContent: 'One' },
     { value: 'two', textContent: 'Two', defaultSelected: true }] })).toBe('Two');

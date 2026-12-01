@@ -19,6 +19,12 @@ Ruler, Ticker, Waveform and Numeric now preserve their own tick/sample/cell coor
 
 Ruler has exactly REPEATS major intervals across the domain, each split into DIVISIONS equal intervals. Marks are centered at those coordinates and clipped naturally at the viewport. The zero-offset still and animated geometry are identical. Unsupported or zero-ink encodings still cannot silently export a mark with no bar; the UI explains the recovery action.
 
+Ticker lays out T top ticks across the fixed bar width, with T − 1 equal
+spaces between them. The first and last top ticks therefore reach the
+viewport edges at rest. The same pitch applies through motion and looping
+GIF export. The loop travels one full repeat and moving ticks clip naturally
+at the viewport, so neither edge is guaranteed to carry ink during motion.
+
 Static preview snapshots, header SVG and exports use the same current-control collector. Quantum keeps its native phase renderer and fixed scientific domain; Artemis retains its visible SVG layer and nested source viewport. Tiny moving headers preserve the accepted persistent letter layer and 4× bar sampling without freezing rows to a mean fill.
 
 `scripts/geometrySmoke.js` checks actual paint, spacing, live placement and downloads, including the SVG overlay's visible state and real CSS transform. `scripts/geometryEdgesSmoke.js` exercises additional edge/control cases. Pattern tests exclude unpainted definitions when counting geometry. Raster comparisons render SVG into the same whole-pixel viewport at the same uniform reference scale, preserving exact pixel-equality checks.

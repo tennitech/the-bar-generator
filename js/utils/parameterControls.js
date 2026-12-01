@@ -103,8 +103,7 @@
     if (field.id === 'waveform-type-slider') return ['Sine', 'Sawtooth', 'Square', 'Pulse'][Math.round(Number(value))];
     if (field.id === 'lines-variant-slider') return Number(value) === 1 ? 'LG' : 'MD';
     if (field.id === 'quantum-phase') return `${(Number(value) * 100).toFixed(1)}%`;
-    if (field.id === 'ticker-ratio-slider') return `${value}:1`;
-    if (field.id === 'ticker-width-ratio-slider') return `1:${value}`;
+    if (field.id === 'ticker-width-ratio-slider') return String(window.getTickerBottomSpan(value));
     if (['neural-network-input-slider', 'circles-density-slider', 'circles-size-variation-slider'].includes(field.id)) return `${value}%`;
     return value === '' ? 'Empty' : String(value);
   }
