@@ -3,11 +3,11 @@
   "reviewedOn": "2026-12-01",
   "reviewer": "OpenAI GPT-6 via Codex desktop (implementation, testing and self-review)",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "5b1d91e85da4709480d7eabb4fae2722c0ae28b48605935bb5ad2d26a91c04a4",
+  "changeFingerprint": "e1f1aff0c677ebe7fcef39858e7ccdba80820d6a6084dfb0fb268fa1dae841d4",
   "areas": {
     "foundations": {
       "status": "reviewed",
-      "rationale": "A half-tick horizontal inset makes aligned pairs easier to read while honoring the owner’s direction to keep the rows touching.",
+      "rationale": "The Count Ratio hint explains how to read the repeating pattern. The owner confirmed that the intended geometry uses touching rows with a common left edge.",
       "sources": [
         "home",
         "about-our-brand",
@@ -16,7 +16,7 @@
     },
     "copy": {
       "status": "reviewed",
-      "rationale": "About Ticker explains the repeats, count ratio and width ratio using the controls’ names and the implemented rule.",
+      "rationale": "The Count Ratio hint and About Ticker explain the selected number of top ticks per bottom tick using the existing control names and implemented rule.",
       "sources": [
         "naming-conventions",
         "voice-tone"
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "Gray on Black was inspected at 3:1, 4:1 and 5:1 in the in-app browser. Keyboard focus was visible and the preview was checked with Loop on and paused. Gray ink against black is 12.69:1. Existing labels, palette and typography are retained.",
+      "rationale": "The visible hint uses the established control-hint style and describes the native range input. Keyboard focus and range changes were verified in the in-app browser. The hint measured 9.12:1 in Gray on Black in Chromium and WebKit.",
       "sources": [
         "design-principles",
         "color",
@@ -34,7 +34,7 @@
     },
     "bar-and-exports": {
       "status": "reviewed",
-      "rationale": "The upper ticks are inset by half their width within each repeat, while both rows meet at the midpoint. Still spacing accounts for the inset so the final top tick fits. The fixed 250 by 18 viewport, letterforms, clear space, and repeat timing stay in their established geometry.",
+      "rationale": "The branch restores the original touching geometry with a common left edge in each repeat. Shared preview and export renderer files match main byte for byte. The fixed viewport, letterforms, motion timing, clear space and Home samples use the baseline assets and code.",
       "sources": [
         "logo-system",
         "the-bar",
@@ -43,27 +43,14 @@
       ]
     },
     "media": {
-      "status": "reviewed",
-      "rationale": "Only the three existing generated Ticker SVG samples are regenerated from the live generator. Photography, production video, seal, spirit marks, signatures and gallery imagery are inapplicable to the geometric stills.",
-      "sources": [
-        "photography",
-        "video",
-        "spirit-marks",
-        "seal",
-        "email-signature",
-        "inspiration-gallery-1"
-      ]
+      "status": "not-applicable",
+      "sources": [],
+      "rationale": "The final change against main adds explanatory copy and geometry regression coverage. Image assets, media, and institutional asset permissions are outside the change."
     },
     "assets-and-approvals": {
-      "status": "reviewed",
-      "rationale": "The three derivative samples are generated from original project geometry under the existing software license and recorded marquee capture process. They contain only primitive bars. Existing institutional asset, type, and trademark permissions stay open.",
-      "sources": [
-        "logo-system",
-        "the-bar",
-        "typography",
-        "seal",
-        "spirit-marks"
-      ]
+      "status": "not-applicable",
+      "sources": [],
+      "rationale": "The final change against main adds explanatory copy and geometry regression coverage. Image assets, media, and institutional asset permissions are outside the change."
     },
     "governance": {
       "status": "not-applicable",
@@ -85,18 +72,18 @@
       "B09",
       "B10"
     ],
-    "disposition": "Existing B01–B10 questions remain open. The spacing repair uses primitive rectangles in the fixed bar viewport and the existing documented picker combinations."
+    "disposition": "B01–B10 remain open. This clarification uses the baseline primitive bar geometry and documented picker choices."
   },
   "requiresFormalApproval": false,
-  "approvalStatus": "not-required-for-local-ticker-geometry-repair",
-  "approvalRationale": "Local testing of an existing generator style uses original rectangle geometry and requires no new asset, official library submission, institutional lockup, or special mark.",
+  "approvalStatus": "not-required-for-local-ticker-control-clarification",
+  "approvalRationale": "This local application change explains the existing control and adds regression coverage. It does not submit artwork to the official library or introduce a special mark or external asset.",
   "approvalEvidence": "Formal institutional approval is not asserted.",
   "publicationScope": "Local branch and preview for issue #217. User review and Safari app verification are pending.",
   "checks": [
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "All 1,286 tests in 106 Jest suites passed. Five ratio regression cases verify counts, horizontal inset and contact in still and moving geometry. The motion-direction test confirms both directions."
+      "evidence": "All 1,286 tests in 106 Jest suites passed. The five Ticker ratio cases verify counts, contact and shared left edges in still and moving geometry."
     },
     {
       "name": "brand-policy",
@@ -106,22 +93,22 @@
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "In the visible in-app browser, verified the touching rows at the reported settings and used the keyboard to set 3:1, 4:1 and 5:1. Checked visible focus and the running and paused preview. Chromium and WebKit verified the reported setup at 1569 by 990 with reduced motion and default Loop off."
+      "evidence": "Reopened the reported Gray on Black route in the in-app browser, checked visible focus and arrow-key changes from 3:1 through 5:1, and verified the paused preview at 3:1. Chromium and WebKit confirmed the hint is linked to the range control and measured 9.12:1 text contrast."
     },
     {
       "name": "preview-export-parity",
       "result": "passed",
-      "evidence": "Browser-tested the touching geometry at 14 repeats and 3:1. Chromium and WebKit showed contact in the retina-scale header buffer and in actual downloaded SVG and decoded PNG, with 42 top and 14 bottom ticks in both still formats. Independently decoded 31 Chromium GIF frames and confirmed movement and contact. All three regenerated Home samples matched WebKit captures."
+      "evidence": "The in-app preview showed touching rows starting flush left when paused. Actual SVG downloads in Chromium and WebKit had 42 top ticks and 14 bottom ticks with touching, left-aligned repeats. PNG and GIF rendering code and generated Home samples match main. PNG and GIF were not re-exported for this copy-only revision against main."
     },
     {
       "name": "Safari-device",
       "result": "pending",
-      "evidence": "Playwright WebKit passed static downloads and reduced-motion startup. The Safari application and physical-device rendering were not exercised."
+      "evidence": "Playwright WebKit checked the hint and downloaded SVG. Safari app and physical-device verification are pending."
     },
     {
       "name": "user acceptance",
       "result": "pending",
-      "evidence": "The owner requested that the rows touch after inspecting the first local revision. Acceptance of the staggered touching revision is pending."
+      "evidence": "The owner requested that the rows touch and share a left edge after reviewing two alternate layouts. Acceptance of the left-aligned revision is pending."
     }
   ]
 }

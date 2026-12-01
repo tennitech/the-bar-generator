@@ -44,7 +44,7 @@ test.each([false, true])('Ticker major ticks move right by default and left with
   const positions = phase => {
     const motion = getLoopingAnimationState('ticker', values, { phase });
     return createTickerPatternGeometry({ ...values, loopOffsetX: motion.loopOffsetX }).rects
-      .filter(rect => rect.row === 'bottom' && rect.x > 100 && rect.x < 125).map(rect => rect.x);
+      .filter(rect => rect.y === 9 && rect.x > 100 && rect.x < 125).map(rect => rect.x);
   };
   const before = positions(.5), after = positions(advanceLiveLoopPhase(.5, 'ticker', values, 16));
   expect(before).toHaveLength(1); expect(after).toHaveLength(1);

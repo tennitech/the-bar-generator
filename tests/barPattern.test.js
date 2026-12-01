@@ -315,7 +315,7 @@ describe('createBarPatternSVG', () => {
     expect(geometry.patternEndX).toBe(500);
   });
 
-  test.each([1, 2, 3, 4, 5])('keeps the %i:1 ticker rows touching with staggered edges', ratio => {
+  test.each([1, 2, 3, 4, 5])('keeps the %i:1 ticker repeat left-aligned and touching', ratio => {
     const options = { barY: 4, barHeight: 36, exactBarWidth: 500, tickerRepeats: 14, tickerRatio: ratio };
     for (const loopOffsetX of [undefined, 0, 1.25]) {
       const geometry = createTickerPatternGeometry({ ...options, loopOffsetX });
@@ -325,16 +325,18 @@ describe('createBarPatternSVG', () => {
       if (!loopOffsetX) {
         expect(top).toHaveLength(options.tickerRepeats * ratio);
         expect(bottom).toHaveLength(options.tickerRepeats);
+        expect(top[0].x).toBe(0);
+        expect(bottom[0].x).toBe(0);
       }
 
       // Compare ticks in an interior repeat, away from viewport clipping.
       const lowerTick = bottom[1];
       const repeatEnd = lowerTick.x + geometry.repeatWidth;
-      const upperTicks = top.filter(rect => rect.x >= lowerTick.x && rect.x < repeatEnd);
+      const upperTicks = top.filter(rect => rect.x >= lowerTick.x - 1e-6 && rect.x < repeatEnd - 1e-6);
       expect(upperTicks).toHaveLength(ratio);
       const upperTick = upperTicks[0];
       expect(upperTick.y + upperTick.height).toBe(lowerTick.y);
-      expect(upperTick.x - lowerTick.x).toBeCloseTo(geometry.topTickWidth / 2);
+      expect(upperTick.x).toBeCloseTo(lowerTick.x, 10);
       expect(lowerTick.x + lowerTick.width).toBeGreaterThan(upperTick.x);
     }
   });

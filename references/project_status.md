@@ -1,19 +1,15 @@
-# December 1 Ticker count ratio repair
+# December 1 Ticker count ratio clarification
 
-Issue #217 reports that ratios above 2:1 look incorrect. The reported 14
-repeats at 3:1 produce 42 top ticks and 14 bottom ticks at rest. Top and
-bottom ticks formerly shared a left edge, making an aligned pair easy to
-read as one mark. The rows meet at the bar midpoint, and the start of the
-top row is shifted by half a top tick width within each repeat. This gives
-touching ticks a visible step. The still layout accounts for the inset to
-keep the last top tick within the fixed viewport. Loop timing and direction
-use the existing motion model.
-
-The owner asked to retain contact after reviewing an earlier version with a
-gap. The preview, header, exports, and regenerated Home samples use the
-touching geometry. In-app browser review covered 3:1, 4:1, and 5:1 with
-keyboard changes and Loop on and off. Physical Safari and final user
-acceptance are pending.
+Issue #217 reports that ratios above 2:1 look incorrect. At 14 repeats and
+3:1, the bar contains 42 top ticks and 14 bottom ticks at rest. The first
+top tick and bottom tick in each repeat touch, share a left edge, and can
+look like a single mark. The owner asked to retain that arrangement after
+reviewing versions with a gap and a horizontal offset. The resulting bar,
+motion, exports, and Home samples use the original geometry. The Count
+Ratio control and About Ticker explain that the ratio counts top ticks per
+bottom tick. Regression tests cover counts, contact, and alignment across
+all supported ratios. Final user acceptance and Safari app testing are
+pending.
 
 # November 18 Frontify surface synchronization — layout accepted, Safari pending
 

@@ -34,7 +34,7 @@
   <script src="js/utils/waveformNotes.js?v=20261111-waveform-notes-r2"></script>
   <script src="js/utils/dataGraph.js?v=20261111-data-graph-r3"></script>
   <script src="js/utils/dataGraphControls.js?v=20261111-data-graph-r3"></script>
-  <script src="js/utils/barPattern.js?v=20261201-ticker-alignment"></script>
+  <script src="js/utils/barPattern.js?v=20261118-retire-gradient"></script>
   <script src="js/utils/tickerDisplay.js"></script>
   <script src="js/utils/profanityFilter.js?v=20261103-save-removal"></script>
   <script src="js/utils/motionSpeed.js?v=20261111-quantum-studies-r2"></script>
@@ -370,7 +370,8 @@
             <label for="ticker-ratio-slider" class="control-label">COUNT RATIO <span
                 id="ticker-ratio-display" data-slider-value>2:1</span></label>
             <input type="range" id="ticker-ratio-slider" data-url-parameter="tickerRatio" min="1" max="5" value="2" class="control-slider"
-              aria-label="Ticker Count Ratio">
+              aria-label="Ticker Count Ratio" aria-describedby="ticker-ratio-hint">
+            <div id="ticker-ratio-hint" class="control-hint">Top ticks per bottom tick.</div>
           </div>
 
           <div class="control slider-control">
