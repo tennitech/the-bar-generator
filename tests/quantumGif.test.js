@@ -133,11 +133,11 @@ test.each(['logo', 'bar'])('default 1× GIF preserves %s composition, actual pha
   expect(snapshot.values.quantumSpeed).toBe(1);
   expect(snapshot.values.quantumPhase).toBe(model.normalizePhase(0.37123456789));
   expect(snapshot.composition).toBe(composition);
-  expect(snapshot.dimensions.width).toBe(2320);
+  expect(snapshot.dimensions.width).toBe(4752);
   expect(snapshot.gifPolicy).toMatchObject({ supported: true, requestedSize: 'large', size: 'large' });
   expect(Object.isFrozen(snapshot.gifPolicy)).toBe(true);
   expect(r.state.size).toBe('large'); expect(elements['quantum-speed-slider'].value).toBe('1');
-  expect(r.captureLogoExportSnapshot().dimensions.width).toBe(4752); // PNG uses the independent high-resolution choice.
+  expect(r.captureLogoExportSnapshot().dimensions.width).toBe(4752); // PNG uses the same pixel dimensions.
 });
 
 test('ring retains requested resolution and supports every speed', () => {
@@ -148,14 +148,14 @@ test('ring retains requested resolution and supports every speed', () => {
 
 test.each(['logo', 'bar'])('default %s download forwards the short cycle and captured actual dimensions', async composition => {
   const { r, elements } = setup(); elements['quantum-speed-slider'].value = '1';
-  Object.assign(r.state, { composition, size: 'large' });
+  Object.assign(r.state, { composition, size: 'medium' });
   r.document.getElementById = id => elements[id] || { classList: { contains: () => false } };
   const finished = jest.fn();
   r.logoExportUI = { ...r.logoExportUI, begin: () => ({ controller: new AbortController() }), describe() {}, ready() {}, message() {}, report() {}, finish: finished };
   const blob = new Blob(['GIF'], { type: 'image/gif' });
   r.transparentGifUtils = { ...gif, encode: jest.fn(async request => {
     expect(request).toMatchObject({ style: 'wave-quantum', periodSeconds: 4.28, frameCount: 214,
-      width: 2320, height: composition === 'logo' ? 1524 : 464 });
+      width: 1856, height: composition === 'logo' ? 1220 : 372 });
     return { blob, metrics: {} };
   }) };
   r.startLogoDownload = jest.fn();
@@ -163,7 +163,7 @@ test.each(['logo', 'bar'])('default %s download forwards the short cycle and cap
   elements['quantum-speed-slider'].value = '4'; r.state.values.quantumPhase = 0.8;
   r.state.composition = composition === 'bar' ? 'logo' : 'bar'; r.state.size = 'standard';
   const result = await pending;
-  expect(result.filename).toContain(composition === 'logo' ? '2320x1524' : '2320x464');
+  expect(result.filename).toContain(composition === 'logo' ? '1856x1220' : '1856x372');
   expect(r.startLogoDownload).toHaveBeenCalledWith(blob, result.filename);
   expect(finished).toHaveBeenCalledWith(expect.anything(), 'requested', 'GIF download requested.');
   expect(elements['quantum-speed-slider'].value).toBe('4');

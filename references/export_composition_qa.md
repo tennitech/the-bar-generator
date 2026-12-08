@@ -26,7 +26,7 @@ requested composition, dimensions, pattern data, seed, ink or resting origin.
 | Bar + RPI | `-20 -20 290 190.4885` | 1160 × 762 | 2320 × 1524 |
 | Bar only | `-20 112.4885 290 58` | 1160 × 232 | 2320 × 464 |
 
-All outputs remain transparent, with proportional 20-reference-unit clear space.
+Transparent outputs use proportional 20-reference-unit clear space.
 Only the export viewport changes; the official bar, clip, scientific coordinates,
 nested artwork and natural gaps do not move or stretch. SVG/PNG copies share the
 same snapshot and native MIME paths as downloads. Bar-only names include
@@ -158,3 +158,26 @@ whitespace passes. The brand menu and guidance dialog match published main.
 Logs: `/tmp/export-release-r2-jest.log`, `/tmp/export-release-r2-raster.log`;
 evidence: `/tmp/rpi-export-release-r2-evidence/`. Browser and native OS limits
 above remain unchanged. Original source candidates are retained.
+
+## December 8 theme backgrounds
+
+Include theme background starts off. The composition previews show the theme’s solid background when enabled.
+Turn it on to apply that color to downloads
+and supported clipboard actions, and to enable JPG. JPG uses lossy compression,
+so exact brand color workflows can use PNG or the editable background rectangle
+in SVG. The export filename includes the background's hex value.
+
+| Composition | Opaque SVG viewBox | Smaller PNG/JPG/GIF |
+| --- | --- | --- |
+| Bar + RPI | `-55.74425 -55.74425 361.4885 261.977` | 1446 × 1048 |
+| Bar only | `-9 123.4885 268 36` | 1072 × 144 |
+
+These are half the official letter height and half the official bar height,
+respectively, using the generator's reference geometry. Clear-space minima
+still apply when placing a complete logo in digital or print layouts. The
+opaque GIF uses the selected theme colors as its two palette entries and
+retains the same frame geometry and timing. PNG, JPG and GIF share one Size
+control. Smaller file, Medium and High resolution use artwork widths of 1000, 1600 and 4096 pixels before padding.
+When the selected dimensions exceed the encoder's two-frame memory budget,
+the GIF action is dashed and asks for a smaller selection. Long full-logo
+Ring loops also ask for Smaller file. SVG keeps its own scalable viewport.

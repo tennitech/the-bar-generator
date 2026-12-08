@@ -49,15 +49,24 @@ const base = process.env.RPI_SITE_URL || 'http://127.0.0.1:4322';
     assert.deepEqual(await page.locator('#clipboard-actions button').evaluateAll(nodes => nodes.map(node => node.id)), ['copy-png', 'copy-svg']);
     await open(); assert.doesNotMatch(await page.locator('#save-menu').innerText(), /Finder/);
     const caps = await page.evaluate(() => ({ svg: logoClipboard.native('image/svg+xml') }));
-    for (const size of ['standard', 'large']) for (const theme of ['black', 'white', 'red']) {
+    for (const size of ['standard', 'large']) for (const theme of ['black', 'white', 'gray']) {
       await set('export-size-select', size); await set('color-mode-select', theme); await open();
       await page.locator('#copy-png').click(); await page.waitForFunction(() => !logoExportUI.isBusy());
       const result = await read('png');
       assert.deepEqual(result.types, ['image/png']); assert.equal(result.type, 'image/png');
       assert.equal(result.width, size === 'large' ? 4752 : 1160); assert.equal(result.height, size === 'large' ? 3121 : 762);
-      assert.equal(result.corner[3], 0); assert(result.partial > 0); assert(result.ink > 10000); assert.deepEqual(result.firstInk.slice(0, 3), { black: [0, 0, 0], white: [255, 255, 255], red: [214, 0, 28] }[theme]);
+      assert.equal(result.corner[3], 0); assert(result.partial > 0); assert(result.ink > 10000); assert.deepEqual(result.firstInk.slice(0, 3), { black: [0, 0, 0], white: [255, 255, 255], gray: [214, 0, 28] }[theme]);
       results.push({ size, theme, ...result });
     }
+    await set('export-size-select', 'standard');
+    await set('color-mode-select', 'white-on-red');
+    await open();
+    await page.locator('#export-include-background').check();
+    await page.locator('#copy-png').click();
+    await page.waitForFunction(() => !logoExportUI.isBusy());
+    const themed = await read('png');
+    assert.deepEqual([themed.width, themed.height, themed.corner], [1446, 1048, [214, 0, 28, 255]]);
+    await page.locator('#export-include-background').uncheck();
     if (caps.svg) {
       await page.evaluate(() => { window.__expectedSVG = captureLogoExportSnapshot().svgSource; });
       await open(); await page.locator('#copy-svg').click(); await page.waitForFunction(() => !logoExportUI.isBusy());
@@ -78,7 +87,9 @@ const base = process.env.RPI_SITE_URL || 'http://127.0.0.1:4322';
         // does not prove a native application's SVG import behavior.
         const receiver = await context.newPage();
         try {
-          await receiver.goto(`${base}/references/clipboard_exports.md`);
+          const receiverUrl = `${base}/clipboard-test-receiver`;
+          await receiver.route(receiverUrl, route => route.fulfill({ contentType: 'text/html', body: '<title>Clipboard test</title>' }));
+          await receiver.goto(receiverUrl);
           await receiver.setContent('<div id="receiver" contenteditable>Paste</div><script>document.addEventListener("paste", event => { event.preventDefault(); window.__received = { types: [...event.clipboardData.types], plain: event.clipboardData.getData("text/plain"), html: event.clipboardData.getData("text/html"), files: event.clipboardData.files.length }; });</script>');
           await receiver.locator('#receiver').focus(); await receiver.keyboard.press('ControlOrMeta+V');
           await receiver.waitForFunction(() => window.__received);

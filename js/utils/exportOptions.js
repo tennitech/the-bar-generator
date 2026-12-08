@@ -4,23 +4,24 @@
   root.logoExportOptions = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   // Retain internal keys for existing controls; labels describe the tradeoff.
-  const SIZES = Object.freeze({ standard: 1000, large: 4096 });
-  const GIF_SIZES = Object.freeze({ standard: 1000, large: 2000 });
+  const SIZES = Object.freeze({ standard: 1000, medium: 1600, large: 4096 });
   const DEFAULT_SIZE = 'large';
+  function normalizeSize(value) { return Object.hasOwn(SIZES, value) ? value : DEFAULT_SIZE; }
   // Cropping changes the viewport, never the scientific or official coordinates.
   function normalizeComposition(value) { return value === 'bar' ? 'bar' : 'logo'; }
   function compositionLabel(value) { return normalizeComposition(value) === 'bar' ? 'Bar only' : 'Bar + RPI'; }
-  function viewport(geometry, composition) {
+  function viewport(geometry, composition, includeBackground = false) {
     const barOnly = normalizeComposition(composition) === 'bar';
-    return { x: -geometry.exportPadding, y: Number(((barOnly ? geometry.barY : 0) - geometry.exportPadding).toFixed(6)),
-      width: geometry.width + geometry.exportPadding * 2,
-      height: (barOnly ? geometry.barHeight : geometry.totalHeight) + geometry.exportPadding * 2 };
+    // In a themed frame, use half the height of the artwork’s reference element.
+    const padding = includeBackground ? (barOnly ? geometry.barHeight : geometry.letterHeight) / 2 : geometry.exportPadding;
+    return { x: -padding, y: Number(((barOnly ? geometry.barY : 0) - padding).toFixed(6)),
+      width: geometry.width + padding * 2,
+      height: (barOnly ? geometry.barHeight : geometry.totalHeight) + padding * 2 };
   }
-  function dimensions(size, geometry, composition, format = 'png') {
-    const sizes = format === 'gif' ? GIF_SIZES : SIZES;
-    const logoWidth = sizes[size === 'standard' ? 'standard' : DEFAULT_SIZE];
+  function dimensions(size, geometry, composition, _format = 'png', includeBackground = false) {
+    const logoWidth = SIZES[normalizeSize(size)];
     const scale = logoWidth / geometry.width;
-    const frame = viewport(geometry, composition);
+    const frame = viewport(geometry, composition, includeBackground);
     return { logoWidth, scale, width: Math.ceil(frame.width * scale), height: Math.ceil(frame.height * scale) };
   }
   function utf8Length(value) { return new TextEncoder().encode(value).length; }
@@ -54,12 +55,12 @@
     }
     if (snapshot.family === 'ruler') tokens.push(`r${values.rulerRepeats || 10}`, `u${values.rulerUnits || 10}`, `t${values.rulerThickness || 1}`);
     if (snapshot.family === 'ticker') tokens.push(`n${values.tickerRepeats || 34}`, `ratio${values.tickerRatio || 2}`);
-    tokens.push(snapshot.inkName || snapshot.colorMode || 'black', 'clear');
+    tokens.push(snapshot.inkName || snapshot.colorMode || 'black', snapshot.background ? `bg-${snapshot.background.slice(1)}` : 'clear');
     tokens.push(format === 'svg' ? 'vector' : `${snapshot.dimensions.width}x${snapshot.dimensions.height}`);
     if (format === 'gif') tokens.push('loop');
     const base = tokens.map(token => safeTitle(token, 40)).filter(Boolean).join('-');
     const title = safeTitle(snapshot.title, Math.max(0, Math.min(64, 175 - utf8Length(base))));
     return `${base}${title ? `--${title}` : ''}.${format}`;
   }
-  return { SIZES, GIF_SIZES, DEFAULT_SIZE, normalizeComposition, compositionLabel, viewport, dimensions, safeTitle, filename };
+  return { SIZES, normalizeSize, DEFAULT_SIZE, normalizeComposition, compositionLabel, viewport, dimensions, safeTitle, filename };
 });

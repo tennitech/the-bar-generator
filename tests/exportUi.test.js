@@ -3,7 +3,7 @@ const vm = require('node:vm');
 
 function fixture(clipboard, nucleotide, withOptions = false) {
   const document = { readyState: 'complete', listeners: {}, addEventListener(type, callback) { (this.listeners[type] ||= []).push(callback); }, activeElement: null };
-  const ids = ['save-menu', 'save-button', 'save-png', 'save-svg', 'save-loop-gif', 'export-size-select', 'export-size-large', 'export-size-standard',
+  const ids = ['save-menu', 'save-button', 'save-png', 'save-svg', 'save-loop-gif', 'export-size-select', 'export-size-large', 'export-size-medium', 'export-size-standard',
     'export-progress', 'export-message', 'export-meter', 'export-cancel', 'copy-png', 'copy-svg',
     'export-composition-logo', 'export-composition-bar', 'export-composition-preview-logo', 'export-composition-preview-bar', 'export-dimensions', 'export-settings',
     'export-track', 'export-fill', 'export-percent', 'export-detail', 'export-blocked-note', 'export-input-note', 'style-select', 'color-mode-select', 'quantum-speed-slider'];
@@ -258,28 +258,28 @@ test('ring GIF discloses actual default resolution and updates with speed/compos
   ui.sync();
   const action = elements['save-loop-gif'];
   expect(action.querySelector('.option-desc').textContent).toContain('4.3 s loop · up to 50 fps');
-  expect(action.attributes['aria-label']).toContain('2320 × 1524 px');
+  expect(action.attributes['aria-label']).toContain('4752 × 3121 px');
   expect(elements['save-png'].attributes['aria-label']).toContain('4752 × 3121 px');
   expect(elements['export-size-select'].value).toBe('large');
   elements['export-composition-bar'].listeners.change({ target: { checked: true } });
   expect(action.attributes['aria-label']).toContain('Bar only');
-  expect(action.attributes['aria-label']).toContain('2320 × 464 px');
+  expect(action.attributes['aria-label']).toContain('4752 × 951 px');
   expect(action.querySelector('.option-desc').textContent).not.toContain('Standard');
   elements['quantum-speed-slider'].value = '.5'; elements['quantum-speed-slider'].listeners.input();
-  expect(action.querySelector('.option-desc').textContent).toBe('2320 × 464 px · 8.6 s loop · up to 50 fps');
+  expect(action.querySelector('.option-desc').textContent).toBe('8.6 s loop · up to 50 fps');
   expect(elements['quantum-speed-slider'].value).toBe('.5');
 });
 
-test.each(['ticker', 'waveform'])('%s action discloses GIF pixels separately from PNG before activation', family => {
+test.each(['ticker', 'waveform'])('%s action exposes the same pixel dimensions as PNG before activation', family => {
   const { ui, elements } = fixture(undefined, undefined, true);
   elements['style-select'].value = family;
-  for (const size of ['large', 'standard']) for (const composition of ['logo', 'bar']) {
+  for (const size of ['large', 'medium', 'standard']) for (const composition of ['logo', 'bar']) {
     elements[`export-size-${size}`].listeners.change({ target: { checked: true } });
     elements[`export-composition-${composition}`].listeners.change({ target: { checked: true } });
     const png = require('../js/utils/exportOptions').dimensions(size, require('../js/utils/logoGeometry').RPI_LOGO_GEOMETRY, composition);
     const gif = require('../js/utils/exportOptions').dimensions(size, require('../js/utils/logoGeometry').RPI_LOGO_GEOMETRY, composition, 'gif');
     expect(elements['export-dimensions'].textContent).toBe(`PNG · ${png.width} × ${png.height} px`);
-    expect(elements['save-loop-gif'].querySelector('.option-desc').textContent).toBe(`${gif.width} × ${gif.height} px · Looping animation`);
+    expect(elements['save-loop-gif'].querySelector('.option-desc').textContent).toBe('Looping animation');
     expect(elements['save-loop-gif'].attributes['aria-label']).toContain(`${gif.width} × ${gif.height} px`);
     expect(elements['save-svg'].attributes['aria-label']).not.toContain('px');
     expect(ui.size()).toBe(size);
@@ -334,4 +334,16 @@ test.each(['requested', 'cancelled'])('style changes preserve captured in-flight
   expect(f.ui.isBusy()).toBe(false); expect(f.elements['export-progress'].hidden).toBe(true);
   expect(f.elements['export-detail'].textContent).toBe(''); expect(f.elements['export-message'].textContent).toBe('');
   expect(f.elements['save-loop-gif'].disabled).toBe(false);
+});
+
+test('GIF requests an explicit smaller size when High resolution exceeds its frame budget', () => {
+  const { ui, elements, context } = fixture(undefined, undefined, true);
+  context.transparentGifUtils = require('../js/utils/transparentGif');
+  elements['save-loop-gif'].hidden = false;
+  ui.sync();
+  expect(elements['save-loop-gif'].disabled).toBe(true);
+  expect(elements['save-loop-gif'].querySelector('.option-desc').textContent).toContain('Choose Medium');
+  elements['export-size-medium'].listeners.change({ target: { checked: true } });
+  expect(elements['save-loop-gif'].disabled).toBe(false);
+  expect(elements['export-dimensions'].textContent).toBe('PNG / GIF · 1856 × 1220 px');
 });

@@ -7,6 +7,22 @@ Consecutive rolls can repeat. Reduced motion updates the face immediately.
 Desktop keeps the 21 px pair of projected cubes.
 The owner authorized publication of the compact dice preview at `c893a7a`.
 
+## December 8 theme backgrounds for export
+
+The Export menu starts with a transparent output. Include theme background
+applies the selected color pair to PNG, SVG, and eligible GIF downloads and
+supported clipboard actions. Compact composition previews use the official
+silhouettes and show the selected matte when enabled. JPG uses a dashed border
+while unavailable. It is available with that setting and uses
+lossy compression. The opaque frame adds half the RPI letter height on each
+side of the complete logo and half the bar height on each side of Bar only.
+The Size control now sets the same raster dimensions for PNG, JPG and GIF.
+Medium fits full-logo GIFs within the existing frame budget. High resolution
+remains available for stills and for GIFs that fit. Oversized or long-loop
+GIFs explain which smaller choice enables export.
+The bar design viewport and its pattern geometry stay fixed. See
+[export composition and verification](export_composition_qa.md).
+
 ## December 8 generator launcher link
 
 The generator header uses a single Back to launcher link in place of its

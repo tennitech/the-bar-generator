@@ -11,10 +11,10 @@ const rule = selector => {
 };
 const choices = [...html.matchAll(/<label class="([^"]*export_choice[^"]*)">([\s\S]*?)<\/label>/g)];
 
-test('all four export choices share native radios and one visual-state class', () => {
-  expect(choices).toHaveLength(4);
+test('all five export choices share native radios and one visual-state class', () => {
+  expect(choices).toHaveLength(5);
   expect(choices.map(([, , body]) => body.match(/id="([^"]+)"/)[1])).toEqual([
-    'export-composition-logo', 'export-composition-bar', 'export-size-large', 'export-size-standard'
+    'export-composition-logo', 'export-composition-bar', 'export-size-large', 'export-size-medium', 'export-size-standard'
   ]);
   for (const [, , body] of choices) {
     expect(body).toMatch(/<input [^>]*type="radio" name="export-(composition|size)"/);
@@ -30,20 +30,19 @@ test('bold-footprint copies are inaccessible and exactly match the visible label
     expect(reserve).toBe(visible);
     labels.push(visible);
   }
-  expect(labels).toEqual(['Bar + RPI', 'Bar only', 'High resolution', 'Smaller file']);
+  expect(labels).toEqual(['Bar + RPI', 'Bar only', 'High resolution', 'Medium', 'Smaller file']);
   expect(rule('.export_choice-label > span')).toContain('grid-area: 1 / 1');
   expect(rule('.export_choice-reserve')).toContain('visibility: hidden');
   expect(rule('.export_choice-reserve')).toContain('font-weight: 700');
   expect(rule('.export_choice:has(input:checked) .export_choice-text')).toContain('font-weight: 700');
 });
 
-test('selection cannot change box dimensions or replace the shared menu selection colors', () => {
+test('selection uses a neutral border without changing box dimensions', () => {
   const selected = rule('.export_choice:has(input:checked)');
-  expect(selected).toContain('background: var(--menu-option-selected-bg)');
-  expect(selected).toContain('color: var(--menu-option-selected-text)');
+  expect(selected).toContain('border-color: var(--text-primary)');
+  expect(selected).not.toContain('background:');
   expect(selected).not.toMatch(/border-width|padding|margin|box-shadow|font-size|transform/);
   expect(rule('.export_choice')).toContain('border: 1px solid var(--control-border)');
-  expect(rule('.export_choice:has(input:checked):hover')).toContain('background: var(--menu-option-selected-bg)');
 });
 
 test('radio glyphs and outside focus rings share the same rules across choice types and actions', () => {
