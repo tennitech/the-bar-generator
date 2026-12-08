@@ -51,7 +51,7 @@ describe('marquee row layout helpers', () => {
       const metrics = getResponsiveMarqueeMetrics(width, height);
       expect(metrics.scale).toBeCloseTo(scale);
       expect(parseFloat(metrics.assetWidth)).toBeCloseTo(28 * scale);
-      expect(parseFloat(metrics.rowGap)).toBe(0);
+      expect(parseFloat(metrics.rowGap)).toBeCloseTo(1.45 * scale);
       expect(parseFloat(metrics.rowHeight)).toBeCloseTo(4.9 * scale);
       expect(metrics.heroMaxScale).toBeCloseTo(scale);
     });

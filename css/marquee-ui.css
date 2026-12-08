@@ -37,7 +37,7 @@
   --viewport-height: 100vh;
   --marquee-asset-width: 28rem;
   --marquee-row-height: 4.9rem;
-  --marquee-row-gap: 0rem;
+  --marquee-row-gap: 1.45rem;
   --hero-copy-pad-x: clamp(1.1rem, 2vw, 1.75rem);
   --hero-copy-pad-top: clamp(0.85rem, 1.6vw, 1.35rem);
   --hero-copy-pad-bottom: clamp(0.7rem, 1.5vw, 1.2rem);

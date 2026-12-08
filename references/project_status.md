@@ -1,9 +1,9 @@
-## December 8 Home side-to-side spacing
+## December 8 Home hitboxes only
 
-Home now uses zero horizontal spacing between sample viewports at every
-responsive scale. Natural whitespace within a pattern remains intact; artwork,
-vertical spacing, fade timing and export geometry are unchanged. User testing
-of this revision is pending.
+Owner clarification restores the original 1.45rem horizontal spacing, scaled
+responsively. Invisible hitboxes extend halfway into that spacing on both sides,
+so adjacent links meet while the visible artwork stays separated. The temporary
+zero-spacing candidate is superseded. User testing remains pending.
 
 ## November 18 Home hover spacing repair
 

@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-08",
   "reviewer": "OpenAI GPT-6 via Codex desktop; implementation and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "0da2f85e77b0789ad5c5558fc6ccaea8d5087e2b65440908d616d6fc314062de",
+  "changeFingerprint": "4e221735197887bbcc836bf7ae58a689bb9bf8eff4953882594faf4ed66a30fb",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "Zero horizontal layout spacing joins sample viewports at all scales; natural pattern whitespace and artwork geometry remain unchanged. Chromium screenshots inspected at 1440\u00d7900 and 390\u00d7844 with reduced motion. No horizontal page overflow; Tab reaches existing generator link.",
+      "rationale": "Restores original 1.45rem responsive visible spacing; invisible pseudo-element hitboxes extend halfway across horizontal gaps and meet across lanes. Chromium tested 24 horizontal-gap points, all hit native links. Artwork geometry, typography and colors unchanged.",
       "sources": [
         "design-principles",
         "color",
@@ -93,12 +93,12 @@
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Playwright Chromium desktop and phone viewport screenshots inspected; computed horizontal gap 0rem, item and asset widths equal, no page overflow; keyboard Tab reaches generator entry. Reduced-motion context used. No physical-device or institutional approval claimed."
+      "evidence": "Chromium reduced-motion context: restored computed gap 1.45rem; all 24 sampled points across horizontal gaps hit native bar links. Screenshot captured at /tmp/home-hitboxes-restored.png. Prior desktop/mobile and keyboard checks remain relevant to unchanged layout; no formal approval claimed."
     },
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "Node 22.23.0: 106 Jest suites and 1281 tests passed. Responsive metrics test now requires zero horizontal spacing. ChatGPT bundled Node 24 failed Jest runner resolution; official Node 22 resolved this without dependency changes."
+      "evidence": "After restoring original spacing, all 87 tests in 4 affected marquee suites passed. The preceding full run passed 1281 tests; not rerun in full for this spacing restoration."
     },
     {
       "name": "brand-policy",

@@ -1,6 +1,6 @@
 const BAR_ASSET_WIDTH = '28rem';
 const ROW_HEIGHT = '4.9rem';
-const ROW_GAP = '0rem';
+const ROW_GAP = '1.45rem';
 const ROW_COUNT = 10;
 const ROW_START_PERCENT = -7.5;
 const ROW_STEP_PERCENT = 7.35;
