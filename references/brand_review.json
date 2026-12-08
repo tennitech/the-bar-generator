@@ -83,7 +83,7 @@
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "All 1,295 Jest tests passed across 106 suites, including the reveal timing, cancellation, reduced motion, and repeating each of the six possible faces. Repeated after integration with main 4263ee5."
+      "evidence": "All 1,298 Jest tests passed across 106 suites, including the reveal timing, cancellation, reduced motion, and repeating each of the six possible faces. Repeated after integration with main 4263ee5."
     },
     {
       "name": "brand-policy",
