@@ -1,60 +1,60 @@
 {
   "schemaVersion": 1,
-  "reviewedOn": "2026-12-01",
-  "reviewer": "Codex, local implementation and verification",
+  "reviewedOn": "2026-12-08",
+  "reviewer": "OpenAI GPT-6 via Codex desktop; implementation and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "50bdcc26336dcf84d19a7a7212ae7c07ec3c4a922d830abd1ec63f9f47930646",
+  "changeFingerprint": "c9bd92972ddb705754e98876790802ca3730b1d13b63c00236d843e15b875a75",
   "areas": {
     "foundations": {
       "status": "reviewed",
+      "rationale": "Repairs Home pointer continuity without new brand claims or artwork.",
       "sources": [
         "home",
         "about-our-brand",
         "who-we-are"
-      ],
-      "rationale": "The generator applies finite text budgets and gives users a specific limit message in the existing report form."
+      ]
     },
     "copy": {
       "status": "reviewed",
+      "rationale": "Status documentation describes the hit-area repair and pending user acceptance.",
       "sources": [
         "naming-conventions",
         "voice-tone"
-      ],
-      "rationale": "Each report question names its textarea explicitly. The existing limit message names the maximum length and explains how to resume typing."
+      ]
     },
     "interface": {
       "status": "reviewed",
+      "rationale": "Restores original 1.45rem responsive visible spacing; invisible pseudo-element hitboxes extend halfway across horizontal gaps and meet across lanes. Chromium tested 24 horizontal-gap points, all hit native links. Artwork geometry, typography and colors unchanged.",
       "sources": [
         "design-principles",
         "color",
         "typography",
         "pattern"
-      ],
-      "rationale": "Native text limits apply to zoom, inline slider editing and report textareas. Report status messages add a description while the label stays stable. The text measured 7.81:1 in Black on White and 8.21:1 in White on Black."
+      ]
     },
     "bar-and-exports": {
       "status": "reviewed",
+      "rationale": "Only Home link hit areas and row overflow change. Scientific models, bar artwork, generator preview and SVG/PNG/GIF output paths are untouched; export tests are not applicable.",
       "sources": [
         "logo-system",
         "the-bar",
         "color",
         "pattern"
-      ],
-      "rationale": "The code change sets input lengths in the editor. Chromium verified that inspection zoom leaves the generated Ticker SVG identical and that both retired Gradient URLs render Solid."
+      ]
     },
     "media": {
       "status": "not-applicable",
-      "sources": [],
-      "rationale": "The change is limited to text entry and generator shell cache keys."
+      "rationale": "No change to media, assets, licensing, source captures or governance policy.",
+      "sources": []
     },
     "assets-and-approvals": {
       "status": "not-applicable",
-      "sources": [],
-      "rationale": "The patch uses the existing controls, fonts and feedback styles."
+      "rationale": "No change to media, assets, licensing, source captures or governance policy.",
+      "sources": []
     },
     "governance": {
       "status": "not-applicable",
-      "rationale": "This repair uses the current source archive and review gate.",
+      "rationale": "No change to media, assets, licensing, source captures or governance policy.",
       "sources": []
     }
   },
@@ -72,43 +72,43 @@
       "B09",
       "B10"
     ],
-    "disposition": "The existing register applies, including the scoped retirement of Gradient and the established viewport geometry."
+    "disposition": "Existing B01\u2013B10 boundaries stay open. No disputed treatment or asset permission is expanded."
   },
   "requiresFormalApproval": false,
-  "approvalStatus": "not-required-for-local-input-limits",
-  "approvalRationale": "This is a control validation change using existing interface behavior and assets.",
-  "approvalEvidence": "Scope reviewed as a local input validation change.",
-  "publicationScope": "Owner-authorized release of native text field limits to tennitech/the-bar-generator and its existing GitHub Pages site.",
+  "approvalStatus": "not-required-for-home-hit-area-repair",
+  "approvalRationale": "Invisible interaction geometry repair; no new artwork, palette, font, asset or scientific encoding.",
+  "approvalEvidence": "No formal institutional approval claimed.",
+  "publicationScope": "Owner-authorized public PR and release to GitHub Pages after current-main validation.",
   "checks": [
     {
-      "name": "unit-tests",
-      "result": "passed",
-      "evidence": "1,288 Jest tests across 106 suites include the text field inventory, Undo, routes and shell cache coverage."
-    },
-    {
-      "name": "brand-policy",
-      "result": "passed",
-      "evidence": "Applicable full source captures and the conflict register were reviewed. The brand guard checks source integrity and the patch fingerprint."
+      "name": "preview-export-parity",
+      "result": "not-applicable",
+      "evidence": "Home hit areas only. Bar image dimensions/margins, source assets, generator and export code unchanged."
     },
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Chromium at 1,440 and 390 pixels checked native limits, selection replacement, slider and zoom keyboard commits, named report textareas, live limit descriptions and reduced motion. Mouse, Enter and Space Undo restored the previous state with a hidden status announcement."
-    },
-    {
-      "name": "preview-export-parity",
-      "result": "passed",
-      "evidence": "Chromium compared a real Ticker SVG download with the pre-zoom snapshot and verified exact Circles SVG restoration after Undo. The retired-style smoke checked Solid SVG download and old routes, queries and snapshots."
-    },
-    {
-      "name": "Safari and physical devices",
-      "result": "pending",
-      "evidence": "Chromium desktop and phone-sized layouts were tested. WebKit launch requires additional host libraries."
+      "evidence": "Chromium reduced-motion context: restored computed gap 1.45rem; all 24 sampled points across horizontal gaps hit native bar links. Screenshot captured at /tmp/home-hitboxes-restored.png. Prior desktop/mobile and keyboard checks remain relevant to unchanged layout; no formal approval claimed."
     },
     {
       "name": "user acceptance",
-      "result": "pending",
-      "evidence": "The owner requested production deployment and will test there. Production acceptance is pending."
+      "result": "passed",
+      "evidence": "December 8: owner said \"perfect. open a pr and make this live\" after testing 4115027 with restored visible spacing and connected hitboxes."
+    },
+    {
+      "name": "unit-tests",
+      "result": "passed",
+      "evidence": "Integrated current main f46e634: all 1288 tests in 106 suites passed using Node 22.23.0."
+    },
+    {
+      "name": "brand-policy",
+      "result": "passed",
+      "evidence": "Review refreshed against current origin/main f46e634. Source integrity and changed-state fingerprint validated. No new assets or formal approval claimed."
+    },
+    {
+      "name": "integration-browser",
+      "result": "passed",
+      "evidence": "Current-main Chromium Home: 1.45rem visible spacing preserved, all 20 sampled horizontal-gap points hit links, all images loaded. Newer main catalog cache key retained."
     }
   ]
 }

@@ -1,3 +1,16 @@
+## December 8 Home hitboxes only
+
+Owner clarification restores the original 1.45rem horizontal spacing, scaled
+responsively. Invisible hitboxes extend halfway into that spacing on both sides,
+so adjacent links meet while the visible artwork stays separated. The temporary
+zero-spacing candidate is superseded. The owner accepted revision `4115027` on December 8 ("perfect") and authorized
+opening a PR and making it live. Current-main integration preserves that behavior.
+
+## November 18 Home hover spacing repair
+
+Invisible bar link targets now fill the horizontal spacing and meet between
+rotated lanes. Visible artwork, lane placement, fade timing and generator/export
+geometry remain unchanged. This behavior is included in the December 8 acceptance.
 # December 1 text field length limits
 
 Issue #13 adds native limits of 32 characters to the preview zoom and inline

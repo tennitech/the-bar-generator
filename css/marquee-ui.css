@@ -224,7 +224,7 @@ img {
   left: -44vw;
   width: 220vw;
   height: var(--row-height, 3rem);
-  overflow: hidden;
+  overflow: visible;
   pointer-events: auto;
   transform: rotate(var(--marquee-tilt));
   transform-origin: center;
@@ -289,7 +289,7 @@ img {
   flex: 0 0 auto;
   width: var(--asset-width, 26rem);
   height: 100%;
-  overflow: hidden;
+  overflow: visible;
   pointer-events: auto;
   cursor: grab;
   touch-action: pan-y pinch-zoom;
@@ -299,6 +299,14 @@ img {
   /* One shared fade for every bar and both directions. A gentle start
      softens rapid reversals across gaps without delaying their release. */
   transition: opacity 300ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Invisible targets tile the lane spacing without changing the artwork. */
+.bar_asset_wrap::before {
+  content: "";
+  position: absolute;
+  inset-block: calc(-1 * var(--marquee-hit-padding, 0px));
+  inset-inline: calc(var(--row-gap, 3rem) / -2);
 }
 
 .bar_asset_wrap:focus-visible {
