@@ -146,6 +146,9 @@ function setupCustomDropdowns() {
         customOption.classList.add('is-disabled');
       }
 
+      // Touch browsers synthesize mousedown after pointerup. Keep focus on
+      // the combobox until click commits the option, including after scrolling.
+      customOption.addEventListener('mousedown', event => event.preventDefault());
       customOption.addEventListener('click', (e) => {
         e.stopPropagation();
         if (customOption.classList.contains('is-hidden') || customOption.classList.contains('is-disabled')) {

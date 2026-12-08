@@ -15,9 +15,9 @@
   }
   function filledDie(leftPips) {
     return `<path d="${dieOutline}"/>
-      ${dieFace(`-${dieHalfWidth} ${dieHalfHeight} ${dieHalfWidth} ${dieHalfHeight} 0 -${dieEdge}`, '.76', [[.5, .5]])}
+      ${dieFace(`-${dieHalfWidth} ${dieHalfHeight} ${dieHalfWidth} ${dieHalfHeight} 0 -${dieEdge}`, '1', [[.5, .5]])}
       ${dieFace(`${dieHalfWidth} ${dieHalfHeight} 0 ${dieEdge} -${dieHalfWidth} -${dieHalfHeight}`, '1', leftPips)}
-      ${dieFace(`${dieHalfWidth} -${dieHalfHeight} 0 ${dieEdge} 0 0`, '.89', [[.3, .72], [.7, .28]])}`;
+      ${dieFace(`${dieHalfWidth} -${dieHalfHeight} 0 ${dieEdge} 0 0`, '.93', [[.3, .72], [.7, .28]])}`;
   }
   const randomizeIcon = `<svg class="parameter_action-icon" data-control-icon="dice" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="var(--dice-surface, var(--surface-subtle))" aria-hidden="true" focusable="false">
     <g data-die-face="back">
@@ -61,25 +61,21 @@
       document.addEventListener('visibilitychange', () => { if (document.hidden) cancelFeedback(); });
     }
     if (feedbackMotion.matches || document.hidden) { cancelFeedback(); return; }
-    // Decoration only: each die rolls once, with bounded independent variation.
-    const roll = (face, side) => {
+    // A short rock keeps the pips readable throughout the response.
+    const roll = face => {
       const direction = Math.random() < 0.5 ? -1 : 1;
-      const travel = 0.6 + Math.random() * 0.6;
-      const overshoot = 3 + Math.random() * 4;
-      const duration = (face === 'back' ? 560 : 600) + Math.random() * 100;
-      const smooth = value => value * value * (3 - 2 * value);
-      const frames = Array.from({ length: 25 }, (_, index) => {
-        const t = index / 24;
-        const spread = index === 24 ? 0 : travel * Math.sin(Math.PI * t) ** 2;
-        const angle = t <= 0.84
-          ? (360 + overshoot) * smooth(t / 0.84)
-          : 360 + overshoot * (1 - smooth((t - 0.84) / 0.16));
-        return { offset: t, transform: `translate(${side * spread}px, ${-side * spread * 0.55}px) rotate(${direction * angle}deg)` };
-      });
+      const tilt = 12 + Math.random() * 8;
+      const duration = (face === 'back' ? 240 : 270) + Math.random() * 40;
+      const frames = [
+        { offset: 0, transform: 'translateY(0) rotate(0deg)' },
+        { offset: 0.36, transform: `translateY(-1px) rotate(${direction * tilt}deg)` },
+        { offset: 0.72, transform: `translateY(0) rotate(${-direction * 4}deg)` },
+        { offset: 1, transform: 'translateY(0) rotate(0deg)' }
+      ];
       return { target: button.querySelector(`[data-die-face="${face}"]`), duration, frames };
     };
     const responses = action === 'randomize' ? [
-      roll('back', 1), roll('front', -1)
+      roll('back'), roll('front')
     ] : [{ target: button.querySelector('.parameter_action-label'), duration: 160,
       frames: action === 'undo'
         ? [{ transform: 'translateX(-2px)', opacity: 0.7 }, { transform: 'translateX(0)', opacity: 1 }]
@@ -91,8 +87,7 @@
       const current = action === 'randomize' && previous ? scope.getComputedStyle?.(target)?.transform : null;
       previous?.cancel();
       const poses = current && current !== 'none' ? [{ ...frames[0], transform: current }, ...frames.slice(1)] : frames;
-      // Sampled smooth acceleration and a small recoil settle into a full turn.
-      const animation = target.animate(poses, { duration, easing: action === 'randomize' ? 'linear' : 'ease-out' });
+      const animation = target.animate(poses, { duration, easing: 'ease-out' });
       feedbackAnimations.set(target, animation);
       const done = () => { if (feedbackAnimations.get(target) === animation) feedbackAnimations.delete(target); };
       animation.finished.then(done, done);

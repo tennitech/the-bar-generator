@@ -47,8 +47,8 @@ async function themeRowCheck(page, mode, scheme) {
   assert.notEqual(await row.evaluate(el => getComputedStyle(el, '::after').content), 'none');
   assert.equal(await row.locator('.color_theme-indicator').count(), 0);
 
-  const idle = wrapper.locator('.custom-option:not(.selected):not(.is-active):not(.is-hidden)').first();
-  const idleValue = await idle.getAttribute('data-value');
+  const idleValue = await wrapper.locator('.custom-option:not(.selected):not(.is-active):not(.is-hidden)').first().getAttribute('data-value');
+  const idle = wrapper.locator(`.custom-option[data-value="${idleValue}"]`);
   const idleScheme = COLOR_SCHEMES[idleValue];
   const menu = await wrapper.locator('.custom-select-options').evaluate(read);
   const neutral = await idle.evaluate(read);
@@ -120,7 +120,7 @@ async function themeScrollCheck(page) {
 async function guidanceCheck(page) {
   const help = page.locator('#secondary-color-help');
   const dialog = page.locator('#secondary-color-dialog');
-  assert.equal(await help.textContent(), 'How to use');
+  assert.equal(await help.textContent(), 'How to use secondary colors');
   const helpStyle = await help.evaluate(el => {
     const css = getComputedStyle(el), label = getComputedStyle(el.querySelector('.color_guidance-label'));
     return { color: css.color, background: css.backgroundColor,
@@ -301,7 +301,7 @@ async function guidanceCheck(page) {
     assert.equal(await rows.locator('.color_theme-indicator').count(), 0);
     assert.equal(await rows.locator('[data-color-theme-swatch]').count(), 0);
     await mobile.locator('.custom-option[data-value="gold"]').tap();
-    assert.equal(await mobile.locator('#color-mode-select').inputValue(), 'gold');
+    await mobile.waitForFunction(() => document.getElementById('color-mode-select').value === 'gold');
     await trigger.tap();
     await mobile.keyboard.press('End');
     await mobile.keyboard.press('Enter');

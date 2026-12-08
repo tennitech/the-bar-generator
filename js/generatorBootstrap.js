@@ -1,5 +1,5 @@
 (async function bootstrapGeneratorRoute() {
-  const sourcePath = window.__RPI_GENERATOR_PAGE_SOURCE__ || 'generator/index.html?v=20261208-filled-dice';
+  const sourcePath = window.__RPI_GENERATOR_PAGE_SOURCE__ || 'generator/index.html?v=20261208-solid-top-dice';
   const descriptionTag = document.querySelector('meta[name="description"]');
 
   function loadScript(src) {
@@ -20,7 +20,7 @@
       return window.GeneratorRoutes;
     }
 
-    await loadScript('js/utils/generatorRoutes.js?v=20261118-retire-gradient');
+    await loadScript('js/utils/generatorRoutes.js?v=20261208-full-height-truss');
     return window.GeneratorRoutes || null;
   }
 
@@ -45,7 +45,7 @@
     const bodyClone = doc.body.cloneNode(true);
     const scriptSources = Array.from(bodyClone.querySelectorAll('script[src]'))
       .map(script => script.getAttribute('src'))
-      .filter(src => src && !(window.GeneratorRoutes && src.startsWith('js/utils/generatorRoutes.js?v=20261118-retire-gradient')));
+      .filter(src => src && !(window.GeneratorRoutes && src.startsWith('js/utils/generatorRoutes.js?v=20261208-full-height-truss')));
     if (window.__RPI_GENERATOR_ROUTE_STYLE__ === 'lunar') {
       const lunarSource = 'js/utils/lunarBarAsset.js?v=20261103-save-removal';
       const patternIndex = scriptSources.findIndex(src => src.startsWith('js/utils/barPattern.js?v='));

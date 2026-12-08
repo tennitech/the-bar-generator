@@ -484,7 +484,6 @@ function drawBarPatternOnGraphics(pg, barStartX, barY, exactBarWidth, rectHeight
       segments: trussSegmentsSlider ? trussSegmentsSlider.value : 16,
       thickness: trussThicknessSlider ? trussThicknessSlider.value : 1.25,
       family: trussFamilySelect ? trussFamilySelect.value : 'warren',
-      depth: trussDepthSlider ? trussDepthSlider.value : 100
     });
 
     pg.noFill();

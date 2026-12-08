@@ -1,3 +1,11 @@
+## December 8 Randomize feedback
+
+The upright front die overlaps the turned rear die. Both use shaded isometric
+faces and pips that match the button surface. Each die lifts one pixel, tilts
+12–20 degrees, recoils four degrees and settles within 240–310 ms. The action
+runs immediately, repeated activation starts from the current pose, and reduced
+motion keeps the icon still.
+
 # Separated Randomize dice — November 11, 2026
 
 The two complete 10-unit faces have centers (18, 6) and (6, 18) in the unchanged

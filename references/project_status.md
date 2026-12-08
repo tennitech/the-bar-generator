@@ -2,10 +2,21 @@
 
 Randomize shows two overlapping isometric dice. The upright front die sits
 on the left, with a more sharply turned rear die on the right. Filled faces
-use three shades of the current theme ink, with button-surface seams and
-pips. The 18 px slot and independent activation rolls are retained. Reduced
+use the current theme ink, with subtle shading on one side and button-surface
+seams and pips. The 18 px slot and independent activation rocks are retained. Reduced
 motion keeps the dice still. The supplied reference guided the composition,
 and the rendered icon uses original vector geometry. User acceptance is pending.
+
+## December 8 generator issue review
+
+Circles keeps natural edge gaps at low density (#210). Reference rows retain
+their radius progression across 28, 29 and 30 columns, and offset rows omit
+out-of-frame dots (#204). The secondary color help action names its subject and
+uses larger, heavier type (#206). Randomize uses a short rocking motion and
+simplified dice faces (#209). Owner visual acceptance is pending.
+
+Truss now fills the full bar height for all four families (#205). Depth is
+retired. Old links and saved designs retain bracing, panels and stroke weight.
 
 ## December 8 full-screen Home marquee
 

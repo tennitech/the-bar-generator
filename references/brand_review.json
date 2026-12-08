@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-08",
   "reviewer": "OpenAI GPT-6 via Codex desktop, implementation and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "cffe450e3d5cb7e3548d1e83781196299ac65d6954f1ce4a299bc9fcd23d4d7d",
+  "changeFingerprint": "2e397efb765bb00f79637e2944276b4b089c47794f09006a8803accfe41c9116",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "The solid isometric dice overlap in the 18 px slot. Three face shades use existing button ink over the existing button surface. The opaque silhouettes hide geometry behind them while projected pips and face seams show the surface color.",
+      "rationale": "The solid isometric dice overlap in the 18 px slot. The top and main face use the same full-strength button ink, and one side has a subtle shade. The opaque silhouettes hide geometry behind them while projected pips and face seams show the surface color.",
       "sources": [
         "design-principles",
         "color",
@@ -83,7 +83,7 @@
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "All 1,276 Jest tests passed across 106 suites. The geometry regression checks equal projected edges and pose, and the icon test checks three distinct filled face shades."
+      "evidence": "All 1,277 Jest tests passed across 106 suites after integrating main 049c4b5. Icon checks cover the shared cube, pose and equal top and main face colors. Main’s independent short rocking feedback tests passed."
     },
     {
       "name": "brand-policy",
@@ -93,7 +93,7 @@
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Chromium and WebKit rendered the Ticker route at 1440 px light and 390 px dark. Inspected native 18 px button captures, confirmed silhouette intersection, and checked generated CSS colors with a minimum calculated resting pip-to-face contrast of 8.14:1 in light mode and 9.45:1 in dark mode. Verified hover, keyboard focus and Enter, two independent rolls, touch, reduced motion, and Undo. Chromium forced-color pip contrast also passed."
+      "evidence": "Chromium and WebKit rendered the Ticker route at 1440 px light and 390 px dark. Inspected renders at the intended 18 px placement, confirmed silhouette intersection and checked a minimum calculated resting pip-to-face contrast of 14.04:1 in light mode and 13.45:1 in dark mode. Verified hover, keyboard focus and Enter, two 240–310 ms animations, touch, reduced motion and Undo. Chromium forced-color pip contrast also passed."
     },
     {
       "name": "preview-export-parity",
@@ -103,7 +103,7 @@
     {
       "name": "user acceptance",
       "result": "pending",
-      "evidence": "The owner supplied a filled-dice reference and requested different coloring or shading. The revised pose and three theme-derived face shades are available for testing."
+      "evidence": "The owner asked about the gray tops. The top and main faces now match, with subtle shading on one side. Owner testing is pending."
     }
   ]
 }

@@ -181,6 +181,7 @@
   function buildGeneratorUrl(style, search, pathname) {
     const params = toSearchParams(search);
     params.delete('style');
+    params.delete('trussDepth');
 
     const path = buildGeneratorPath(style, pathname);
     const queryString = params.toString();

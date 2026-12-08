@@ -32,7 +32,7 @@ function read() {
     ['variant', 'columns', 'rows', 'size', 'contrast', 'stagger', 'reverse'].map(key => [key, params.get(`circlesGradient${key[0].toUpperCase()}${key.slice(1)}`)])));
 
   const truss = normalizeTrussSettings({ family: params.get('trussFamily'), segments: params.get('trussSegments'),
-    thickness: params.get('trussThickness'), depth: params.get('trussDepth') });
+    thickness: params.get('trussThickness') });
 
   return {
     style,
@@ -95,7 +95,6 @@ function read() {
     trussFamily: truss.family,
     trussSegments: truss.segments,
     trussThickness: truss.thickness,
-    trussDepth: truss.depth,
 
     // Staff parameters
     staffNotes: window.MusicStyle.serialize(params.has('staffNotes') ? params.get('staffNotes') : window.MusicStyle.presets.rise),

@@ -22,47 +22,18 @@ function fixture(reduce = false, random = () => 0.5) {
   return { api: scope.ParameterControls, button, back, front, label, root, animations, media, document, scope };
 }
 
-function pose(frame) {
-  const [, x, y, angle] = frame.transform.match(/translate\(([-.\d]+)px, ([-.\d]+)px\) rotate\(([-.\d]+)deg\)/);
-  return { x: Number(x), y: Number(y), angle: Number(angle) };
-}
-
-test('Randomize rolls both overlapping dice independently without moving the slot or label', () => {
-  const values = [0, 0.25, 0.5, 0.4, 0.99, 0.8, 0.2, 0.9];
-  const f = fixture(false, () => values.shift()); f.api.feedback(f.button, 'randomize');
-  expect(f.back.animate).toHaveBeenCalledTimes(1); expect(f.front.animate).toHaveBeenCalledTimes(1);
-  expect(f.root.animate).not.toHaveBeenCalled(); expect(f.label.animate).not.toHaveBeenCalled();
-  const [back, front] = f.animations;
-  expect(back.frames).not.toEqual(front.frames);
-  expect(back.options.duration).not.toEqual(front.options.duration);
-  expect(pose(back.frames[8]).angle).toBeLessThan(0);
-  expect(pose(front.frames[8]).angle).toBeGreaterThan(0);
-  expect(pose(back.frames[12]).x).toBeGreaterThan(0);
-  expect(pose(back.frames[12]).y).toBeLessThan(0);
-  expect(pose(front.frames[12]).x).toBeLessThan(0);
-  expect(pose(front.frames[12]).y).toBeGreaterThan(0);
-});
-
-test.each([0, 0.25, 0.5, 0.999999])('random sample %s keeps full rolls, outward travel and small recoil bounded', sample => {
-  const f = fixture(false, () => sample); f.api.feedback(f.button, 'randomize');
+test.each([0, 0.5, 0.999999])('dice lift, rock and settle inside a short response (%s)', sample => {
+  const f = fixture(false, () => sample);
+  f.api.feedback(f.button, 'randomize');
+  expect(f.animations.map(animation => animation.target)).toEqual([f.back, f.front]);
   for (const { frames, options } of f.animations) {
-    const poses = frames.map(pose), start = poses[0], end = poses.at(-1);
-    expect(start.x).toBe(0); expect(start.y).toBe(0); expect(Math.abs(start.angle)).toBe(0);
-    expect(end.x).toBe(0); expect(end.y).toBe(0); expect(Math.abs(end.angle)).toBe(360);
-    const angles = poses.map(p => Math.abs(p.angle));
-    // One recognizable full roll with a restrained overshoot, followed by rest.
-    expect(Math.max(...angles)).toBeGreaterThan(360);
-    expect(Math.max(...angles)).toBeLessThanOrEqual(367);
-    expect(angles.at(-2)).toBeGreaterThan(angles.at(-1));
-    expect(Math.max(...poses.map(p => Math.abs(p.x)))).toBeLessThanOrEqual(1.2);
-    expect(Math.max(...poses.map(p => Math.abs(p.y)))).toBeLessThanOrEqual(0.66);
-    expect(options.duration).toBeGreaterThanOrEqual(560);
-    expect(options.duration).toBeLessThanOrEqual(700);
-    expect(options.fill).toBeUndefined(); expect(options.easing).toBe('linear');
-    expect(frames.every(frame => Object.keys(frame).every(key => ['transform', 'offset'].includes(key)))).toBe(true);
-    for (let i = 1; i < frames.length; i++) expect(frames[i].offset).toBeGreaterThan(frames[i - 1].offset);
-    // Smooth sampled motion cannot jump more than a small part of a turn per segment.
-    for (let i = 1; i < poses.length; i++) expect(Math.abs(poses[i].angle - poses[i - 1].angle)).toBeLessThan(30);
+    expect(frames[0].transform).toBe(frames.at(-1).transform);
+    expect(frames[1].transform).toContain('translateY(-1px)');
+    const angle = Number(frames[1].transform.match(/rotate\(([-.\d]+)deg/)[1]);
+    expect(Math.abs(angle)).toBeGreaterThanOrEqual(12);
+    expect(Math.abs(angle)).toBeLessThanOrEqual(20);
+    expect(options.duration).toBeGreaterThanOrEqual(240);
+    expect(options.duration).toBeLessThanOrEqual(310);
   }
 });
 
