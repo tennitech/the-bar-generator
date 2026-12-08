@@ -12,6 +12,66 @@ inside the Brand Hub.
 | Content Block source, manifest, embed URL, or frame permissions | Release the existing private RPI block, then have an RPI Frontify Account Admin apply the Marketplace update. |
 | Both | Deploy and verify the compatible generator on Pages first. Then release and update the block. [PR #235](https://github.com/tennitech/the-bar-generator/pull/235) is an example of the generator half of a paired release. |
 
+## Hand off a Content Block release to Dakota
+
+Use this path when a student or another developer prepares the change and
+Dakota handles the Frontify release. The release owner can change at handoff.
+Use the same steps with the designated RPI backup.
+
+### Developer prepares the release
+
+1. Share the reviewed wrapper commit or tag in the RPI-controlled source
+   location. Include the manifest, lockfile, source, and tests. If the shared
+   source location is unavailable, transfer a reviewed source ZIP and its
+   SHA-256 checksum through an RPI-approved channel. Exclude credentials,
+   local configuration with secrets, and `node_modules`.
+2. In the PR or internal release note, give Dakota the exact source revision
+   or ZIP and checksum, what changed, the local checks performed, and one
+   action to repeat on the live guideline. For a paired release, include the
+   generator PR, deployed commit, and verified Pages URL. State where the
+   release stopped and who takes the next step.
+3. Leave the candidate available until Dakota confirms that the installed
+   version passed its live check. Record fixes as new revisions so the
+   handoff always identifies the source Dakota will release.
+
+### Dakota releases from his computer
+
+1. Open the reviewed wrapper revision in a clean checkout. For a source ZIP
+   with a supplied `SHA256SUMS.txt`, extract it, open Terminal in the extracted
+   folder, and run `shasum -a 256 -c SHA256SUMS.txt` before installing anything.
+   If the checksum covers the ZIP itself, verify the ZIP before extraction.
+2. Check the [release prerequisites](#before-a-content-block-release). In
+   Terminal, open the wrapper’s `frontify-block` directory and follow
+   [Validate and publish](#validate-and-publish). Sign in to the Frontify CLI
+   with your own RPI account. For a paired release, verify Pages before
+   deploying the wrapper.
+3. Open the RPI Marketplace in your browser and
+   [apply and verify the update](#apply-the-update-in-rpis-brand-hub). Report
+   the installed version and the result of the live check back in the PR or
+   release note. If any step fails, report that step and who will take it next.
+
+## Dakota develops and releases the change
+
+Use the same review and test steps when you write the change yourself in
+Codex, Replit, or another tool. Record the exact wrapper revision and confirm
+what needs to ship using the table above.
+
+- **Working locally on the release computer:** Use the reviewed wrapper
+  revision in a clean checkout on that computer. Follow
+  [Validate and publish](#validate-and-publish), then apply the Marketplace
+  update with your RPI account.
+- **Working in a hosted workspace:** Push the candidate to the approved
+  shared repository and check out the same reviewed revision on your computer.
+  If there is no shared wrapper repository yet, use the source ZIP handoff
+  above. Run Frontify sign-in and release from your computer. Keep Frontify
+  release credentials out of the hosted workspace and agent chats.
+  [Replit Git instructions](https://docs.replit.com/features/workspace-tools/git-interface)
+
+For either path, record the published version, installed version, and live
+test result separately. When an agent writes the handoff, lead with what is
+live or blocked and name the next person and action. Include a preview link
+and expiry only while the preview is available.
+
 ## Before a Content Block release
 
 - Get the reviewed wrapper source, manifest, lockfile, and tests from the RPI

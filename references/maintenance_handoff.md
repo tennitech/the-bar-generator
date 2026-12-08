@@ -15,10 +15,15 @@ to record acceptance, verify CI and issue closures, and confirm the public deplo
 
 Use the [RPI Brand Hub release guide](frontify_integration.md) to decide when
 a Pages deployment is enough and when the private Content Block needs a
-separate release and Marketplace update.
+separate release and Marketplace update. Follow the
+[student-to-Dakota handoff](frontify_integration.md#hand-off-a-content-block-release-to-dakota)
+or the [self-release steps](frontify_integration.md#dakota-develops-and-releases-the-change)
+when Dakota develops the change himself. Use the same process with the RPI
+backup release owner.
 
-Before transfer, ask the RPI sponsor to name the wrapper maintainer, an RPI
-Frontify Account Admin who can apply updates, and a backup. Record those roles
+Dakota is the current release contact. Before transfer, confirm the wrapper
+maintainer and name a backup with the required RPI Frontify release and
+Marketplace access. Record those roles
 and their RPI contact details in the team's internal handoff. Have the
 successors verify access with their own accounts. Brand Hub sign-in alone
 does not grant release access.

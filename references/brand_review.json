@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-08",
   "reviewer": "OpenAI GPT-6 via Codex desktop; implementation and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "e1091a488630bc1315b03408c9998edcb0ba6863a6f756ee7e228a0238e178f8",
+  "changeFingerprint": "265fc4af4bf2bf95b4c2578a2eef277e8905cf6bd97822e7b0eda18ec194d1aa",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -91,7 +91,7 @@
   "approvalStatus": "not-required-for-existing-marquee-interactions-and-ruler-samples",
   "approvalRationale": "The hover interaction and new Ruler configurations reuse existing Home labeling and generated primitive geometry. No logo, institutional lockup, palette, redistributed font or external asset is introduced.",
   "approvalEvidence": "No formal institutional approval claimed.",
-  "publicationScope": "Local preview for user review.",
+  "publicationScope": "Owner-authorized release of the marquee UI and bundled Ruler SVGs to GitHub Pages. The existing Frontify wrapper loads the Pages site.",
   "checks": [
     {
       "name": "preview-export-parity",
@@ -105,8 +105,8 @@
     },
     {
       "name": "user acceptance",
-      "result": "pending",
-      "evidence": "The synchronized label fade and revised marquee Ruler samples await local acceptance."
+      "result": "passed",
+      "evidence": "The owner iterated on hover behavior in the local preview and authorized publication of the revised marquee preview at 200e4e6 after confirming the scope of the Ruler preset change. Physical-display comfort after the final revision was not separately reported."
     },
     {
       "name": "unit-tests",
@@ -116,7 +116,7 @@
     {
       "name": "brand-policy",
       "result": "passed",
-      "evidence": "Source-manifest integrity and current changes verified against the preview branch merge base 068af0a."
+      "evidence": "Source integrity and the final changed-file fingerprint are verified against current origin/main."
     }
   ]
 }

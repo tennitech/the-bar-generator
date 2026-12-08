@@ -17,6 +17,14 @@ open the interactive link. Reduced motion shows the label immediately.
 Bar names use the space beside the arrow and only truncate on clipped
 bars that are too narrow to fit the full label.
 
+## December 8 Circles Gradient reference spacing
+
+Issue #211 uses the 29-column Reference rows as the dot-size target throughout
+the existing column and row ranges. A spacing check reduces radii proportionally
+when shifted rows would intersect. The original 86-dot preset stays intact.
+[Rendered examples](review-images/circle-gradient-density/reference-rows.png)
+show the reference, aligned rows, and two custom densities.
+
 ## December 8 marquee hover text and slower rows
 
 On both Home routes, hovering a bar reveals its name in RPIGeist Mono,
@@ -32,7 +40,9 @@ with Geist Mono after providing the label reference on December 8.
 
 The [release guide](frontify_integration.md) covers Pages, private Content Block
 publication, the RPI Account Admin’s Marketplace update, and live guideline
-checks. The [maintenance handoff](maintenance_handoff.md#rpi-brand-hub-access-and-source)
+checks. It also covers a student handing a reviewed release to Dakota and
+Dakota releasing his own changes from local or hosted development. The
+[maintenance handoff](maintenance_handoff.md#rpi-brand-hub-access-and-source)
 tracks successor access and custody of the wrapper source, which is outside
 this repository. The RPI-controlled source location, successor access, and
 current installed version still need confirmation.
