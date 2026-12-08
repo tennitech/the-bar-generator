@@ -546,3 +546,52 @@ img {
 /* Scrolling pause is enforced by the lane scheduler, not a page-wide motion
    override. Hover/focus fades remain usable while lanes are still. The device
    reduced-motion rule above continues to suppress all transitions. */
+
+.marquee_stage:focus-visible {
+  outline: 2px solid var(--rpi-white);
+  outline-offset: -4px;
+}
+
+.marquee_details {
+  --details-gap: 0.0625rem;
+  --details-height: 1.75rem;
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: transparent;
+  color: var(--rpi-white);
+}
+
+.marquee_details:popover-open .marquee_details-link {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  column-gap: 0.375rem;
+  color: inherit;
+  font: 400 0.8125rem/1.25 'RPIGeistMono', 'Geist Mono', monospace;
+  text-decoration: none;
+}
+
+.marquee_details[data-placement="below"] .marquee_details-link {
+  align-items: flex-start;
+}
+
+.marquee_details-link:focus-visible {
+  outline: none;
+}
+
+.marquee_details-link:focus-visible .marquee_details-title {
+  text-decoration: underline 2px;
+  text-underline-offset: 0.1rem;
+}
+
+.marquee_details-title {
+  max-width: calc(100% - 1.125rem);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
