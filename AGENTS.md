@@ -77,9 +77,11 @@ Ownership notes are advisory. Git cannot detect two chats editing the same direc
 
 ## Release Handoff
 
+- A self-contained change can go straight to a PR. Follow the [issue guidance](contributing.md#when-to-open-an-issue) when work needs separate tracking.
 - Accept ordinary wording for user testing and merge authorization when the work, result, and intent are clear from context. One reply can cover both, and prior merge authorization still counts. For example, “That works now, go ahead” can cover both after a handoff that identified what to test and that the next step is merging. If one part is unclear, clarify only that part. Automated checks alone do not establish user testing.
 - For site changes, record what the user tested and which revision they tested. After any update that affects the accepted behavior, repeat the affected checks and confirm acceptance again. Follow the [merge and release checklist](contributing.md#merge-and-verify-the-release) for final CI, issue tracking, and public-site verification.
-- Start each user-facing PR, check, merge, or deployment status line with a square and a plain-text status. Use 🟩 for a verified success, 🟨 for queued, in progress, or awaiting review or verification, and 🟥 for failed or blocked. State what the status applies to. For example, a merge can be 🟩 Merged while its deployment is 🟨 Pending. Keep the text label so the meaning is available without color.
+- Make the final handoff stand on its own. Summarize what shipped and what was verified. Link each relevant PR and issue with its confirmed status. Include the live URL when applicable and state what still needs work or verification.
+- Use plain text in progress updates. In the final user-facing update, use at most one status square for the requested outcome. Pair it with a text label. Use 🟩 for verified completion, 🟨 for pending work or verification, and 🟥 for a failure or blocker.
 
 ## AI Contribution Records
 
