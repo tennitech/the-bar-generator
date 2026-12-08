@@ -54,7 +54,7 @@ test('the compact icon starts with one outlined six-pip face', () => {
   const svg = fixture('ticker').button.children[0].innerHTML;
   const [, pips] = svg.match(/data-die-flat-pips fill="currentColor">([\s\S]*?)<\/g>/);
   expect(pips.match(/<circle /g)).toHaveLength(6);
-  expect(svg).toMatch(/<rect width="1" height="1" rx="\.18" fill="none" stroke="currentColor" stroke-width="\.1"/);
+  expect(svg).toMatch(/<rect width="1" height="1" rx="\.18" fill="none" stroke="currentColor" stroke-width="\.08"/);
   expect((svg.match(/data-die-flat display="none"/g) || [])).toHaveLength(1);
 });
 

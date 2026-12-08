@@ -1,9 +1,10 @@
 ## December 8 single die for compact Randomize controls
 
 At widths of 640 px and below, Randomize shows a single outlined die in a 20 px
-slot. The rounded stroke matches adjacent controls. The die flicks and
-settles, and the pips change at the top of the hop. Reduced motion updates
-the face immediately. Desktop keeps the 21 px pair of projected cubes. User acceptance is pending.
+slot, with a lighter outline and pips and a 6 px gap before the label. The die
+flicks and settles, and the pips change at the top of the hop. Reduced motion
+updates the face immediately. Desktop keeps the 21 px pair of projected cubes.
+User acceptance is pending.
 
 ## December 8 Ruler marquee samples
 
