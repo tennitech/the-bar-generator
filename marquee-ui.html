@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="Experimental next-gen marquee interface for the RPI Bar Generator.">
   <title>RPI Bar Generator Marquee Experiment</title>
-  <link href="css/marquee-ui.css?v=20261208-mono-marquee-label" rel="stylesheet" type="text/css">
+  <link href="css/marquee-ui.css?v=20261208-marquee-label-reveal" rel="stylesheet" type="text/css">
   <link href="css/page-entrance.css?v=20261104-letter-resolve" rel="stylesheet" type="text/css">
   <script src="js/utils/pageEntrance.js?v=20261111-marquee-fade-recovery" data-entry-kind="selector"></script>
   <script src="js/utils/generatorRoutes.js?v=20261208-full-height-truss"></script>
@@ -35,8 +35,10 @@
         <div class="marquee_details" id="marquee-details" popover="manual" role="dialog"
           aria-labelledby="marquee-details-title" hidden>
           <a class="marquee_details-link" data-marquee-details-link>
-            <span class="marquee_details-title" id="marquee-details-title"></span>
-            <span aria-hidden="true">→</span>
+            <span class="marquee_details-label">
+              <span class="marquee_details-title" id="marquee-details-title"></span>
+              <span aria-hidden="true">→</span>
+            </span>
           </a>
         </div>
 
@@ -53,7 +55,7 @@
   </div>
 
   <script src="js/utils/marqueeCatalog.js?v=20261118-retire-gradient"></script>
-  <script src="js/marqueeUi.js?v=20261208-mono-marquee-label"></script>
+  <script src="js/marqueeUi.js?v=20261208-marquee-label-reveal"></script>
   <script src="js/utils/mobileBrowser.js?v=20261118-frontify-surface-sync"></script>
 </body>
 

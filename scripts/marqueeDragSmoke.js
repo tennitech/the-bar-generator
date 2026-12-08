@@ -74,6 +74,9 @@ async function atRest(page) {
       await page.mouse.move(1400, 880);
       const point = await target(page, direction);
       await page.mouse.move(point.x, point.y); await atRest(page);
+      const label = page.getByRole('dialog').locator('.marquee_details-label');
+      await label.waitFor();
+      assert.equal(await label.evaluate(element => getComputedStyle(element).animationName), 'marquee-details-reveal');
       const before = await position(page);
       await page.mouse.down(); await move(page, point, 160);
       await page.mouse.up();

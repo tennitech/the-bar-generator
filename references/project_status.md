@@ -1,3 +1,9 @@
+## December 8 marquee label reveal
+
+Hover reveals the label after 40 ms. The text slides away from the
+selected bar while fading in. The link target and bar stay in place,
+and reduced motion shows the label immediately after the hover delay.
+
 ## December 8 marquee hover text and slower rows
 
 On both Home routes, hovering a bar reveals its name in RPIGeist Mono,

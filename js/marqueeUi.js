@@ -21,6 +21,7 @@ const RELEASE_SPRING_DAMPING = 0.6;
 const RELEASE_STOP_DISTANCE = 0.5;
 const BASE_SPEEDS = [10, 32, 22, 37, 13, 25, 30, 16, 35, 26];
 const AUTOPLAY_SPEED_FACTOR = 0.8;
+const HOVER_LABEL_DELAY_MS = 40;
 // CSS-pixel viewport dimensions already incorporate browser/OS display scaling.
 // DPR affects raster sharpness, never the composition's physical size twice.
 const COMPOSITION_REFERENCE_WIDTH = 1440;
@@ -957,7 +958,7 @@ function bindMarqueeDetails(stage, rowStates) {
     if (hoverAsset === asset) return;
     clearTimers();
     hoverAsset = asset;
-    hoverTimer = window.setTimeout(() => open(asset), 100);
+    hoverTimer = window.setTimeout(() => open(asset), HOVER_LABEL_DELAY_MS);
   }
   stage.addEventListener('pointerover', scheduleHover);
   stage.addEventListener('pointermove', scheduleHover);

@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-08",
   "reviewer": "OpenAI GPT-6 via Codex desktop; implementation and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "cb92ce629eb458db998ae4d4d74cff999da8d1ae618d0f820f89452428294fb6",
+  "changeFingerprint": "1bd9becd0209c65004155cbf38c176771295da30183aa02b8b698acbc152f990",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -16,7 +16,7 @@
     },
     "copy": {
       "status": "reviewed",
-      "rationale": "The hover label is the existing catalog name with an inline arrow. The bundled project typeface is reused.",
+      "rationale": "Local documentation records the timing. The visible bar name and arrow use the existing catalog and font.",
       "sources": [
         "naming-conventions",
         "voice-tone"
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "The RPIGeist Mono name and inline right arrow rise into the gap and align with the visible bar\u2019s left edge. Keyboard focus, touch, and reduced-motion behavior are preserved. Autoplay runs at 8 to 29.6 CSS px/s at reference scale.",
+      "rationale": "The marquee label starts after a 40 ms hover dwell and slides away from the selected bar while fading in over 160 ms. The animation applies to the label only within its existing clipped bounds. Its link target and keyboard focus remain in place. Reduced motion skips the animation.",
       "sources": [
         "design-principles",
         "color",
@@ -34,7 +34,7 @@
     },
     "bar-and-exports": {
       "status": "reviewed",
-      "rationale": "Home row speeds, presentation and interaction change. Sample paths, proportions, scientific models, generator rendering and export timing remain unchanged.",
+      "rationale": "Only Home hover dwell and label animation change. The bar samples, geometry, scrolling speeds and generator exports are independent of the label.",
       "sources": [
         "logo-system",
         "the-bar",
@@ -75,35 +75,35 @@
     "disposition": "Existing B01\u2013B10 boundaries stay open. No disputed treatment or asset permission is expanded."
   },
   "requiresFormalApproval": false,
-  "approvalStatus": "not-required-for-home-hover-card",
-  "approvalRationale": "The card describes existing samples and opens their existing generator routes. It adds no new artwork, lockup or palette.",
+  "approvalStatus": "not-required-for-marquee-label-reveal",
+  "approvalRationale": "This change adjusts interaction timing for existing Home copy. No artwork, palette, font file or formal lockup is introduced.",
   "approvalEvidence": "No formal institutional approval claimed.",
-  "publicationScope": "Owner instructed Codex to ship the marquee label in Geist Mono after supplying the visual reference. Public release covers the marquee only. The PR includes two cropped screenshots of project-generated samples. The separate generator header change is outside this release.",
+  "publicationScope": "Local preview for user review.",
   "checks": [
     {
       "name": "preview-export-parity",
       "result": "not-applicable",
-      "evidence": "The Home card reuses existing configured URLs and does not change generator preview, header or export code. Existing sample parity tests cover the stored stills."
+      "evidence": "Existing generator preview and export paths and sample assets are unchanged. The unit suite includes sample parity."
     },
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Chromium and WebKit checked both routes for loaded RPIGeist Mono, left alignment, right arrow, transparent placement, neighboring-row clearance, touch, Escape, keyboard focus, reduced motion and exact configured links. Desktop and phone label crops were visually inspected. Chromium measured the 8 to 29.6 CSS px/s range on both routes."
+      "evidence": "Chromium and Playwright WebKit on both routes measured reveal start at 40 to 49 ms after hover and sampled intermediate positions and opacity in both above-bar and below-bar placement. The label settled at full opacity. Reduced motion produced no animation and keyboard focus retained its underline. Existing white-on-black text contrast remains. Physical devices were not tested."
     },
     {
       "name": "user acceptance",
-      "result": "passed",
-      "evidence": "December 8: after previous local previews through 2ca02d1, the owner supplied a specific marquee label reference and asked to ship it in Geist Mono. This approves the screenshot-directed release. No separate device-specific owner test was reported for the exact final commit."
+      "result": "pending",
+      "evidence": "Local reveal timing and animation are ready for owner review."
     },
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "All 1277 Jest tests passed in 106 suites on the integrated state. Chromium’s marquee smoke also passed drag, native navigation, touch and keyboard behavior."
+      "evidence": "All 1277 Jest tests passed in 106 suites. Chromium’s drag suite also passed the animation assertion, touch, keyboard, and native navigation checks."
     },
     {
       "name": "brand-policy",
       "result": "passed",
-      "evidence": "The source integrity and changed-file fingerprint check passed."
+      "evidence": "Current diff and source-manifest integrity verified."
     }
   ]
 }
