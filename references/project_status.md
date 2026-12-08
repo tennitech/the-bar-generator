@@ -1,3 +1,11 @@
+## December 8 Randomize dice icon
+
+Randomize uses two original dice that partially overlap. The low front die
+shows a broad three-pip face and a narrow top. The tilted rear die shows a
+wider top and an opposing shaded side. The icon uses the existing 18 px slot,
+button ink, and button surfaces. Each die keeps its independent activation
+roll, and reduced motion keeps the dice still. User acceptance is pending.
+
 ## December 8 full-screen Home marquee
 
 Both Home routes fill the visible viewport with horizontal bar lanes. The

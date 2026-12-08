@@ -27,7 +27,7 @@ function pose(frame) {
   return { x: Number(x), y: Number(y), angle: Number(angle) };
 }
 
-test('Randomize rolls both separated dice independently without moving the slot or label', () => {
+test('Randomize rolls both overlapping dice independently without moving the slot or label', () => {
   const values = [0, 0.25, 0.5, 0.4, 0.99, 0.8, 0.2, 0.9];
   const f = fixture(false, () => values.shift()); f.api.feedback(f.button, 'randomize');
   expect(f.back.animate).toHaveBeenCalledTimes(1); expect(f.front.animate).toHaveBeenCalledTimes(1);

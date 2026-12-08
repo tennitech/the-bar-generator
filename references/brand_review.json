@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "reviewedOn": "2026-12-08",
-  "reviewer": "OpenAI GPT-6 via Codex desktop; implementation and self-review",
+  "reviewer": "OpenAI GPT-6 via Codex desktop, implementation and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "79069cc95fcc808baaee58e1aec7568c4440d01c501cfbde08cec7d833c18b0d",
+  "changeFingerprint": "b4649510d541e197870d98b97b536406f04ba0f0c8d0f85d193f18449b903269",
   "areas": {
     "foundations": {
       "status": "reviewed",
-      "rationale": "Home presents the existing representative bar samples as a full-viewport pattern and retains the native links to explore their systems.",
+      "rationale": "The dice are a visible cue for an implemented randomization action.",
       "sources": [
         "home",
         "about-our-brand",
@@ -16,7 +16,7 @@
     },
     "copy": {
       "status": "reviewed",
-      "rationale": "The visible Home title, prompt and byline are removed. The RCOS credit and logo markup remain in comments. Accessible route labels and pause instructions remain usable.",
+      "rationale": "The existing Randomize label and accessible action name are retained. The status entry describes the actual change without a claim about results from testing by the owner.",
       "sources": [
         "naming-conventions",
         "voice-tone"
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "Horizontal lanes run across the viewport with responsive sizing, native links and black and white presentation. A short fade introduces the bar artwork. Ten autoplay speeds from 14.4 to 29.6 CSS px/s at reference scale preserve the earlier reduced mean pace. Space and the reduced-motion setting pause scrolling.",
+      "rationale": "Two opaque die silhouettes overlap inside the existing 18 px slot. Opposing perspectives and different pips provide depth. The stroke and side inherit currentColor; the opaque faces track the existing control surface. Keyboard focus, touch, hover and reduced-motion behavior were exercised.",
       "sources": [
         "design-principles",
         "color",
@@ -34,7 +34,7 @@
     },
     "bar-and-exports": {
       "status": "reviewed",
-      "rationale": "This change moves whole Home sample lanes and clips them at the viewport edge. The underlying captures, bar domain, renderer, generator preview, header and export paths remain the same.",
+      "rationale": "The geometry is decorative button markup. The existing parameter action and decorative roll are invoked through the same handlers, and the renderer, bar geometry, header artwork and export pipelines are outside the change.",
       "sources": [
         "logo-system",
         "the-bar",
@@ -44,17 +44,17 @@
     },
     "media": {
       "status": "not-applicable",
-      "rationale": "This change uses the existing Home sample SVGs and does not change photography, video, seals, spirit marks or other contextual media.",
+      "rationale": "No photos, recordings, video, seals or spirit marks are involved.",
       "sources": []
     },
     "assets-and-approvals": {
       "status": "not-applicable",
-      "rationale": "The existing RCOS credit is dormant markup. No new logo placement, font, color, art file, license claim or asset distribution is proposed.",
+      "rationale": "The replacement consists of original paths and circles in existing source. No third-party file, institution mark or type asset is introduced or adapted.",
       "sources": []
     },
     "governance": {
       "status": "not-applicable",
-      "rationale": "Project documentation records the new layout and speed. Official captures, interpretation policy and brand checks are unchanged.",
+      "rationale": "No source capture, policy, registry or review tooling changes.",
       "sources": []
     }
   },
@@ -72,38 +72,38 @@
       "B09",
       "B10"
     ],
-    "disposition": "Existing B01–B10 boundaries stay open. No disputed treatment or asset permission is expanded."
+    "disposition": "The decorative UI icon does not rely on any interpretation currently open in B01–B10."
   },
   "requiresFormalApproval": false,
-  "approvalStatus": "not-required-for-home-layout-and-scroll",
-  "approvalRationale": "The change lays out and scrolls the existing Home samples. It adds no new artwork, institutional lockup, palette or scientific encoding.",
+  "approvalStatus": "not-required-for-original-ui-icon",
+  "approvalRationale": "The icon is original inline control geometry using existing button ink and surface tokens. It is outside the RPI logo and Bar systems and does not depend on a permission or approval exception.",
   "approvalEvidence": "No formal institutional approval claimed.",
-  "publicationScope": "Owner authorized the live release from the final varied-speed local preview. The PR includes two cropped screenshots made from project-generated samples. No new source captures or runtime assets are distributed.",
+  "publicationScope": "Local generator preview for owner testing.",
   "checks": [
-    {
-      "name": "preview-export-parity",
-      "result": "not-applicable",
-      "evidence": "Home placement and lane translation only. Source samples and generator preview, header and export code are unchanged. The unit suite includes sample parity."
-    },
-    {
-      "name": "rendered-ui",
-      "result": "passed",
-      "evidence": "Measured all ten autoplay speeds and alternating directions on both routes in Chromium and Playwright WebKit at 1440 × 900. Measured range was 14.4–29.6 CSS px/s. Space pause passed in both engines. After incorporating main 956c187, Chromium verified both phone layouts and keyboard navigation to a painted generator preview. Previous horizontal layout checks covered phone through 4K viewports, keyboard navigation, drag and reduced motion. White on black has 21:1 contrast. Physical-device and photosensitivity safety evaluation are outside this check. Reviewed desktop and phone screenshot crops for the PR."
-    },
-    {
-      "name": "user acceptance",
-      "result": "passed",
-      "evidence": "The owner requested “make this live!” on December 8 after the varied-speed preview handoff for fcb5d32. This is owner acceptance and release authorization. Device-specific user test steps were not reported."
-    },
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "Jest passed 1276 tests in 106 suites, including horizontal lane coverage, drag momentum, resize focus ownership, motion preferences and bar-sample parity."
+      "evidence": "All 1,275 Jest tests passed across 106 suites, including Randomize icon semantics, parameter action feedback and route shell caching."
     },
     {
       "name": "brand-policy",
       "result": "passed",
-      "evidence": "Current changed-file input and snapshot hashes were validated using the brand source and fingerprint check."
+      "evidence": "The source coverage and changed-file fingerprint are exercised by the brand guard."
+    },
+    {
+      "name": "rendered-ui",
+      "result": "passed",
+      "evidence": "Chromium and WebKit rendered the ticker route at 1440 px light and 390 px dark. Inspected 18 px captures, confirmed SVG silhouette intersection and measured 16.28:1 and 15.33:1 resting ink-to-face contrast. Verified hover and focus surfaces, keyboard Enter, two independent animations, touch, disabled dice animation under reduced motion, and Undo. Chromium forced-color ink-to-face contrast also passed."
+    },
+    {
+      "name": "preview-export-parity",
+      "result": "not-applicable",
+      "evidence": "This change paints only the native Randomize button. No glyph enters generated preview artwork or export payloads. The browser check exercised Randomize and Undo on the running generator."
+    },
+    {
+      "name": "user acceptance",
+      "result": "pending",
+      "evidence": "The second, opposing-angle design is available for owner testing."
     }
   ]
 }
