@@ -1,3 +1,8 @@
+## December 8 local preview status updates
+
+Agents report when a shared preview starts, changes URL or expiration, or
+stops. The final handoff records its latest verified status.
+
 ## December 8 generator issue review
 
 Circles keeps natural edge gaps at low density (#210). Reference rows retain
