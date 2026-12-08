@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-08",
   "reviewer": "OpenAI GPT-6 via Codex desktop; implementation and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "08d0908316becf9f9545607afd402e9196e6eb3d4b6aeff15f827917bd481130",
+  "changeFingerprint": "12665a57b941472b593efb441383bf9a872a7224e95323af73d49297dfa881b7",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -88,7 +88,7 @@
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Chromium and Playwright WebKit rendered generator routes from 320 to 1440 CSS px and verified a single Back to launcher link, keyboard focus and Enter, emulated touch, return to the marquee and browser Back. Light, dark and Artemis header states were exercised. The desktop screenshot was visually inspected. Existing theme tokens supply foreground and background contrast. The Chromium layout suite passed 48 cases. Both browser suites exercised launcher navigation and preserved the generator intro in six layout and theme cases each. Chromium also verified Ticker and Waveform preview cadence and motion controls."
+      "evidence": "Chromium and Playwright WebKit rendered generator routes from 320 to 1440 CSS px and verified a single Back to launcher link, keyboard focus and Enter, emulated touch, return to the marquee and browser Back. Light, dark and Artemis header states were exercised. The desktop screenshot was visually inspected. Existing theme tokens supply foreground and background contrast. The Chromium layout suite passed 48 cases. Both browser suites exercised launcher navigation and preserved the generator intro in six layout and theme cases each. Chromium also verified Ticker and Waveform preview cadence and motion controls. The WebKit mobile theme suite passed portrait and landscape, and Chromium verified navigation under a GitHub Pages-style repository prefix. The phone screenshot was visually inspected."
     },
     {
       "name": "user acceptance",

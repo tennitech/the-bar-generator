@@ -5,6 +5,15 @@ logo and product name. The link opens the marquee in the same browsing
 context. The workspace still renders the generated artwork, and the
 intro, export chooser and downloaded marks use the same logo geometry.
 
+## December 8 RPI Brand Hub release handoff
+
+The [release guide](frontify_integration.md) covers Pages, private Content Block
+publication, the RPI Account Admin’s Marketplace update, and live guideline
+checks. The [maintenance handoff](maintenance_handoff.md#rpi-brand-hub-access-and-source)
+tracks successor access and custody of the wrapper source, which is outside
+this repository. The RPI-controlled source location, successor access, and
+current installed version still need confirmation.
+
 ## December 8 local preview status updates
 
 Agents report when a shared preview starts, changes URL or expiration, or
