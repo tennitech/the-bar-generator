@@ -17,6 +17,13 @@ open the interactive link. Reduced motion shows the label immediately.
 Bar names use the space beside the arrow and only truncate on clipped
 bars that are too narrow to fit the full label.
 
+## December 8 Randomize dice landing orientation
+
+Each die lands on a different face after Randomize. The pip layouts follow a
+quarter turn of the cube, with opposite faces summing to seven. Reduced motion
+updates the faces immediately. The 21 px composition and button position stay
+fixed. User acceptance is pending.
+
 ## December 8 Randomize dice icon
 
 Randomize uses two overlapping isometric dice in a 21 px slot. The faces use

@@ -2,8 +2,9 @@
 
 Two filled isometric dice share a 21 px slot. On activation, both dice hop,
 shake in opposite directions and settle in their original spots in 360–425 ms.
-Repeated activation starts from the current painted pose. Reduced motion
-leaves the dice stationary. Randomize applies parameter changes immediately,
+Each landing uses a new cube orientation chosen from quarter turns that change
+the upward face. Repeated activation starts from the current painted pose.
+Reduced motion changes the faces immediately without moving the dice. Randomize applies parameter changes immediately,
 independently of the decorative animation.
 
 # Separated Randomize dice — November 11, 2026

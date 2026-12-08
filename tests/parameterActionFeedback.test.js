@@ -17,7 +17,9 @@ function fixture(reduce = false, random = () => 0.5) {
     return node;
   }
   const back = target('back'), front = target('front'), label = target('label'), root = target('root');
-  const button = { querySelector: jest.fn(selector => ({ '[data-die-face="back"]': back,
+  back.firstElementChild = { dataset: { dieValues: '1 3 2' } };
+  front.firstElementChild = { dataset: { dieValues: '1 4 2' } };
+  const button = { querySelectorAll: () => [back, front], querySelector: jest.fn(selector => ({ '[data-die-face="back"]': back,
     '[data-die-face="front"]': front, '.parameter_action-label': label, '.parameter_action-icon': root })[selector]) };
   return { api: scope.ParameterControls, button, back, front, label, root, animations, media, document, scope };
 }
@@ -51,7 +53,7 @@ test('each activation samples a fresh bounded response for each face', () => {
   expect(f.animations[0].options.duration).not.toBe(f.animations[2].options.duration);
   const before = random.mock.calls.length;
   f.media.matches = true; f.api.feedback(f.button, 'randomize');
-  expect(random).toHaveBeenCalledTimes(before);
+  expect(random).toHaveBeenCalledTimes(before + 2);
 });
 
 test('rapid activations replace both face animations and continue from their individual displayed poses', () => {
@@ -72,6 +74,8 @@ test('late completion of replaced animations cannot remove the currently active 
   const f = fixture(); f.api.feedback(f.button, 'randomize');
   const old = [...f.animations]; f.api.feedback(f.button, 'randomize');
   old.forEach(animation => animation.finish()); await Promise.resolve();
+  expect(f.back.firstElementChild.dataset.dieValues).toBe('1 3 2');
+  expect(f.front.firstElementChild.dataset.dieValues).toBe('1 4 2');
   f.api.cancelFeedback();
   f.animations.slice(-2).forEach(animation => expect(animation.cancel).toHaveBeenCalledTimes(1));
 });
@@ -84,10 +88,34 @@ test('naturally finished animations are released without retained transforms or 
   f.api.feedback(f.button, 'randomize'); expect(f.scope.getComputedStyle).not.toHaveBeenCalled();
 });
 
-test('reduced motion and background pages leave both dice still', () => {
+test.each([
+  [0, ['3 6 2', '4 6 2']],
+  [.25, ['4 1 2', '3 1 2']],
+  [.5, ['2 3 6', '2 4 6']],
+  [.75, ['5 3 1', '5 4 1']]
+])('each die turns to a different legal top when it lands (%s)', async (sample, expected) => {
+  const f = fixture(false, () => sample);
+  const dice = [f.back.firstElementChild, f.front.firstElementChild];
+  f.api.feedback(f.button, 'randomize');
+  expect(dice.map(die => die.dataset.dieValues)).toEqual(['1 3 2', '1 4 2']);
+  f.animations.forEach(animation => animation.finish());
+  await Promise.resolve();
+  expect(dice.map(die => die.dataset.dieValues)).toEqual(expected);
+  for (const die of dice) {
+    const faceCounts = die.innerHTML.split('<rect ').slice(1)
+      .map(markup => (markup.match(/<circle /g) || []).length);
+    expect(faceCounts).toEqual(die.dataset.dieValues.split(' ').map(Number));
+  }
+});
+
+test('reduced motion updates the faces immediately while a hidden page leaves them still', () => {
   const f = fixture(true); f.api.feedback(f.button, 'randomize'); expect(f.animations).toHaveLength(0);
+  expect(f.back.firstElementChild.dataset.dieValues).toBe('2 3 6');
+  expect(f.front.firstElementChild.dataset.dieValues).toBe('2 4 6');
   f.media.matches = false; f.document.hidden = true; f.api.feedback(f.button, 'randomize');
   expect(f.animations).toHaveLength(0);
+  expect(f.back.firstElementChild.dataset.dieValues).toBe('2 3 6');
+  expect(f.front.firstElementChild.dataset.dieValues).toBe('2 4 6');
 });
 
 test.each(['reduced-motion', 'pagehide', 'hidden'])('%s cancels both active face responses', cause => {

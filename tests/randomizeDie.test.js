@@ -51,7 +51,7 @@ test.each(styles)('%s Randomize uses the decorative dimensional dice with its ac
 
 test('the front die sits upright on the left of a turned rear die with the same cube geometry', () => {
   const svg = fixture('ticker').button.children[0].innerHTML;
-  const dice = [...svg.matchAll(/data-die-face="(?:back|front)">\s*<g transform="translate\(([\d.]+) ([\d.]+)\)([^"]*)">\s*<path d="([^"]+)"/g)];
+  const dice = [...svg.matchAll(/data-die-face="(?:back|front)">\s*<g transform="translate\(([\d.]+) ([\d.]+)\)([^"]*)" data-die-values="[^"]+">\s*<path d="([^"]+)"/g)];
   expect(dice).toHaveLength(2);
   const [[, rearX, rearY, rearTurn, rearOutline], [, frontX, frontY, frontTurn, frontOutline]] = dice;
   expect(Number(frontX)).toBeLessThan(Number(rearX));
