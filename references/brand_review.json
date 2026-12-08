@@ -3,11 +3,11 @@
   "reviewedOn": "2026-12-08",
   "reviewer": "Codex self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "62b741d693f0e7425085a94cd99be8e1f8a4931b9f3bf7df8b90759ff95d3f30",
+  "changeFingerprint": "e7b25540a7dae5c683460d5e851de012b1495999c295acd46349db63e5d6ba77",
   "areas": {
     "foundations": {
       "status": "reviewed",
-      "rationale": "Controls expose the implemented circle geometry and secondary-color guidance. Truss has three controls and consistently spans the bar.",
+      "rationale": "Clear preview status supports contributor testing.",
       "sources": [
         "home",
         "about-our-brand",
@@ -16,46 +16,54 @@
     },
     "copy": {
       "status": "reviewed",
-      "rationale": "The help label names secondary colors. Model notes describe measured height, radius and count.",
+      "rationale": "Plain language identifies the preview URL, expiration time, and reason for closure.",
       "sources": [
         "naming-conventions",
         "voice-tone"
       ]
     },
     "interface": {
-      "status": "reviewed",
-      "rationale": "Guidance has a larger label with keyboard focus and a 44px target. Dice feedback rocks briefly and respects reduced motion.",
-      "sources": [
-        "design-principles",
-        "color",
-        "typography",
-        "pattern"
-      ]
+      "status": "not-applicable",
+      "rationale": "Contributor documentation and agent reporting guidance only.",
+      "sources": []
     },
     "bar-and-exports": {
-      "status": "reviewed",
-      "rationale": "Packed circles retain natural margins. Reference rows preserve the supplied 86-dot preset and apply half-cell offsets to complete dots. Header and exports share the geometry. Truss chords are inset by half the stroke to keep the outer painted height at 100%.",
-      "sources": [
-        "logo-system",
-        "the-bar",
-        "color",
-        "pattern"
-      ]
+      "status": "not-applicable",
+      "rationale": "Contributor documentation and agent reporting guidance only.",
+      "sources": []
     },
     "media": {
       "status": "not-applicable",
-      "rationale": "Only screenshots of the generator and geometry comparisons for review.",
+      "rationale": "Contributor documentation and agent reporting guidance only.",
       "sources": []
     },
     "assets-and-approvals": {
       "status": "not-applicable",
-      "rationale": "No institutional assets, fonts or palette additions. The dice use inline geometric primitives.",
+      "rationale": "Contributor documentation and agent reporting guidance only.",
       "sources": []
     },
     "governance": {
-      "status": "not-applicable",
-      "rationale": "The project policy and source archive are unchanged.",
-      "sources": []
+      "status": "reviewed",
+      "rationale": "Agent instructions and preview documentation agree on when to report status.",
+      "sources": [
+        "home",
+        "about-our-brand",
+        "who-we-are",
+        "naming-conventions",
+        "voice-tone",
+        "design-principles",
+        "logo-system",
+        "the-bar",
+        "seal",
+        "color",
+        "typography",
+        "pattern",
+        "video",
+        "photography",
+        "spirit-marks",
+        "inspiration-gallery-1",
+        "email-signature"
+      ]
     }
   },
   "blockingConflicts": [],
@@ -72,38 +80,28 @@
       "B09",
       "B10"
     ],
-    "disposition": "Existing B01–B10 boundaries stay open. No disputed treatment or asset permission is expanded."
+    "disposition": "Existing B01\u2013B10 boundaries stay open. No disputed treatment or asset permission is expanded."
   },
   "requiresFormalApproval": false,
-  "approvalStatus": "not-required-for-generator-repairs",
-  "approvalRationale": "Existing controls and single-ink primitives only. No addition to the official library or extension of B01.",
+  "approvalStatus": "not-required-for-contributor-documentation",
+  "approvalRationale": "Contributor onboarding and agent reporting guidance introduce no generator output or institutional artwork.",
   "approvalEvidence": "No formal institutional approval claimed.",
-  "publicationScope": "Generator fixes and QA evidence for project review. The owner requested full-height Truss. User testing remains pending.",
+  "publicationScope": "Owner-authorized PR and merge for preview reporting instructions.",
   "checks": [
     {
       "name": "brand-policy",
       "result": "passed",
-      "evidence": "Verified dated source archive and changed-file fingerprint with the repository guard."
+      "evidence": "Verified source coverage and the changed-file fingerprint."
     },
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "1,277 Jest tests passed, including all 420 combinations of Truss bracing, panel count and stroke weight, plus restore and query coverage."
+      "evidence": "All 1,277 Jest tests passed across 106 suites on Node 22.23.0."
     },
     {
       "name": "rendered-ui",
-      "result": "passed",
-      "evidence": "Chromium and WebKit at 1440px and 390px: keyboard help and return focus, actual Binary Randomize and reduced motion. Chromium color smoke tested touch selection, standard/large controls and guidance. Gray on Red help measured 4.97:1 on its neutral panel."
-    },
-    {
-      "name": "preview-export-parity",
-      "result": "passed",
-      "evidence": "Chromium checked Circles, custom and preset Circles Gradient, header markup and decoded PNG. Chromium and WebKit opened the old Howe 60% link and restored a 50% save at 1440px and 390px. Height measured 18 units, header and SVG agreed, and decoded PNG pixels reached both chord edges."
-    },
-    {
-      "name": "geometry",
-      "result": "passed",
-      "evidence": "The seeded low-density report draws 82 packed circles instead of 92 padded circles. Original reference preset still draws 86. Visual evidence is under references/review-images/generator-fixes."
+      "result": "not-applicable",
+      "evidence": "Documentation only."
     }
   ]
 }
