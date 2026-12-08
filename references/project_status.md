@@ -1,8 +1,10 @@
 ## December 8 Randomize dice icon
 
-Randomize uses two original dice that partially overlap. The low front die
-shows a broad three-pip face and a narrow top. The tilted rear die shows a
-wider top and an opposing shaded side. The icon uses the existing 18 px slot,
+Randomize shows two partially overlapping dice drawn from different views of
+equal-edged cubes. Rounded corners, the front die's broad five-pip face, and
+the rear die's steeper top reference [ClickerHappy's resting dice](https://www.pexels.com/photo/pair-of-white-dice-on-top-of-mirror-705171/)
+and [rolling dice](https://www.pexels.com/photo/luck-dice-dice-6-dice-six-9358/).
+The SVG is original vector geometry. It uses the existing 18 px slot,
 button ink, and button surfaces. Each die keeps its independent activation
 roll, and reduced motion keeps the dice still. User acceptance is pending.
 

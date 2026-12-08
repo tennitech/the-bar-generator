@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-08",
   "reviewer": "OpenAI GPT-6 via Codex desktop, implementation and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "b4649510d541e197870d98b97b536406f04ba0f0c8d0f85d193f18449b903269",
+  "changeFingerprint": "71d44462740c43c6487f6cfa2fc2a6576b5d8c9705de9107f1dc514d17c20a91",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "Two opaque die silhouettes overlap inside the existing 18 px slot. Opposing perspectives and different pips provide depth. The stroke and side inherit currentColor; the opaque faces track the existing control surface. Keyboard focus, touch, hover and reduced-motion behavior were exercised.",
+      "rationale": "The opaque silhouettes overlap within the existing 18 px slot. Rounded contours and distinct views of equal-edged cubes reflect observed real dice proportions. The stroke and shading use currentColor; the opaque faces track existing control surfaces.",
       "sources": [
         "design-principles",
         "color",
@@ -49,7 +49,7 @@
     },
     "assets-and-approvals": {
       "status": "not-applicable",
-      "rationale": "The replacement consists of original paths and circles in existing source. No third-party file, institution mark or type asset is introduced or adapted.",
+      "rationale": "Original inline paths and circles were authored from cube projections. Linked reference photography was used for visual observation only. No photo, icon, font or institution mark was imported.",
       "sources": []
     },
     "governance": {
@@ -83,7 +83,7 @@
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "All 1,275 Jest tests passed across 106 suites, including Randomize icon semantics, parameter action feedback and route shell caching."
+      "evidence": "All 1,276 Jest tests passed across 106 suites. The geometry regression checks that the two distinct rounded outlines project equal-edged cubes."
     },
     {
       "name": "brand-policy",
@@ -103,7 +103,7 @@
     {
       "name": "user acceptance",
       "result": "pending",
-      "evidence": "The second, opposing-angle design is available for owner testing."
+      "evidence": "The previously shown versions were rejected. The rounded, photo-informed cube revision is available for owner testing."
     }
   ]
 }

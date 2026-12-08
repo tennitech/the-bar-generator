@@ -34,7 +34,7 @@ test.each(styles)('%s Randomize uses the decorative dimensional dice with its ac
   expect(glyph.innerHTML).toContain('stroke="currentColor"');
   expect(glyph.innerHTML).toContain('aria-hidden="true" focusable="false"');
   expect(glyph.innerHTML).toContain('fill="var(--dice-surface, var(--surface-subtle))"');
-  const dice = [...glyph.innerHTML.matchAll(/<g data-die-face="(back|front)">([\s\S]*?)<\/g>\s*<\/g>/g)];
+  const dice = [...glyph.innerHTML.matchAll(/<g data-die-face="(back|front)">([\s\S]*?)(?=<g data-die-face=|<\/svg>)/g)];
   expect(dice.map(([, face]) => face)).toEqual(['back', 'front']);
   for (const [, , markup] of dice) {
     expect(markup.match(/<path /g)).toHaveLength(3);
@@ -43,6 +43,29 @@ test.each(styles)('%s Randomize uses the decorative dimensional dice with its ac
   }
 });
 
+
+test('both rounded dice project equal-edged cubes from different views', () => {
+  const svg = fixture('ticker').button.children[0].innerHTML;
+  const outlines = [...svg.matchAll(/data-die-face="(?:back|front)">\s*<g transform="[^"]+">\s*<path d="([^"]+)"/g)]
+    .map(([, outline]) => outline);
+  expect(outlines).toHaveLength(2);
+  expect(outlines[0]).not.toBe(outlines[1]);
+
+  for (const outline of outlines) {
+    // Each quadratic rounds a corner using the original vertex as its control.
+    const corners = [...outline.matchAll(/Q(-?[\d.]+) (-?[\d.]+)/g)]
+      .map(([, x, y]) => [Number(x), Number(y)]);
+    expect(corners).toHaveLength(6);
+    const edges = corners.slice(0, 3).map(([x, y], i) => [corners[i + 1][0] - x, corners[i + 1][1] - y]);
+
+    // The two rows of an orthographic projection are orthogonal and equal in length.
+    const widthSquared = edges.reduce((sum, [x]) => sum + x * x, 0);
+    const heightSquared = edges.reduce((sum, [, y]) => sum + y * y, 0);
+    const dot = edges.reduce((sum, [x, y]) => sum + x * y, 0);
+    expect(widthSquared / heightSquared).toBeCloseTo(1, 2);
+    expect(dot / widthSquared).toBeCloseTo(0, 2);
+  }
+});
 
 test.each([0, 1])('native click activation (detail=%s) randomizes once and animates both faces without delaying the action', detail => {
   const { button, api } = fixture('ticker');

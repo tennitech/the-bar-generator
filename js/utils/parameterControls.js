@@ -1,5 +1,39 @@
 /* Prepare stable parameter chrome before renderer setup; bind runtime actions once. */
 (function (scope) {
+  // Orthographic projections of equal-edged cubes, with rounded silhouettes.
+  // Yaw, pitch, roll: back (32, 47, 17), front (-18, 24, -10), in degrees.
+  // Paint the front cube last so it covers the corner of the back cube.
+  const randomizeIcon = `<svg class="parameter_action-icon" data-control-icon="dice" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="var(--dice-surface, var(--surface-subtle))" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+    <g data-die-face="back">
+      <g transform="translate(15.7 8.45)">
+        <path d="M-0.14 -7.29 Q0.88 -7.95 1.92 -7.03 L6.33 -3.11 Q7.37 -2.19 7.07 -1.22 L5.81 2.9 Q5.52 3.87 4.49 4.52 L0.14 7.29 Q-0.88 7.95 -1.92 7.03 L-6.33 3.11 Q-7.37 2.19 -7.07 1.22 L-5.81 -2.9 Q-5.52 -3.87 -4.49 -4.52 Z"/>
+        <path d="M6.33 -3.11 Q7.37 -2.19 7.07 -1.22 L5.81 2.9 Q5.52 3.87 4.49 4.52 L0.14 7.29 Q-0.88 7.95 -1.92 7.03 L0.97 1.88 Z" fill="currentColor" fill-opacity=".18" stroke="none"/>
+        <path d="M-5.33 -3.79 L0.97 1.88 L7.04 -2.18" fill="none" stroke-width=".95"/>
+        <g fill="currentColor" stroke="none">
+          <circle cx="0.91" cy="-5.19" r="0.95"/>
+          <circle cx="-1.91" cy="-3.4" r="0.95"/>
+          <circle cx="3.76" cy="-2.66" r="0.95"/>
+          <circle cx="0.95" cy="-0.87" r="0.95"/>
+          <circle cx="3.46" cy="2.83" r="1.02"/>
+        </g>
+      </g>
+    </g>
+    <g data-die-face="front">
+      <g transform="translate(8.15 15.1)">
+        <path d="M2.52 -7.06 Q1.92 -7.58 0.46 -7.12 L-5.76 -5.15 Q-7.22 -4.69 -6.97 -3.25 L-5.89 2.87 Q-5.64 4.31 -5.04 4.83 L-2.52 7.06 Q-1.92 7.58 -0.46 7.12 L5.76 5.15 Q7.22 4.69 6.97 3.25 L5.89 -2.87 Q5.64 -4.31 5.04 -4.83 Z"/>
+        <path d="M-5.76 -5.15 Q-7.22 -4.69 -6.97 -3.25 L-5.89 2.87 Q-5.64 4.31 -5.04 4.83 L-2.52 7.06 Q-1.92 7.58 -0.46 7.12 L-3.51 -1.42 Z" fill="currentColor" fill-opacity=".18" stroke="none"/>
+        <path d="M5.55 -4.08 L-3.51 -1.42 L-6.8 -4.45" fill="none" stroke-width=".95"/>
+        <g fill="currentColor" stroke="none">
+          <circle cx="-0.61" cy="0.23" r="1.06"/>
+          <circle cx="0.12" cy="4.37" r="1.06"/>
+          <circle cx="1.86" cy="1.64" r="1.06"/>
+          <circle cx="3.6" cy="-1.1" r="1.06"/>
+          <circle cx="4.33" cy="3.04" r="1.06"/>
+          <circle cx="-0.79" cy="-4.5" r="1.0"/>
+        </g>
+      </g>
+    </g>
+  </svg>`;
   let callbacks = {};
   let runtimeReady = false;
   const preparedFeedback = new WeakSet();
@@ -254,30 +288,7 @@
           const glyph = document.createElement('span');
           glyph.className = 'parameter_action-glyph';
           glyph.setAttribute('aria-hidden', 'true');
-          // Paint the near die last so its opaque faces hide the rear die's edges.
-          glyph.innerHTML = `<svg class="parameter_action-icon" data-control-icon="dice" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="var(--dice-surface, var(--surface-subtle))" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-            <g data-die-face="back">
-              <path d="M9.9 6.8 17 1.5 22.6 5.2v7.4l-7.1 5.3-5.6-3.7Z"/>
-              <path d="m15.5 10.5 7.1-5.3v7.4l-7.1 5.3Z" fill="currentColor"/>
-              <path d="m9.9 6.8 5.6 3.7" fill="none"/>
-              <g stroke="none">
-                <circle cx="14.5" cy="7.2" r="1.05" fill="currentColor"/>
-                <circle cx="18" cy="4.9" r="1.05" fill="currentColor"/>
-                <circle cx="19.1" cy="11.5" r="1.1"/>
-              </g>
-            </g>
-            <g data-die-face="front">
-              <path d="M1.4 10.2 11.8 8 15.7 11.6v8.9L5.3 22.7l-3.9-3.6Z"/>
-              <path d="m1.4 10.2 3.9 3.6v8.9l-3.9-3.6Z" fill="currentColor"/>
-              <path d="m5.3 13.8 10.4-2.2" fill="none"/>
-              <g fill="currentColor" stroke="none">
-                <circle cx="8.5" cy="10.9" r="1.05"/>
-                <circle cx="7.9" cy="18.9" r="1.08"/>
-                <circle cx="10.5" cy="17.1" r="1.08"/>
-                <circle cx="13.1" cy="15.3" r="1.08"/>
-              </g>
-            </g>
-          </svg>`;
+          glyph.innerHTML = randomizeIcon;
           button.appendChild(glyph);
         }
         button.appendChild(actionLabel);
