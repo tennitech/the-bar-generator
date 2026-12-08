@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-08",
   "reviewer": "Codex self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "0362c0479a101bc4d97e01376793148c8f130a81a1e03df31d447a1b7b984451",
+  "changeFingerprint": "46c3aaaaa482aea92f86b68b59f9c4600d0dd4df1ff29fa4b5ddb57eb9e5c7ff",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -78,7 +78,7 @@
   "approvalStatus": "not-required-for-existing-geometry-repair",
   "approvalRationale": "This corrects sizing and intersection in an existing single-ink circle system. B01 remains open for the underlying style. No institutional approval claimed.",
   "approvalEvidence": "No formal institutional approval claimed.",
-  "publicationScope": "Issue #211 branch and draft PR, including project notes and a review image. User acceptance and production release are pending.",
+  "publicationScope": "Owner authorized publication of issue #211 after the handoff of revision 86e9d3f.",
   "checks": [
     {
       "name": "brand-policy",

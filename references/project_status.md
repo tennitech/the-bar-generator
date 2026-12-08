@@ -6,6 +6,17 @@ when shifted rows would intersect. The original 86-dot preset stays intact.
 [Rendered examples](review-images/circle-gradient-density/reference-rows.png)
 show the reference, aligned rows, and two custom densities.
 
+## December 8 marquee hover text and slower rows
+
+On both Home routes, hovering a bar reveals its name in RPIGeist Mono,
+with a right arrow. The label aligns with the left edge of the visible
+artwork and rises into the nearest gap. The selected row holds steady,
+and the label links to the configured sample in the generator. Touch
+and keyboard visitors can reveal the same link. Reduced motion bypasses
+the reveal animation. At reference scale, the ten row speeds range from
+8 to 29.6 CSS px/s and average 19.68 CSS px/s. The owner requested release
+with Geist Mono after providing the label reference on December 8.
+
 ## December 8 RPI Brand Hub release handoff
 
 The [release guide](frontify_integration.md) covers Pages, private Content Block
