@@ -13,31 +13,22 @@ function fixture(width, height, dpr = 1) {
       classList: { add: v => classes.add(v), remove: v => classes.delete(v), contains: v => classes.has(v) },
       addEventListener: (name, fn) => listeners.set(name, fn), remove: jest.fn() };
   }
-  const stage = { ...node(), append: jest.fn(), getBoundingClientRect: () => ({ height: size.height * 1.24 }) };
+  const stage = { ...node(), append: jest.fn(), getBoundingClientRect: () => size };
   function makeRow(index) {
     const element = node(), asset = node();
     Object.defineProperty(element, 'offsetHeight', { get: () => 4.9 * 16 * metrics().scale });
-    element.getBoundingClientRect = () => {
-      const angle = 17 * Math.PI / 180, rowWidth = 2.2 * size.width, rowHeight = element.offsetHeight;
-      return { left: 0.42 * size.width - rowWidth / 2 * Math.cos(angle) - rowHeight / 2 * Math.sin(angle),
-        top: -0.12 * size.height + parseFloat(element.style.top || 0) + rowHeight / 2
-          - rowWidth / 2 * Math.sin(angle) - rowHeight / 2 * Math.cos(angle) };
-    };
     return { index, element, asset, items: [{ asset }], direction: index % 2 ? 1 : -1,
       isHovered: false, isPressed: false, hoveredAsset: null, focusedAsset: null, pressedAsset: null,
       drag: null, inertiaVelocity: 0, inertiaOrigin: null, currentFactor: 1, targetFactor: 1 };
   }
   const root = node();
-  const document = { documentElement: root, querySelector: () => null, getElementById: () => null,
-    querySelectorAll: () => [{ getBoundingClientRect: () => ({ left: 32 * metrics().scale,
-      right: 552 * metrics().scale, top: size.height - 330 * metrics().scale,
-      width: 520 * metrics().scale, height: 230 * metrics().scale }) }] };
+  const document = { documentElement: root, querySelector: () => null };
   const window = { innerWidth: width, innerHeight: height, devicePixelRatio: dpr,
     MarqueeCatalog: catalog, matchMedia: () => ({ matches: false }) };
   const context = vm.createContext({ window, document, makeRow, makeTestNode: node, stage,
     getComputedStyle: () => ({ getPropertyValue: () => '17' }) });
   vm.runInContext(source, context);
-  // Supply measured row/hero bounds; retain the real responsive row fitting and
+  // Supply measured stage bounds and lane heights; retain real row fitting and
   // interaction/selection code. DOM image measurement is independent of this bug.
   vm.runInContext(`
     createRow = index => {

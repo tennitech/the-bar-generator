@@ -12,7 +12,7 @@ function observe() {
   const begin = performance.now();
   function sample(now) {
     const plane = document.querySelector('[data-entrance-plane]');
-    const chrome = document.querySelector('.app-header, .hero_cluster');
+    const chrome = document.querySelector('.app-header');
     window.__entranceSamples.push({ time: now, cursors: document.querySelectorAll('[data-entry-active=true]').length,
       complete: plane?.classList.contains('is-entry-complete'), position: null,
       chromeOpacity: chrome && getComputedStyle(chrome).opacity });
@@ -78,7 +78,7 @@ async function geometry(page) {
         }
         await page.locator('[data-entrance-plane].is-entry-complete').waitFor();
         await page.waitForFunction(() => !window.PageEntrance.isActive());
-        assert.equal(await page.locator('.startup_prompt_text').textContent(), 'Select a bar design below to get started');
+        assert.equal(await page.locator('.startup_prompt_text').count(), 0);
         const scene = await page.evaluate(() => ({ events: window.__entranceEvents, active: document.documentElement.classList.contains('has-page-entrance'), imageReady: document.querySelector('.bar_asset.is-entrance-ready').complete, complete: document.querySelector('[data-entrance-plane]').classList.contains('is-entry-complete'), samples: window.__entranceSamples }));
         assert.equal(scene.active, false);
         assert.equal(scene.complete, true);
@@ -90,7 +90,7 @@ async function geometry(page) {
         await page.locator('.marquee_skip-link').focus();
         await Promise.all([page.waitForURL('**/generator/solid/'), page.keyboard.press('Enter')]);
         await page.locator('#p5-container canvas.p5Canvas').waitFor();
-        await page.goBack(); await page.locator('.hero_cluster').waitFor();
+        await page.goBack(); await page.locator('[data-marquee-stage]').waitFor();
         await page.goForward(); await page.locator('#p5-container canvas.p5Canvas').waitFor();
         await page.goBack(); await page.goForward();
         await page.locator('#p5-container canvas.p5Canvas').waitFor();
@@ -106,7 +106,7 @@ async function geometry(page) {
       await slow.route('**/assets/**', async route => { await new Promise(r => setTimeout(r, route.request().url().includes('solid') ? 950 : 250)); await route.continue(); });
       const page = await slow.newPage();
       await page.goto(base + '/', { waitUntil: 'domcontentloaded' });
-      assert.equal(await page.locator('.hero_cluster').isVisible(), true);
+      assert.equal(await page.locator('[data-marquee-stage]').isVisible(), true);
       await page.locator('.bar_asset.is-entrance-ready').first().waitFor({ state: 'attached' });
       await page.waitForTimeout(850);
       assert.equal(await page.locator('.marquee_skip-link').count(), 1);

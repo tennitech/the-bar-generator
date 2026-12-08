@@ -1,4 +1,4 @@
-/* Home button removal, keyboard motion stopping, reduced motion and persistence. */
+/* Full-screen Home coverage, keyboard motion stopping, reduced motion and persistence. */
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const path = require('node:path');
@@ -13,6 +13,21 @@ async function ready(page) {
     && !window.PageEntrance?.isActive());
   await page.evaluate(() => document.fonts.ready);
 }
+async function assertFullViewport(page, width, height) {
+  const coverage = await page.evaluate(() => {
+    const field = document.querySelector('[data-marquee-stage]').getBoundingClientRect();
+    const xPoints = [1, innerWidth / 4, innerWidth / 2, innerWidth * 3 / 4, innerWidth - 2];
+    const yPoints = [1, innerHeight / 4, innerHeight / 2, innerHeight * 3 / 4, innerHeight - 2];
+    return {
+      bounds: [field.x, field.y, field.width, field.height],
+      covered: xPoints.every(x => yPoints.every(y =>
+        document.elementFromPoint(x, y)?.closest('.marquee_item:not(.is-measure) .bar_asset_wrap'))),
+      overflow: document.documentElement.scrollWidth > innerWidth || document.documentElement.scrollHeight > innerHeight
+    };
+  });
+  assert.deepEqual(coverage, { bounds: [0, 0, width, height], covered: true, overflow: false });
+}
+
 const rows = page => page.locator('.marquee_track').evaluateAll(nodes => nodes.map(n => n.style.transform));
 async function frozen(page) {
   const before = await rows(page); await page.waitForTimeout(220);
@@ -35,9 +50,10 @@ const paused = page => page.evaluate(() => document.documentElement.dataset.marq
       await context.addInitScript(() => localStorage.setItem('rpi-marquee-motion', 'paused'));
       const page = await context.newPage(); page.on('pageerror', error => errors.push(error.message));
       await page.goto(base + route); await ready(page); await running(page);
-      assert.equal(await page.locator('#marquee-motion-toggle,.hero_controls').count(),0);
-      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth),false);
-      await page.keyboard.press('Tab');
+      assert.equal(await page.locator('#marquee-motion-toggle,.hero_controls,.hero_title,.hero_brand,.hero_credit,.startup_prompt').count(),0);
+      await assertFullViewport(page, width, height);
+      // WebKit on macOS uses Option+Tab to include links in keyboard navigation.
+      await page.keyboard.press(engine === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab');
       assert.equal(await page.evaluate(() => document.activeElement.className),'marquee_skip-link');
       await page.keyboard.press('Space'); assert.equal(await paused(page),true); await frozen(page);
       assert.match(await page.locator('#marquee-motion-description').textContent(),/paused.*Space to resume/);
@@ -56,9 +72,19 @@ const paused = page => page.evaluate(() => document.documentElement.dataset.marq
       await page.screenshot({path:path.join(evidence,`${engine}-${route === '/' ? 'home' : 'mirror'}-${width}.png`)});
       await page.locator('.marquee_skip-link').focus(); await page.keyboard.press('Enter');
       await page.waitForURL(`${base}/generator/solid/`);
-      results.push({route,width,height,buttonRemoved:true,keyboardPauseResume:true,reducedMotion:true,persistence:true});
+      results.push({route,width,height,fullViewport:true,keyboardPauseResume:true,reducedMotion:true,persistence:true});
       await context.close();
     }
+    const resized = await browser.newPage({ reducedMotion: 'reduce' });
+    await resized.goto(base);
+    await ready(resized);
+    for (const [width, height] of [[1280, 1280], [2560, 1080], [3840, 2160], [320, 568]]) {
+      await resized.setViewportSize({ width, height });
+      await resized.waitForFunction(height => document.querySelector('[data-marquee-stage]').offsetHeight === height, height);
+      await assertFullViewport(resized, width, height);
+      results.push({ width, height, resizedFullViewport: true });
+    }
+    await resized.close();
     for(const blocked of ['getter','read','write']) {
       const page=await browser.newPage(); page.on('pageerror',error=>errors.push(error.message));
       await page.addInitScript(blocked=>{

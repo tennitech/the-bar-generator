@@ -3,11 +3,15 @@
 ## Runtime behavior
 
 `js/utils/marqueeCatalog.js` lists all 21 implemented families; unfinished Music,
-Data Graph and Truss are excluded. Ten short repeating rows use SVG stills from
+Data Graph and Truss are excluded. Repeating rows use SVG stills from
 `buildCurrentBarOnlySVG()`, the actual shared preview/export geometry. Samples
 use authored default controls, reduced motion, white source mode and the
 canonical initial packing seed 1. The Artemis still retains its supplied vector
-source. The splash uses exact black, without a radial gradient.
+source. The splash uses exact black, without a radial gradient. The Home
+route and its marquee alias size the lane count to the visible viewport and
+run automatic travel at 80% of the former pace. The clip applies at the
+viewport edge. The individual SVG design viewports and export timing are
+independent of lane placement and scroll speed.
 
 The header mark is an ordinary `a href="./"` named `RPI — Home`; the routed base
 resolves the site root. There is no click/key interception. Artwork ink is

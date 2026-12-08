@@ -2,11 +2,8 @@ const BAR_ASSET_WIDTH = '28rem';
 const ROW_HEIGHT = '4.9rem';
 const ROW_GAP = '1.45rem';
 const ROW_COUNT = 10;
-const ROW_START_PERCENT = -7.5;
 const ROW_STEP_PERCENT = 7.35;
 const ROW_REFERENCE_VIEWPORT_HEIGHT = 822;
-const ROW_LEFT = '-44vw';
-const ROW_WIDTH = '220vw';
 const MEASUREMENT_EPSILON = 0.5;
 const HOVER_SPEED_FACTOR = 0;
 const PRESS_SPEED_FACTOR = 0;
@@ -22,31 +19,12 @@ const RELEASE_PROJECTION_SECONDS = 0.28;
 const RELEASE_SPRING_FREQUENCY = 10;
 const RELEASE_SPRING_DAMPING = 0.6;
 const RELEASE_STOP_DISTANCE = 0.5;
-const STARTUP_STYLE_PROMPT_DELAY = 450;
 const BASE_SPEEDS = [24, 28, 26, 30, 27, 29, 25, 28, 26, 30];
-const HERO_CLUSTER_WIDTH = 960;
-const HERO_CLUSTER_HEIGHT = 330;
-const MOBILE_HERO_BREAKPOINT = 550;
-const HERO_MIN_SCALE = 0.4;
-const HERO_COMPACT_CREDIT_SCALE = 0.76;
+const AUTOPLAY_SPEED_FACTOR = 0.8;
 // CSS-pixel viewport dimensions already incorporate browser/OS display scaling.
 // DPR affects raster sharpness, never the composition's physical size twice.
 const COMPOSITION_REFERENCE_WIDTH = 1440;
 const COMPOSITION_REFERENCE_HEIGHT = 900;
-const NARROW_PORTRAIT_SCALE_HEIGHT_MIN = 760;
-const NARROW_PORTRAIT_SCALE_WIDTH_START = 700;
-const NARROW_PORTRAIT_SCALE_WIDTH_END = 520;
-const NARROW_PORTRAIT_SCALE_MIN = 0.84;
-const ROW_EDGE_CASE_MIN_HEIGHT = 700;
-const ROW_EDGE_CASE_ASPECT_START = 1.4;
-const ROW_EDGE_CASE_ASPECT_END = 1.05;
-const ROW_EDGE_CASE_MAX_LIFT = 96;
-const ROW_NARROW_CLEARANCE_HEIGHT_MIN = 760;
-const ROW_NARROW_CLEARANCE_WIDTH_START = 550;
-const ROW_NARROW_CLEARANCE_WIDTH_END = 430;
-const ROW_NARROW_CLEARANCE_BASE_LIFT = 18;
-const ROW_NARROW_CLEARANCE_MAX_LIFT = 56;
-
 // The removed pause button used rpi-marquee-motion. Do not carry its orphaned
 // state into keyboard-only scrolling controls. New Space choices persist here.
 const MARQUEE_MOTION_STORAGE_KEY = 'rpi-marquee-scroll-v2';
@@ -188,24 +166,6 @@ function computeRowTopPositions({ rowCount, rowStart, rowStep }) {
   return Array.from({ length: rowCount }, (_, index) => rowStart + (rowStep * index));
 }
 
-// Place the last diagonal lane above the actual brand, title and credits.
-// A sub-lane offset keeps this boundary continuous as the viewport resizes;
-// adding/removing whole lanes alone would leave up to one extra lane of space.
-function fitRowsAboveHero({ rowStart, rowStep, rowHeight, firstBounds, tiltRadians, heroRects }) {
-  const visibleRects = heroRects.filter(rect => rect.width > 0 && rect.height > 0);
-  if (!(rowStep > 0) || !visibleRects.length) return null;
-  const clearance = rowStep * 0.6;
-  const slope = Math.tan(tiltRadians);
-  const shift = Math.min(...visibleRects.map(rect => {
-    const rightEdge = slope >= 0 ? rect.right : rect.left;
-    const firstBottom = firstBounds.top + (rightEdge - firstBounds.left) * slope
-      + rowHeight * Math.cos(tiltRadians);
-    return rect.top - firstBottom - clearance;
-  }));
-  const rowCount = Math.max(1, 1 + Math.ceil(Math.max(0, shift) / rowStep - 1e-7));
-  return { rowCount, rowStart: rowStart + shift - (rowCount - 1) * rowStep };
-}
-
 function getResponsiveMarqueeMetrics(viewportWidth, viewportHeight) {
   const scale = Math.max(1, Math.min(viewportWidth / COMPOSITION_REFERENCE_WIDTH,
     viewportHeight / COMPOSITION_REFERENCE_HEIGHT));
@@ -214,61 +174,12 @@ function getResponsiveMarqueeMetrics(viewportWidth, viewportHeight) {
     assetWidth: scaledRem(BAR_ASSET_WIDTH),
     rowHeight: scaledRem(ROW_HEIGHT),
     rowGap: scaledRem(ROW_GAP),
-    heroMaxScale: scale,
     scale
   };
 }
 
 function clamp(value, min, max) {
   return Math.min(Math.max(value, min), max);
-}
-
-function getEdgeCaseRowLiftPx(viewportWidth, viewportHeight) {
-  if (viewportWidth < MOBILE_HERO_BREAKPOINT && viewportHeight < ROW_EDGE_CASE_MIN_HEIGHT) {
-    return clamp((ROW_EDGE_CASE_MIN_HEIGHT - viewportHeight) * 0.7, 0, 92);
-  }
-
-  if (viewportHeight < ROW_EDGE_CASE_MIN_HEIGHT) {
-    return 0;
-  }
-
-  if (
-    viewportHeight >= ROW_NARROW_CLEARANCE_HEIGHT_MIN
-    && viewportWidth < ROW_NARROW_CLEARANCE_WIDTH_START
-    && viewportWidth >= ROW_NARROW_CLEARANCE_WIDTH_END
-  ) {
-    const rawFactor = (ROW_NARROW_CLEARANCE_WIDTH_START - viewportWidth)
-      / (ROW_NARROW_CLEARANCE_WIDTH_START - ROW_NARROW_CLEARANCE_WIDTH_END);
-    const factor = clamp(rawFactor, 0, 1);
-    const easedFactor = factor * factor;
-
-    return ROW_NARROW_CLEARANCE_BASE_LIFT
-      + ((ROW_NARROW_CLEARANCE_MAX_LIFT - ROW_NARROW_CLEARANCE_BASE_LIFT) * easedFactor);
-  }
-
-  if (viewportWidth < MOBILE_HERO_BREAKPOINT) {
-    return 0;
-  }
-
-  const aspectRatio = viewportWidth / viewportHeight;
-  const rawFactor = (ROW_EDGE_CASE_ASPECT_START - aspectRatio) / (ROW_EDGE_CASE_ASPECT_START - ROW_EDGE_CASE_ASPECT_END);
-  const factor = clamp(rawFactor, 0, 1);
-  const easedFactor = factor * factor;
-
-  return easedFactor * ROW_EDGE_CASE_MAX_LIFT;
-}
-
-function getNarrowPortraitHeroScaleCap(viewportWidth, viewportHeight) {
-  if (viewportHeight < NARROW_PORTRAIT_SCALE_HEIGHT_MIN || viewportWidth > NARROW_PORTRAIT_SCALE_WIDTH_START) {
-    return 1;
-  }
-
-  const rawFactor = (NARROW_PORTRAIT_SCALE_WIDTH_START - viewportWidth)
-    / (NARROW_PORTRAIT_SCALE_WIDTH_START - NARROW_PORTRAIT_SCALE_WIDTH_END);
-  const factor = clamp(rawFactor, 0, 1);
-  const easedFactor = factor * factor;
-
-  return 1 - ((1 - NARROW_PORTRAIT_SCALE_MIN) * easedFactor);
 }
 
 function getRowStepPx(stageHeight, rowHeight = resolveCssLengthToPx(ROW_HEIGHT), tiltRadians = 17 * Math.PI / 180) {
@@ -710,8 +621,6 @@ function bindRowWheel(state) {
 function createRow(index) {
   const row = document.createElement('div');
   row.className = `marquee_row ${index % 2 === 0 ? 'is-backward' : 'is-forward'}`;
-  row.style.left = ROW_LEFT;
-  row.style.width = ROW_WIDTH;
   row.style.setProperty('--row-height', 'var(--marquee-row-height)');
   row.style.setProperty('--row-gap', 'var(--marquee-row-gap)');
 
@@ -724,7 +633,7 @@ function createRow(index) {
     track,
     pattern: rowPatterns[index % rowPatterns.length],
     direction: index % 2 === 0 ? -1 : 1,
-    baseSpeed: BASE_SPEEDS[index % BASE_SPEEDS.length],
+    baseSpeed: BASE_SPEEDS[index % BASE_SPEEDS.length] * AUTOPLAY_SPEED_FACTOR,
     currentFactor: 1,
     targetFactor: 1,
     isHovered: false,
@@ -808,7 +717,7 @@ function ensureRowItems(state) {
   updateRowLayout(state);
 }
 
-function syncRowMeasurements(rowStates, force = false) {
+function syncRowMeasurements(rowStates) {
   rowStates.forEach(state => {
     if (!state.measureItem) {
       state.measureItem = createTrackItem(state, state.pattern[0], true);
@@ -827,7 +736,7 @@ function syncRowMeasurements(rowStates, force = false) {
     const rowHeightChanged = Math.abs(nextRowHeight - state.rowHeight) >= MEASUREMENT_EPSILON;
     const slotChanged = Math.abs(nextSlotWidth - state.slotWidth) >= MEASUREMENT_EPSILON;
 
-    if (!force && !rowChanged && !rowHeightChanged && !slotChanged) {
+    if (!rowChanged && !rowHeightChanged && !slotChanged) {
       return;
     }
 
@@ -846,33 +755,25 @@ function syncRowMeasurements(rowStates, force = false) {
   });
 }
 
+function getMarqueeRowLayout({ width, height, rowHeight, rowStep, tiltRadians }) {
+  // Project the opposite viewport corners onto the vertical axis at the center
+  // of the rotated lanes. Each row covers one pitch, including its hit padding.
+  const span = height + width * Math.abs(Math.tan(tiltRadians));
+  const rowCount = Math.max(1, Math.ceil(span / rowStep));
+  const rowStart = (height - rowHeight - (rowCount - 1) * rowStep) / 2;
+  return { rowCount, rowStart };
+}
+
 function syncRowVerticalLayout(rowStates, stage, bindRowFocus) {
   if (!stage || !rowStates.length) {
     return;
   }
 
-  const stageHeight = stage.getBoundingClientRect().height;
-  const { width: viewportWidth, height: viewportHeight } = getViewportMetrics();
-  const rowLift = getEdgeCaseRowLiftPx(viewportWidth, viewportHeight);
-  let rowStart = ((ROW_START_PERCENT / 100) * stageHeight) - rowLift;
+  const { width, height } = stage.getBoundingClientRect();
   const tiltRadians = parseFloat(getComputedStyle(stage).getPropertyValue('--marquee-tilt')) * Math.PI / 180;
-  const rowStep = getRowStepPx(stageHeight, rowStates[0].element.offsetHeight, tiltRadians);
-  const coveredSpan = (ROW_COUNT - 1) * (ROW_STEP_PERCENT / 100) * stageHeight;
-  let neededRows = Math.max(ROW_COUNT, 1 + Math.floor(coveredSpan / rowStep));
-  // Fit every viewport to the actual title and unscaled controls. This keeps
-  // phone controls clear too, without squeezing their text or touch targets.
-  {
-    const first = rowStates[0].element;
-    first.style.top = `${rowStart}px`;
-    const fitted = fitRowsAboveHero({
-      rowStart, rowStep, rowHeight: first.offsetHeight,
-      firstBounds: first.getBoundingClientRect(),
-      tiltRadians,
-      heroRects: [...document.querySelectorAll('.hero_brand, .hero_title-line, .hero_credit')]
-        .map(element => element.getBoundingClientRect())
-    });
-    if (fitted) { neededRows = fitted.rowCount; rowStart = fitted.rowStart; }
-  }
+  const rowHeight = rowStates[0].element.offsetHeight;
+  const rowStep = getRowStepPx(height, rowHeight, tiltRadians);
+  const { rowCount: neededRows, rowStart } = getMarqueeRowLayout({ width, height, rowHeight, rowStep, tiltRadians });
   while (rowStates.length < neededRows) {
     const state = createRow(rowStates.length);
     bindRowFocus(state);
@@ -907,44 +808,6 @@ function syncMarqueeSizing(root) {
   root.style.setProperty('--marquee-row-height', metrics.rowHeight);
   root.style.setProperty('--marquee-row-gap', metrics.rowGap);
   root.style.setProperty('--composition-scale', String(metrics.scale));
-  root.style.setProperty('--content-width', `${1400 * metrics.scale}px`);
-
-  return metrics;
-}
-
-function syncHeroScale(root, metrics = null) {
-  const { width: viewportWidth, height: viewportHeight } = getViewportMetrics();
-  const responsiveMetrics = metrics || getResponsiveMarqueeMetrics(viewportWidth, viewportHeight);
-  const narrowPortraitScaleCap = getNarrowPortraitHeroScaleCap(viewportWidth, viewportHeight);
-  const rootStyles = getComputedStyle(root);
-  const heroLayout = document.querySelector('.hero_layout');
-  const heroCopy = document.querySelector('.hero_copy');
-  const heroLayoutStyles = heroLayout ? getComputedStyle(heroLayout) : null;
-  const horizontalPadding = parseFloat(rootStyles.getPropertyValue('--page-padding')) || 24;
-  const verticalPaddingTop = heroLayoutStyles ? parseFloat(heroLayoutStyles.paddingTop) || 24 : 24;
-  const verticalPaddingBottom = heroLayoutStyles ? parseFloat(heroLayoutStyles.paddingBottom) || 32 : 32;
-  const isCreditHiddenLayout = viewportWidth < MOBILE_HERO_BREAKPOINT;
-  const heroWidth = isCreditHiddenLayout && heroCopy
-    ? Math.ceil(heroCopy.scrollWidth || heroCopy.getBoundingClientRect().width || HERO_CLUSTER_WIDTH)
-    : HERO_CLUSTER_WIDTH;
-  const heroHeight = isCreditHiddenLayout && heroCopy
-    ? Math.ceil(heroCopy.scrollHeight || heroCopy.getBoundingClientRect().height || HERO_CLUSTER_HEIGHT)
-    : HERO_CLUSTER_HEIGHT;
-  const availableWidth = heroLayout ? heroLayout.clientWidth
-    : Math.max(0, viewportWidth - (horizontalPadding * 2));
-  const controlsReserve = 0;
-  root.style.setProperty('--marquee-controls-reserve', `${controlsReserve}px`);
-  const layoutHeight = heroLayout ? heroLayout.clientHeight : viewportHeight;
-  const availableHeight = Math.max(0, layoutHeight - verticalPaddingTop - verticalPaddingBottom - controlsReserve);
-  const scale = Math.min(
-    responsiveMetrics.heroMaxScale * narrowPortraitScaleCap,
-    availableWidth / heroWidth,
-    availableHeight / heroHeight
-  );
-
-  const clampedScale = Math.max(HERO_MIN_SCALE, scale);
-  root.style.setProperty('--hero-scale', String(clampedScale));
-  root.dataset.heroCreditLayout = clampedScale <= HERO_COMPACT_CREDIT_SCALE ? 'compact' : 'default';
 }
 
 function bindMarqueeMotionShortcut(target, toggle) {
@@ -959,7 +822,6 @@ function bindMarqueeMotionShortcut(target, toggle) {
 
 function initMarqueeScene() {
   const stage = document.querySelector('[data-marquee-stage]');
-  const startupStylePrompt = document.getElementById('startup-style-prompt');
   const root = document.documentElement;
   if (!stage) {
     return;
@@ -983,31 +845,12 @@ function initMarqueeScene() {
   }, true);
   window.addEventListener('blur', cancelInteractions);
 
-  let startupStylePromptTimer = null;
-  if (startupStylePrompt) {
-    startupStylePromptTimer = window.setTimeout(() => {
-      startupStylePrompt.classList.add('is-visible');
-      startupStylePrompt.setAttribute('aria-hidden', 'false');
-    }, STARTUP_STYLE_PROMPT_DELAY);
-
-    stage.addEventListener('pointerdown', () => {
-      if (startupStylePromptTimer) {
-        window.clearTimeout(startupStylePromptTimer);
-        startupStylePromptTimer = null;
-      }
-      startupStylePrompt.classList.remove('is-visible');
-      startupStylePrompt.setAttribute('aria-hidden', 'true');
-    }, { once: true });
-  }
-
-  const syncInitialLayout = () => {
+  function syncLayout() {
     syncViewportHeightVar();
-    const metrics = syncMarqueeSizing(root);
-    syncHeroScale(root, metrics);
-    syncRowMeasurements(rowStates, true);
+    syncMarqueeSizing(root);
     syncRowVerticalLayout(rowStates, stage, bindRowFocus);
-  };
-  syncInitialLayout();
+  }
+  syncLayout();
 
   let resizeFrame = 0;
   function handleResize() {
@@ -1017,11 +860,7 @@ function initMarqueeScene() {
 
     resizeFrame = window.requestAnimationFrame(() => {
       resizeFrame = 0;
-      syncViewportHeightVar();
-      const metrics = syncMarqueeSizing(root);
-      syncHeroScale(root, metrics);
-      syncRowMeasurements(rowStates);
-      syncRowVerticalLayout(rowStates, stage, bindRowFocus);
+      syncLayout();
     });
   }
 
@@ -1133,7 +972,6 @@ function initMarqueeScene() {
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     MARQUEE_MOTION_STORAGE_KEY,
-    STARTUP_STYLE_PROMPT_DELAY,
     createMarqueeMotionPreference,
     bindMarqueeMotionShortcut,
     updateRowLayout,
@@ -1152,9 +990,7 @@ if (typeof module !== 'undefined' && module.exports) {
     createRowPatterns,
     syncRowTargetFactor,
     computeRowTopPositions,
-    fitRowsAboveHero,
-    getEdgeCaseRowLiftPx,
-    getNarrowPortraitHeroScaleCap,
+    getMarqueeRowLayout,
     getMarqueeBarStyle,
     getResponsiveMarqueeMetrics,
     getRowStepPx,

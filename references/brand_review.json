@@ -3,11 +3,11 @@
   "reviewedOn": "2026-12-08",
   "reviewer": "OpenAI GPT-6 via Codex desktop; implementation and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "c9bd92972ddb705754e98876790802ca3730b1d13b63c00236d843e15b875a75",
+  "changeFingerprint": "9242c6aded7b13c384a834bd7fb4a303d8b00313fca9a109fc9db2ddbb86fecf",
   "areas": {
     "foundations": {
       "status": "reviewed",
-      "rationale": "Repairs Home pointer continuity without new brand claims or artwork.",
+      "rationale": "Home presents the existing representative bar samples as a full-viewport pattern and retains the native links to explore their systems.",
       "sources": [
         "home",
         "about-our-brand",
@@ -16,7 +16,7 @@
     },
     "copy": {
       "status": "reviewed",
-      "rationale": "Status documentation describes the hit-area repair and pending user acceptance.",
+      "rationale": "The visible Home title, prompt and byline are removed. The RCOS credit and logo markup remain in comments. Accessible route labels and pause instructions remain usable.",
       "sources": [
         "naming-conventions",
         "voice-tone"
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "Restores original 1.45rem responsive visible spacing; invisible pseudo-element hitboxes extend halfway across horizontal gaps and meet across lanes. Chromium tested 24 horizontal-gap points, all hit native links. Artwork geometry, typography and colors unchanged.",
+      "rationale": "Rotated lanes cover the viewport with the existing scale, spacing, native links and black and white presentation. A simple fade introduces the bar artwork and autoplay moves 20% slower. The reduced-motion setting and Space shortcut pause scrolling.",
       "sources": [
         "design-principles",
         "color",
@@ -34,7 +34,7 @@
     },
     "bar-and-exports": {
       "status": "reviewed",
-      "rationale": "Only Home link hit areas and row overflow change. Scientific models, bar artwork, generator preview and SVG/PNG/GIF output paths are untouched; export tests are not applicable.",
+      "rationale": "This change moves whole Home sample lanes and clips them at the viewport edge. The underlying captures, bar domain, renderer, generator preview, header and export paths remain the same.",
       "sources": [
         "logo-system",
         "the-bar",
@@ -44,17 +44,17 @@
     },
     "media": {
       "status": "not-applicable",
-      "rationale": "No change to media, assets, licensing, source captures or governance policy.",
+      "rationale": "This change uses the existing Home sample SVGs and does not change photography, video, seals, spirit marks or other contextual media.",
       "sources": []
     },
     "assets-and-approvals": {
       "status": "not-applicable",
-      "rationale": "No change to media, assets, licensing, source captures or governance policy.",
+      "rationale": "The existing RCOS credit is dormant markup. No new logo placement, font, color, art file, license claim or asset distribution is proposed.",
       "sources": []
     },
     "governance": {
       "status": "not-applicable",
-      "rationale": "No change to media, assets, licensing, source captures or governance policy.",
+      "rationale": "Project documentation records the new layout and speed. Official captures, interpretation policy and brand checks are unchanged.",
       "sources": []
     }
   },
@@ -72,43 +72,38 @@
       "B09",
       "B10"
     ],
-    "disposition": "Existing B01\u2013B10 boundaries stay open. No disputed treatment or asset permission is expanded."
+    "disposition": "Existing B01–B10 boundaries stay open. No disputed treatment or asset permission is expanded."
   },
   "requiresFormalApproval": false,
-  "approvalStatus": "not-required-for-home-hit-area-repair",
-  "approvalRationale": "Invisible interaction geometry repair; no new artwork, palette, font, asset or scientific encoding.",
+  "approvalStatus": "not-required-for-home-layout-and-scroll",
+  "approvalRationale": "The change lays out and scrolls the existing Home samples. It adds no new artwork, institutional lockup, palette or scientific encoding.",
   "approvalEvidence": "No formal institutional approval claimed.",
-  "publicationScope": "Owner-authorized public PR and release to GitHub Pages after current-main validation.",
+  "publicationScope": "Local review on the feature branch. Public publication and user acceptance are pending.",
   "checks": [
     {
       "name": "preview-export-parity",
       "result": "not-applicable",
-      "evidence": "Home hit areas only. Bar image dimensions/margins, source assets, generator and export code unchanged."
+      "evidence": "Home placement and lane translation only. Source samples and generator preview, header and export code are unchanged. The unit suite includes sample parity."
     },
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Chromium reduced-motion context: restored computed gap 1.45rem; all 24 sampled points across horizontal gaps hit native bar links. Screenshot captured at /tmp/home-hitboxes-restored.png. Prior desktop/mobile and keyboard checks remain relevant to unchanged layout; no formal approval claimed."
+      "evidence": "Chromium and Playwright WebKit covered both routes at 320, 390, 844 and 1440 CSS pixels wide, and resized through square, ultrawide, 4K and phone layouts. Sampled links reached all viewport edges. Space pause/resume, reduced motion, visible keyboard focus, preference persistence and touch-link navigation were exercised. Desktop and phone Chromium screenshots were visually inspected. White on black has 21:1 contrast. This does not establish photosensitivity safety or physical-device testing."
     },
     {
       "name": "user acceptance",
-      "result": "passed",
-      "evidence": "December 8: owner said \"perfect. open a pr and make this live\" after testing 4115027 with restored visible spacing and connected hitboxes."
+      "result": "pending",
+      "evidence": "Local handoff for owner testing."
     },
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "Integrated current main f46e634: all 1288 tests in 106 suites passed using Node 22.23.0."
+      "evidence": "Jest passed 1277 tests in 106 suites, including lane coverage, resize focus ownership, motion preferences and bar-sample parity."
     },
     {
       "name": "brand-policy",
       "result": "passed",
-      "evidence": "Review refreshed against current origin/main f46e634. Source integrity and changed-state fingerprint validated. No new assets or formal approval claimed."
-    },
-    {
-      "name": "integration-browser",
-      "result": "passed",
-      "evidence": "Current-main Chromium Home: 1.45rem visible spacing preserved, all 20 sampled horizontal-gap points hit links, all images loaded. Newer main catalog cache key retained."
+      "evidence": "Current changed-file input and snapshot hashes were validated using the brand source and fingerprint check."
     }
   ]
 }

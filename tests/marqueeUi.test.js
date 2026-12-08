@@ -3,9 +3,7 @@ const {
   advanceRowSpeed,
   syncRowTargetFactor,
   computeRowTopPositions,
-  fitRowsAboveHero,
-  getEdgeCaseRowLiftPx,
-  getNarrowPortraitHeroScaleCap,
+  getMarqueeRowLayout,
   getMarqueeBarStyle,
   getResponsiveMarqueeMetrics,
   getRowStepPx
@@ -53,7 +51,6 @@ describe('marquee row layout helpers', () => {
       expect(parseFloat(metrics.assetWidth)).toBeCloseTo(28 * scale);
       expect(parseFloat(metrics.rowGap)).toBeCloseTo(1.45 * scale);
       expect(parseFloat(metrics.rowHeight)).toBeCloseTo(4.9 * scale);
-      expect(metrics.heroMaxScale).toBeCloseTo(scale);
     });
 
   test('does not jump at the former desktop breakpoint', () => {
@@ -65,34 +62,6 @@ describe('marquee row layout helpers', () => {
   test('bounds vertical spacing by actual row size on tall and large screens', () => {
     expect(getRowStepPx(4000, 62)).toBeCloseTo(62 * 1.32);
     expect(getRowStepPx(5000, 150)).toBeCloseTo(150 * 1.32);
-  });
-
-  test('applies extra row lift for near-square tall viewports that collide with the title', () => {
-    expect(getEdgeCaseRowLiftPx(887, 820)).toBeGreaterThan(0);
-  });
-
-  test('does not lift rows for wider desktop-like viewports', () => {
-    expect(getEdgeCaseRowLiftPx(1133, 744)).toBe(0);
-  });
-
-  test('adds a narrow portrait clearance lift for crowded logo cases', () => {
-    expect(getEdgeCaseRowLiftPx(464, 877)).toBeGreaterThan(0);
-  });
-
-  test('does not keep increasing that narrow clearance lift on very small widths', () => {
-    expect(getEdgeCaseRowLiftPx(340, 877)).toBe(0);
-  });
-
-  test('lifts rows away from the title on short phones', () => {
-    expect(getEdgeCaseRowLiftPx(320, 568)).toBeGreaterThan(80);
-  });
-
-  test('shrinks the hero sooner for narrow portrait edge cases like 547x879', () => {
-    expect(getNarrowPortraitHeroScaleCap(547, 879)).toBeLessThan(0.9);
-  });
-
-  test('does not shrink the hero early for wider layouts', () => {
-    expect(getNarrowPortraitHeroScaleCap(760, 879)).toBe(1);
   });
 });
 
@@ -155,44 +124,16 @@ describe('lane-level marquee rendering', () => {
   });
 });
 
-
-describe('measured desktop hero clearance', () => {
-  const geometry = {
-    rowStart: -100, rowStep: 80, rowHeight: 62,
-    firstBounds: { left: -900, top: -450 }, tiltRadians: 17 * Math.PI / 180,
-    heroRects: [{ left: 30, right: 118, top: 1100, width: 88, height: 53 },
-      { left: 680, right: 975, top: 1320, width: 295, height: 44 }]
-  };
-  test.each([400, 768, 900, 1200, 1470, 2000, 4320])('fills to the text at %ipx without changing pitch', height => {
-    const heroRects = geometry.heroRects.map(rect => ({ ...rect, top: rect.top + height - 1470 }));
-    const result = fitRowsAboveHero({ ...geometry, heroRects });
-    const finalShift = result.rowStart - geometry.rowStart + (result.rowCount - 1) * geometry.rowStep;
-    const gaps = heroRects.map(rect => rect.top - geometry.firstBounds.top
-      - (rect.right - geometry.firstBounds.left) * Math.tan(geometry.tiltRadians)
-      - geometry.rowHeight * Math.cos(geometry.tiltRadians) - finalShift);
-    expect(Math.min(...gaps)).toBeCloseTo(geometry.rowStep * 0.6, 8);
-    expect(result.rowCount).toBeGreaterThan(0);
-    expect(result.rowStart).toBeLessThanOrEqual(geometry.rowStart + 1e-7);
-    expect(result.rowStart).toBeGreaterThanOrEqual(geometry.rowStart - geometry.rowStep - 1e-7);
+test.each([[320, 568], [390, 844], [844, 390], [1440, 900], [5120, 1440], [7680, 4320]])(
+  'covers opposite viewport corners with the fewest evenly centered lanes at %ix%i', (width, height) => {
+    const tiltRadians = 17 * Math.PI / 180;
+    const rowHeight = 78.4 * getResponsiveMarqueeMetrics(width, height).scale;
+    const rowStep = getRowStepPx(height, rowHeight, tiltRadians);
+    const { rowCount, rowStart } = getMarqueeRowLayout({ width, height, rowHeight, rowStep, tiltRadians });
+    const topCenter = rowStart + rowHeight / 2;
+    const bottomCenter = topCenter + (rowCount - 1) * rowStep;
+    const cornerOffset = width / 2 * Math.tan(tiltRadians);
+    expect(topCenter - rowStep / 2 + cornerOffset).toBeLessThanOrEqual(0);
+    expect(bottomCenter + rowStep / 2 - cornerOffset).toBeGreaterThanOrEqual(height);
+    expect((rowCount - 1) * rowStep).toBeLessThan(height + 2 * cornerOffset);
   });
-  test('the lower boundary follows one-pixel text movement without a lane-size jump', () => {
-    const before = fitRowsAboveHero(geometry);
-    const after = fitRowsAboveHero({ ...geometry,
-      heroRects: geometry.heroRects.map(rect => ({ ...rect, top: rect.top + 1 })) });
-    const end = layout => layout.rowStart + (layout.rowCount - 1) * geometry.rowStep;
-    expect(end(after) - end(before)).toBeCloseTo(1, 8);
-  });
-  test('hidden credit rectangles do not constrain the field', () => {
-    const rect = geometry.heroRects[0];
-    expect(fitRowsAboveHero({ ...geometry, heroRects: [rect, { top: 0, left: 0, right: 0, width: 0, height: 0 }] }))
-      .toEqual(fitRowsAboveHero({ ...geometry, heroRects: [rect] }));
-    expect(fitRowsAboveHero({ ...geometry, heroRects: [] })).toBeNull();
-  });
-});
-
-
-test('the style prompt appears within half a second instead of five seconds', () => {
-  const { STARTUP_STYLE_PROMPT_DELAY } = require('../js/marqueeUi');
-  expect(STARTUP_STYLE_PROMPT_DELAY).toBeGreaterThan(0);
-  expect(STARTUP_STYLE_PROMPT_DELAY).toBeLessThanOrEqual(500);
-});
