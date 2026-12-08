@@ -2,7 +2,9 @@
 
 The Export menu starts with a transparent output. Include theme background
 applies the selected color pair to PNG, SVG, and eligible GIF downloads and
-supported clipboard actions. JPG is available with that setting and uses
+supported clipboard actions. Compact composition previews use the official
+silhouettes and show the selected matte when enabled. JPG uses a dashed border
+while unavailable. It is available with that setting and uses
 lossy compression. The opaque frame adds half the RPI letter height on each
 side of the complete logo and half the bar height on each side of Bar only.
 The bar design viewport and its pattern geometry stay fixed. See

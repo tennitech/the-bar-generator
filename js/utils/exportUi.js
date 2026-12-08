@@ -57,8 +57,6 @@
       const geometry = root.RPI_LOGO_GEOMETRY;
       const themed = includeBackground();
       const scheme = root.themeModeUtils?.COLOR_SCHEMES?.[byId('color-mode-select')?.value];
-      const swatch = byId('export-background-swatch');
-      if (swatch && scheme) swatch.style.backgroundColor = scheme.bg;
       for (const value of ['logo', 'bar']) {
         const diagram = byId(`export-composition-preview-${value}`);
         if (!diagram) continue;
@@ -262,13 +260,9 @@
       const diagram = byId(`export-composition-preview-${value}`);
       const geometry = root.RPI_LOGO_GEOMETRY;
       if (diagram && geometry && root.logoExportOptions) {
-        // Unequal dash/gap lengths and a slight phase shift keep these small
-        // construction guides calm; none of these styles reach exported artwork.
-        const outline = 'fill="none" stroke="currentColor" stroke-width="0.9" stroke-dasharray="4.5 2.5" stroke-dashoffset="1.25" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"';
-        const letters = value === 'bar' ? '' : Object.values(geometry.paths)
-          .map(path => `<path d="${path}" ${outline}/>`).join('');
-        const bar = `<path d="${geometry.barPath}" ${outline}/>`;
-        diagram.innerHTML = '<rect data-export-diagram-background/>' + letters + bar;
+        const designPaths = value === 'bar' ? [geometry.barPath] : [...Object.values(geometry.paths), geometry.barPath];
+        const art = designPaths.map(path => `<path d="${path}" fill="currentColor"/>`).join('');
+        diagram.innerHTML = '<rect data-export-diagram-background/>' + art;
       }
       byId(`export-composition-${value}`)?.addEventListener('change', event => {
         if (!event.target.checked || active) return;

@@ -17,9 +17,8 @@ const evidence = process.env.RPI_EVIDENCE_DIR;
       if (large) await page.evaluate(() => { document.documentElement.dataset.editorSize = 'large'; });
       await page.locator('#save-button').click();
       const appearance = () => page.locator('.export_choice').evaluateAll(choices => choices.map(el => {
-        const style = getComputedStyle(el), input = el.querySelector('input'), rect = el.getBoundingClientRect();
-        const settings = el.closest('.export_settings').getBoundingClientRect();
-        return { id: input.id, checked: input.checked, x: rect.x - settings.x, y: rect.y - settings.y, width: rect.width, height: rect.height,
+        const style = getComputedStyle(el), input = el.querySelector('input');
+        return { id: input.id, checked: input.checked, x: el.offsetLeft, y: el.offsetTop, width: el.offsetWidth, height: el.offsetHeight,
           bg: style.backgroundColor, fg: style.color, borderWidth: style.borderWidth, border: style.borderColor,
           weight: getComputedStyle(el.querySelector('.export_choice-text')).fontWeight,
           radio: [getComputedStyle(input).width, getComputedStyle(input).height],
@@ -58,7 +57,7 @@ const evidence = process.env.RPI_EVIDENCE_DIR;
       assert.equal(after.find(row => row.id === 'export-size-standard').ring[0], '2px');
       assert.equal(after.find(row => row.id === 'export-size-standard').ring[1], '2px');
       await page.locator('#export-size-standard').hover();
-      assert.equal((await appearance()).find(row => row.id === 'export-size-standard').bg, selected[0].bg);
+      assert.equal((await appearance()).find(row => row.id === 'export-size-standard').border, selected[0].border);
       await page.keyboard.press('Tab');
       assert.equal(await page.evaluate(() => document.activeElement.id), 'save-png');
       assert.equal(await page.locator('#save-png').evaluate(el => getComputedStyle(el).outlineOffset), '2px');

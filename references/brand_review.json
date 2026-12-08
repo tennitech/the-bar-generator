@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-08",
   "reviewer": "OpenAI GPT-6 via Codex, implementation and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "809af713e5c287758a012b7403bde8af9f1cfb32c07f568f02b9344be4bcd9e3",
+  "changeFingerprint": "8098bc0c5921d6a5c9c04e66c9d166f0010324242d4ec93b49b0ea04fbc46252",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "The native checkbox uses existing interface text colors and font, with a theme swatch, visible keyboard focus and the existing dashed unavailable state.",
+      "rationale": "Compact official silhouette previews, neutral radio selection, a single background checkbox, and dashed borders for unavailable export actions. The native controls preserve focus and keyboard behavior.",
       "sources": [
         "design-principles",
         "color",
@@ -93,7 +93,7 @@
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Chromium export hierarchy and choice-state smoke scripts checked compact and desktop widths, keyboard activation, focus, disabled recovery, contrast and forced colors under reduced motion. Inspected compact menu screenshot."
+      "evidence": "Chromium export hierarchy and choice-state checks cover contrast, focus, responsive sizing, disabled recovery and forced colors. Inspected the compact 375 px menu after simplifying its previews, selection and spacing."
     },
     {
       "name": "preview-export-parity",

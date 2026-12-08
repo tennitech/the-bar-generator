@@ -161,8 +161,8 @@ above remain unchanged. Original source candidates are retained.
 
 ## December 8 theme backgrounds
 
-Include theme background starts off. The export menu swatch shows the selected
-theme's solid background color. Turn it on to apply that color to downloads
+Include theme background starts off. The composition previews show the theme’s solid background when enabled.
+Turn it on to apply that color to downloads
 and supported clipboard actions, and to enable JPG. JPG uses lossy compression,
 so exact brand color workflows can use PNG or the editable background rectangle
 in SVG. The export filename includes the background's hex value.

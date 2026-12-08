@@ -37,13 +37,12 @@ test('bold-footprint copies are inaccessible and exactly match the visible label
   expect(rule('.export_choice:has(input:checked) .export_choice-text')).toContain('font-weight: 700');
 });
 
-test('selection cannot change box dimensions or replace the shared menu selection colors', () => {
+test('selection uses a neutral border without changing box dimensions', () => {
   const selected = rule('.export_choice:has(input:checked)');
-  expect(selected).toContain('background: var(--menu-option-selected-bg)');
-  expect(selected).toContain('color: var(--menu-option-selected-text)');
+  expect(selected).toContain('border-color: var(--text-primary)');
+  expect(selected).not.toContain('background:');
   expect(selected).not.toMatch(/border-width|padding|margin|box-shadow|font-size|transform/);
   expect(rule('.export_choice')).toContain('border: 1px solid var(--control-border)');
-  expect(rule('.export_choice:has(input:checked):hover')).toContain('background: var(--menu-option-selected-bg)');
 });
 
 test('radio glyphs and outside focus rings share the same rules across choice types and actions', () => {
