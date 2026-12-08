@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-08",
   "reviewer": "OpenAI GPT-6 via Codex, implementation and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "ac371c1c2a5947ead858ae4c61c573a661393ce886abb0529b6edc0b8b6ef04e",
+  "changeFingerprint": "034a48ca3bbb7719798a53fdeac1ddd5186c7ae6447c6f244126e491d84e8bb1",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -16,7 +16,7 @@
     },
     "copy": {
       "status": "reviewed",
-      "rationale": "The checkbox names the setting and the unavailable JPG action explains the prerequisite. Existing RPI composition labels are retained.",
+      "rationale": "Size covers the raster formats and disabled JPG/GIF actions explain their prerequisites.",
       "sources": [
         "naming-conventions",
         "voice-tone"
@@ -34,7 +34,7 @@
     },
     "bar-and-exports": {
       "status": "reviewed",
-      "rationale": "The existing official vectors, fixed viewport, pattern rules and ink are reused. A half-letter or half-bar matte frames the frozen snapshot. The explicit SVG rectangle is editable. GIF uses the same binary coverage and animation geometry.",
+      "rationale": "Fixed artwork geometry, timing and palette are reused. PNG, JPG and GIF share exact raster dimensions. GIF exceeds its budget only when the action is unavailable at the selected size.",
       "sources": [
         "logo-system",
         "the-bar",
@@ -93,12 +93,12 @@
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Chromium export hierarchy and choice-state checks cover contrast, focus, responsive sizing, disabled recovery and forced colors. Inspected the compact 375 px menu after simplifying its previews, selection and spacing."
+      "evidence": "Chromium checked the shared Size selector, keyboard focus, forced colors, disabled GIF recovery, and compact and desktop layouts. Inspected the 390 px Medium menu."
     },
     {
       "name": "preview-export-parity",
       "result": "passed",
-      "evidence": "Chromium downloaded and decoded PNG, JPEG, SVG and animated GIF from the Ticker route. Checked both compositions, frame sizes, painted corners for red and white themes, transparent PNG fallback and SVG matte geometry. WebKit separately downloaded and decoded the high-resolution full-logo PNG/JPEG and bar-only JPG/GIF."
+      "evidence": "Chromium downloaded Waveform Medium full-logo GIF at the displayed 1856 \u00d7 1220 px. Ticker downloaded and decoded Medium themed JPG/PNG and bar-only JPG/GIF plus transparent PNG. Earlier WebKit runs verified theme colors and both compositions before the shared size change."
     },
     {
       "name": "clipboard",

@@ -25,7 +25,7 @@ const evidence = process.env.RPI_EVIDENCE_DIR;
           ring: [style.outlineWidth, style.outlineOffset, style.outlineColor] };
       }));
       const before = await appearance();
-      assert.equal(before.length, 4);
+      assert.equal(before.length, 5);
       for (const row of before) {
         assert.equal(row.borderWidth, '1px');
         assert.deepEqual(row.radio, ['16px', '16px']);
@@ -47,8 +47,9 @@ const evidence = process.env.RPI_EVIDENCE_DIR;
       await page.keyboard.press('Tab');
       assert.equal(await page.evaluate(() => document.activeElement.id), 'export-size-large');
       await page.keyboard.press('ArrowDown');
+      await page.keyboard.press('ArrowDown');
       assert.equal(await page.locator('#export-size-standard').isChecked(), true);
-      assert.equal(await page.locator('#export-dimensions').textContent(), 'PNG · 1160 × 232 px');
+      assert.equal(await page.locator('#export-dimensions').textContent(), 'PNG / GIF · 1160 × 232 px');
       const after = await appearance();
       for (let i = 0; i < before.length; i += 1) {
         for (const prop of ['x', 'y', 'width', 'height']) assert.equal(after[i][prop], before[i][prop], `layout shifted: ${after[i].id} ${prop}`);
@@ -63,10 +64,10 @@ const evidence = process.env.RPI_EVIDENCE_DIR;
       assert.equal(await page.locator('#save-png').evaluate(el => getComputedStyle(el).outlineOffset), '2px');
       assert.equal(await page.locator('#save-menu').evaluate(el => el.scrollWidth <= el.clientWidth), true);
       assert.equal(await page.getByRole('radio', { name: 'Bar + RPI', exact: true }).count(), 1);
-      assert.equal(await page.getByRole('radio', { name: 'High resolution Recommended', exact: true }).count(), 1);
+      assert.equal(await page.getByRole('radio', { name: 'High resolution', exact: true }).count(), 1);
       // Busy jobs retain selection, block changes, and recover on cancel/finish.
       await page.evaluate(() => { window.exportChoiceTestJob = logoExportUI.begin('gif'); });
-      for (const id of ['export-composition-logo', 'export-composition-bar', 'export-size-large', 'export-size-standard', 'export-include-background', 'save-png', 'save-jpg']) {
+      for (const id of ['export-composition-logo', 'export-composition-bar', 'export-size-large', 'export-size-medium', 'export-size-standard', 'export-include-background', 'save-png', 'save-jpg']) {
         assert.equal(await page.locator(`#${id}`).isDisabled(), true);
       }
       await page.locator('#export-cancel').click();

@@ -193,3 +193,11 @@ See [edge evidence and limits](gif_edge_qa.md) for actual encoded comparisons.
 The current 50 fps / 20 ms cadence addresses timing; this repair addresses
 spatial edge artifacts. It does not claim smooth partial transparency from GIF.
 
+
+## December 8 shared export size
+
+The Size selection applies to all raster formats. The available artwork widths
+are 1000, 1600 and 4096 pixels before clear space. Full-logo GIFs at 4096 pixels
+exceed the two-frame budget. This choice stays available for PNG and JPG, and
+the GIF action explains which smaller setting enables it. Long Ring loops
+request a smaller setting explicitly. Timing and palette rules are unchanged.

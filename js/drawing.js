@@ -960,7 +960,8 @@ function captureLogoExportSnapshot(options = {}) {
   const viewport = window.logoExportOptions.viewport(geometry, composition, Boolean(background));
   const gifPolicy = options.format === 'gif' && family === 'wave-quantum'
     ? window.loopingGifUtils.getRingGifExportPolicy(values, { size: window.logoExportUI.size(), composition }) : null;
-  const dimensions = window.logoExportOptions.dimensions(gifPolicy ? gifPolicy.size : window.logoExportUI.size(), geometry, composition, options.format, Boolean(background));
+  const dimensions = window.logoExportOptions.dimensions(window.logoExportUI.size(), geometry, composition, options.format, Boolean(background));
+  if (gifPolicy?.note && gifPolicy.supported) throw new Error(gifPolicy.note);
   const inkName = ({ '#ffffff': 'white', '#000000': 'black', '#d6001c': 'red',
     '#0081ce': 'blue', '#cdac38': 'gold', '#e1edf5': 'silver', '#b9ccd8': 'gray' })[foreground.toLowerCase()] || currentColorMode;
   const rgb = [0, 2, 4].map(offset => parseInt(foreground.replace('#', '').slice(offset, offset + 2), 16));
@@ -1113,6 +1114,9 @@ async function runLogoExport(format) {
       if (snapshot.family === 'wave-quantum' && (plan.periodSeconds > window.transparentGifUtils.RING_MAX_DURATION_SECONDS
         || plan.frameCount > window.transparentGifUtils.RING_MAX_CAPTURE_FRAMES)) {
         throw new Error('This exact ring loop exceeds the 120-second GIF limit. Set SPEED to 1× or higher and try again.');
+      }
+      if (!window.transparentGifUtils.fitsFrameBudget(snapshot.dimensions, plan.frameCount)) {
+        throw new Error('Choose Medium or Smaller file to download GIF.');
       }
       renderer = createCapturedGifRenderer(snapshot, plan);
       const result = await window.transparentGifUtils.encode({ ...snapshot.dimensions, frameCount: plan.frameCount,

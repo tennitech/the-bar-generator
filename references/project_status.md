@@ -7,6 +7,10 @@ silhouettes and show the selected matte when enabled. JPG uses a dashed border
 while unavailable. It is available with that setting and uses
 lossy compression. The opaque frame adds half the RPI letter height on each
 side of the complete logo and half the bar height on each side of Bar only.
+The Size control now sets the same raster dimensions for PNG, JPG and GIF.
+Medium fits full-logo GIFs within the existing frame budget. High resolution
+remains available for stills and for GIFs that fit. Oversized or long-loop
+GIFs explain which smaller choice enables export.
 The bar design viewport and its pattern geometry stay fixed. See
 [export composition and verification](export_composition_qa.md).
 

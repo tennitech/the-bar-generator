@@ -29,17 +29,12 @@ test('Large is the recommended default, including missing or invalid size values
   expect(dimensions('invalid', RPI_LOGO_GEOMETRY)).toEqual(dimensions('large', RPI_LOGO_GEOMETRY));
 });
 
-test.each(['logo', 'bar'])('GIF retains its independent 1000/2000 pixel budget for %s', composition => {
-  expect(dimensions('large', RPI_LOGO_GEOMETRY, composition, 'gif')).toEqual({
-    logoWidth: 2000, scale: 8, width: 2320, height: composition === 'bar' ? 464 : 1524
-  });
-  expect(dimensions('standard', RPI_LOGO_GEOMETRY, composition, 'gif'))
-    .toEqual(dimensions('standard', RPI_LOGO_GEOMETRY, composition, 'png'));
-  for (const size of [undefined, null, 'invalid', '__proto__', 'constructor']) {
-    expect(dimensions(size, RPI_LOGO_GEOMETRY, composition, 'png'))
-      .toEqual(dimensions('large', RPI_LOGO_GEOMETRY, composition, 'png'));
-    expect(dimensions(size, RPI_LOGO_GEOMETRY, composition, 'gif'))
-      .toEqual(dimensions('large', RPI_LOGO_GEOMETRY, composition, 'gif'));
+test.each(['logo', 'bar'])('GIF uses the same selected pixel dimensions as stills for %s', composition => {
+  for (const size of ['standard', 'medium', 'large', undefined, null, 'invalid', '__proto__', 'constructor']) {
+    for (const themed of [false, true]) {
+      expect(dimensions(size, RPI_LOGO_GEOMETRY, composition, 'gif', themed))
+        .toEqual(dimensions(size, RPI_LOGO_GEOMETRY, composition, 'png', themed));
+    }
   }
 });
 
@@ -71,7 +66,7 @@ test.each(['svg', 'png', 'gif'])('bar-only %s filenames identify the crop withou
   const snapshot = { family: 'solid', foreground: '#000000', inkName: 'black', composition: 'bar',
     dimensions: dimensions('large', RPI_LOGO_GEOMETRY, 'bar', format) };
   expect(filename(snapshot, format)).toContain('rpi-bar-solid-bar-only-black-clear-');
-  expect(filename(snapshot, format)).toContain(format === 'svg' ? 'vector' : format === 'gif' ? '2320x464' : '4752x951');
+  expect(filename(snapshot, format)).toContain(format === 'svg' ? 'vector' : '4752x951');
   expect(filename({ ...snapshot, composition: 'logo' }, format)).not.toContain('bar-only');
 });
 
@@ -89,10 +84,9 @@ test('themed frames use half the letter height or half the bar height without sc
     .toBe('rpi-bar-solid-bar-only-black-bg-d6001c-1072x144.jpg');
 });
 
-test('high-resolution GIF with a full-logo matte fits the two-frame memory budget', () => {
-  const { MAX_INPUT_FRAME_BYTES } = require('../js/utils/transparentGif');
-  const full = dimensions('large', RPI_LOGO_GEOMETRY, 'logo', 'gif', true);
-  expect(full.logoWidth).toBeGreaterThan(1000);
-  expect(full.width * full.height * 8).toBeLessThanOrEqual(MAX_INPUT_FRAME_BYTES);
-  expect(dimensions('large', RPI_LOGO_GEOMETRY, 'bar', 'gif', true).logoWidth).toBe(2000);
+test('Medium fits the GIF frame budget for a full-logo matte, and High resolution exceeds it', () => {
+  const { fitsFrameBudget } = require('../js/utils/transparentGif');
+  expect(fitsFrameBudget(dimensions('medium', RPI_LOGO_GEOMETRY, 'logo', 'gif', true))).toBe(true);
+  expect(fitsFrameBudget(dimensions('large', RPI_LOGO_GEOMETRY, 'logo', 'gif', true))).toBe(false);
+  expect(fitsFrameBudget(dimensions('large', RPI_LOGO_GEOMETRY, 'bar', 'gif', true))).toBe(true);
 });

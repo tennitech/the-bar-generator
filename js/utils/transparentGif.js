@@ -80,6 +80,10 @@
     return image;
   }
 
+  function fitsFrameBudget({ width, height }, frameCount = 2) {
+    return width * height * 4 * Math.min(2, frameCount) <= MAX_INPUT_FRAME_BYTES;
+  }
+
   async function encode(options) {
     const { width, height, frameCount, periodSeconds, renderFrame, signal: externalSignal } = options;
     if (![width, height, frameCount].every(Number.isInteger) || width < 1 || height < 1 || width > 65535 || height > 65535 || frameCount < 2) {
@@ -90,7 +94,7 @@
     const ring = options.style === 'wave-quantum';
     if (frameCount > (ring ? RING_MAX_CAPTURE_FRAMES : MAX_CAPTURE_FRAMES)
       || periodSeconds > (ring ? RING_MAX_DURATION_SECONDS : MAX_DURATION_SECONDS)
-      || width * height * 4 * Math.min(2, frameCount) > MAX_INPUT_FRAME_BYTES) {
+      || !fitsFrameBudget({ width, height }, frameCount)) {
       throw new RangeError('GIF export exceeds the frame or memory limit. Choose Standard size or a shorter loop.');
     }
     const palette = createPalette(options.foreground, options.background);
@@ -162,6 +166,6 @@
       if (externalSignal) externalSignal.removeEventListener('abort', forwardAbort);
     }
   }
-  return { createPalette, frameTiming, preparePixels, encode,
+  return { createPalette, frameTiming, preparePixels, encode, fitsFrameBudget,
     MAX_CAPTURE_FRAMES, MAX_DURATION_SECONDS, RING_MAX_CAPTURE_FRAMES, RING_MAX_DURATION_SECONDS, MAX_INPUT_FRAME_BYTES, MAX_ENCODED_BYTES };
 });

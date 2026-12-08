@@ -4,9 +4,9 @@
   root.logoExportOptions = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   // Retain internal keys for existing controls; labels describe the tradeoff.
-  const SIZES = Object.freeze({ standard: 1000, large: 4096 });
-  const GIF_SIZES = Object.freeze({ standard: 1000, large: 2000 });
+  const SIZES = Object.freeze({ standard: 1000, medium: 1600, large: 4096 });
   const DEFAULT_SIZE = 'large';
+  function normalizeSize(value) { return Object.hasOwn(SIZES, value) ? value : DEFAULT_SIZE; }
   // Cropping changes the viewport, never the scientific or official coordinates.
   function normalizeComposition(value) { return value === 'bar' ? 'bar' : 'logo'; }
   function compositionLabel(value) { return normalizeComposition(value) === 'bar' ? 'Bar only' : 'Bar + RPI'; }
@@ -18,12 +18,8 @@
       width: geometry.width + padding * 2,
       height: (barOnly ? geometry.barHeight : geometry.totalHeight) + padding * 2 };
   }
-  function dimensions(size, geometry, composition, format = 'png', includeBackground = false) {
-    const sizes = format === 'gif' ? GIF_SIZES : SIZES;
-    const requestedWidth = sizes[size === 'standard' ? 'standard' : DEFAULT_SIZE];
-    // The larger full-logo matte must fit the two-frame GIF pixel budget.
-    const logoWidth = format === 'gif' && includeBackground && normalizeComposition(composition) === 'logo'
-      ? Math.min(requestedWidth, 1600) : requestedWidth;
+  function dimensions(size, geometry, composition, _format = 'png', includeBackground = false) {
+    const logoWidth = SIZES[normalizeSize(size)];
     const scale = logoWidth / geometry.width;
     const frame = viewport(geometry, composition, includeBackground);
     return { logoWidth, scale, width: Math.ceil(frame.width * scale), height: Math.ceil(frame.height * scale) };
@@ -66,5 +62,5 @@
     const title = safeTitle(snapshot.title, Math.max(0, Math.min(64, 175 - utf8Length(base))));
     return `${base}${title ? `--${title}` : ''}.${format}`;
   }
-  return { SIZES, GIF_SIZES, DEFAULT_SIZE, normalizeComposition, compositionLabel, viewport, dimensions, safeTitle, filename };
+  return { SIZES, normalizeSize, DEFAULT_SIZE, normalizeComposition, compositionLabel, viewport, dimensions, safeTitle, filename };
 });

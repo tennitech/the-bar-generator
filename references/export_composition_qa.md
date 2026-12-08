@@ -176,5 +176,8 @@ These are half the official letter height and half the official bar height,
 respectively, using the generator's reference geometry. Clear-space minima
 still apply when placing a complete logo in digital or print layouts. The
 opaque GIF uses the selected theme colors as its two palette entries and
-retains the same frame geometry and timing. High-resolution opaque full-logo
-GIF uses up to 1600 artwork pixels to stay within the encoder's memory budget.
+retains the same frame geometry and timing. PNG, JPG and GIF share one Size
+control. Smaller file, Medium and High resolution use artwork widths of 1000, 1600 and 4096 pixels before padding.
+When the selected dimensions exceed the encoder's two-frame memory budget,
+the GIF action is dashed and asks for a smaller selection. Long full-logo
+Ring loops also ask for Smaller file. SVG keeps its own scalable viewport.

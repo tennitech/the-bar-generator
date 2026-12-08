@@ -2,9 +2,9 @@
   let active = null, nextId = 0, lastProgressAt = 0, selectedComposition = 'logo';
   let lastContext = null, designRevision = 0, creditsContext = false;
   const byId = id => document.getElementById(id);
-  const controls = () => ['save-png', 'save-jpg', 'save-svg', 'save-loop-gif', 'export-size-select', 'export-size-large', 'export-size-standard', 'copy-svg', 'copy-png', 'export-composition-logo', 'export-composition-bar', 'export-include-background'].map(byId).filter(Boolean);
+  const controls = () => ['save-png', 'save-jpg', 'save-svg', 'save-loop-gif', 'export-size-select', 'export-size-large', 'export-size-medium', 'export-size-standard', 'copy-svg', 'copy-png', 'export-composition-logo', 'export-composition-bar', 'export-include-background'].map(byId).filter(Boolean);
   const text = (id, value) => { const element = byId(id); if (element) element.textContent = value; };
-  function size() { return byId('export-size-select')?.value === 'standard' ? 'standard' : 'large'; }
+  function size() { const value = byId('export-size-select')?.value; return value === 'standard' || value === 'medium' ? value : 'large'; }
   function includeBackground() { return Boolean(byId('export-include-background')?.checked); }
   function composition() { return selectedComposition; }
   function pixelSize(dimensions) { return `${dimensions.width} × ${dimensions.height} px`; }
@@ -47,12 +47,13 @@
       const option = byId(`export-composition-${value}`);
       if (option) option.checked = composition() === value;
     }
-    for (const value of ['large', 'standard']) {
+    for (const value of ['large', 'medium', 'standard']) {
       const option = byId(`export-size-${value}`);
       if (option) option.checked = size() === value;
     }
     if (byId('export-settings')) byId('export-settings').hidden = credits;
     if (byId('export-host-note')) byId('export-host-note').hidden = credits || !root.embedSupport?.isEmbedded();
+    let gifBlocker = '';
     if (!credits && root.RPI_LOGO_GEOMETRY && root.logoExportOptions) {
       const geometry = root.RPI_LOGO_GEOMETRY;
       const themed = includeBackground();
@@ -70,19 +71,22 @@
         diagram.style.color = themed && scheme ? scheme.fg : '';
       }
       const dimensions = root.logoExportOptions.dimensions(size(), geometry, composition(), 'png', themed);
-      text('export-dimensions', `PNG${themed ? ' / JPG' : ''} · ${pixelSize(dimensions)}`);
+
       for (const format of ['png', 'jpg', 'svg', 'gif']) {
         const button = byId(format === 'gif' ? 'save-loop-gif' : `save-${format}`);
         const label = `Download ${format.toUpperCase()}`;
         let description = format === 'svg' ? 'Scalable vector'
           : format === 'png' ? (themed ? 'Lossless image' : 'Transparent image')
             : format === 'jpg' ? (themed ? 'Compressed image' : 'Requires theme background') : 'Looping animation';
-        let actionDimensions = root.logoExportOptions.dimensions(size(), root.RPI_LOGO_GEOMETRY, composition(), format, themed);
+        if (format === 'gif' && root.transparentGifUtils?.fitsFrameBudget?.(dimensions) === false) {
+          gifBlocker = 'Choose Medium or Smaller file for GIF';
+        }
         if (format === 'gif' && byId('style-select')?.value === 'wave-quantum' && root.loopingGifUtils?.getRingGifExportPolicy) {
           const policy = root.loopingGifUtils.getRingGifExportPolicy({ quantumSpeed: byId('quantum-speed-slider')?.value ?? 1 }, { size: size(), composition: composition() });
-          actionDimensions = root.logoExportOptions.dimensions(policy.size, root.RPI_LOGO_GEOMETRY, composition(), 'gif', themed);
+          if (!policy.supported) gifBlocker = 'Set SPEED to 1× or higher for GIF';
+          else if (policy.note) gifBlocker = 'Choose Smaller file for this long loop';
           description = policy.supported
-            ? `${Number(policy.periodSeconds.toFixed(1))} s loop · up to 50 fps${policy.note ? ' · Smaller file for long loop' : ''}`
+            ? `${Number(policy.periodSeconds.toFixed(1))} s loop · up to 50 fps`
             : 'Set SPEED to 1× or higher for GIF';
         }
         if (format === 'gif' && ['well-modes', 'rabi'].includes(byId('style-select')?.value)) {
@@ -91,10 +95,17 @@
           description = `${Number((8 / speed).toFixed(1))} s loop · up to 50 fps`;
         }
         if (!button) continue;
+        const unavailable = format === 'gif' && gifBlocker;
+        const detail = unavailable || description;
+        const pixels = format === 'svg' || unavailable ? '' : `, ${pixelSize(dimensions)}`;
         button.querySelector('.option-label').textContent = format.toUpperCase();
-        button.querySelector('.option-desc').textContent = format === 'gif' ? `${pixelSize(actionDimensions)} · ${description}` : description;
-        button.setAttribute('aria-label', `${label}: ${root.logoExportOptions.compositionLabel(composition())}, ${description}${format === 'svg' ? '' : `, ${pixelSize(actionDimensions)}`}`);
+        button.querySelector('.option-desc').textContent = detail;
+        button.setAttribute('aria-label', `${label}: ${root.logoExportOptions.compositionLabel(composition())}, ${detail}${pixels}`);
       }
+      const formats = ['PNG'];
+      if (themed) formats.push('JPG');
+      if (!gifBlocker && byId('save-loop-gif')?.hidden === false) formats.push('GIF');
+      text('export-dimensions', `${formats.join(' / ')} · ${pixelSize(dimensions)}`);
     }
     root.logoClipboard?.sync(credits);
     const blocker = credits ? '' : root.NucleotidePattern?.exportBlocker(document) || '';
@@ -114,7 +125,7 @@
     for (const id of ['save-png', 'save-jpg', 'save-svg', 'save-loop-gif']) {
       const button = byId(id);
       if (button) {
-        button.disabled = Boolean(active || blocker || (id === 'save-jpg' && !includeBackground()));
+        button.disabled = Boolean(active || blocker || (id === 'save-jpg' && !includeBackground()) || (id === 'save-loop-gif' && gifBlocker));
         button.setAttribute('aria-disabled', String(button.disabled));
       }
     }
@@ -270,7 +281,7 @@
         sync(false);
       });
     }
-    for (const value of ['large', 'standard']) {
+    for (const value of ['large', 'medium', 'standard']) {
       byId(`export-size-${value}`)?.addEventListener('change', event => {
         if (!event.target.checked || active) return;
         byId('export-size-select').value = value;

@@ -11,10 +11,10 @@ const rule = selector => {
 };
 const choices = [...html.matchAll(/<label class="([^"]*export_choice[^"]*)">([\s\S]*?)<\/label>/g)];
 
-test('all four export choices share native radios and one visual-state class', () => {
-  expect(choices).toHaveLength(4);
+test('all five export choices share native radios and one visual-state class', () => {
+  expect(choices).toHaveLength(5);
   expect(choices.map(([, , body]) => body.match(/id="([^"]+)"/)[1])).toEqual([
-    'export-composition-logo', 'export-composition-bar', 'export-size-large', 'export-size-standard'
+    'export-composition-logo', 'export-composition-bar', 'export-size-large', 'export-size-medium', 'export-size-standard'
   ]);
   for (const [, , body] of choices) {
     expect(body).toMatch(/<input [^>]*type="radio" name="export-(composition|size)"/);
@@ -30,7 +30,7 @@ test('bold-footprint copies are inaccessible and exactly match the visible label
     expect(reserve).toBe(visible);
     labels.push(visible);
   }
-  expect(labels).toEqual(['Bar + RPI', 'Bar only', 'High resolution', 'Smaller file']);
+  expect(labels).toEqual(['Bar + RPI', 'Bar only', 'High resolution', 'Medium', 'Smaller file']);
   expect(rule('.export_choice-label > span')).toContain('grid-area: 1 / 1');
   expect(rule('.export_choice-reserve')).toContain('visibility: hidden');
   expect(rule('.export_choice-reserve')).toContain('font-weight: 700');
