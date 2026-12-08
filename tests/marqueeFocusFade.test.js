@@ -38,22 +38,26 @@ test('brightness response agrees across display refresh rates', () => {
   expect(advance(start, .2, 60).velocity).toBeCloseTo(advance(start, .2, 240).velocity, 12);
 });
 
-function fixture() {
-  let now = 0, sequence = 0, keyboard = null;
+function fixture(withDetails = false) {
+  let now = 0, sequence = 0, keyboard = null, expanded = null;
   const frames = new Map(), handlers = {}, mediaHandlers = {};
   const reduced = { matches: false, addEventListener: (name, fn) => { mediaHandlers.reduced = fn; } };
   const hover = { matches: true, addEventListener: (name, fn) => { mediaHandlers.hover = fn; } };
   const style = () => ({ values: {}, setProperty(k,v) { this.values[k] = v; }, removeProperty(k) { delete this.values[k]; } });
   const a = { style: style() }, b = { style: style() };
+  const panel = { style: style() };
   const stage = { style: style(), dataset: {}, contains: e => e === a || e === b,
-    querySelector: () => keyboard, addEventListener: (name, fn) => { handlers[name] = fn; } };
+    hasAttribute: name => withDetails && name === 'data-marquee-details',
+    querySelector: selector => selector.includes('aria-expanded') ? expanded : keyboard, addEventListener: (name, fn) => { handlers[name] = fn; } };
   global.window = { requestAnimationFrame: fn => { frames.set(++sequence, fn); return sequence; },
     cancelAnimationFrame: id => frames.delete(id), addEventListener: (name, fn) => { handlers[name] = fn; },
     matchMedia: q => q.includes('reduced') ? reduced : hover };
   global.document = { hidden: false, addEventListener: (name, fn) => { handlers[name] = fn; } };
   jest.spyOn(performance, 'now').mockImplementation(() => now);
-  const fade = createMarqueeFocusFade(stage);
+  const fade = createMarqueeFocusFade(stage, withDetails ? panel : null);
   return { a,b,stage,fade,frames,reduced,handlers,mediaHandlers,
+    label: () => Number(panel.style.values['--marquee-label-opacity']),
+    open(el) { expanded = el; handlers['marquee-details-change'](); },
     field: () => Number(stage.style.values['--marquee-focus-field']),
     opacity: el => Math.max(Number(stage.style.values['--marquee-focus-field']), Number(el.style.values['--marquee-focus-local'] || .2)),
     keyboard(el) { keyboard = el; handlers[el ? 'focusin' : 'focusout'](); },
@@ -114,4 +118,27 @@ test('short real gaps brighten immediately with much less whole-field flash', ()
     expect(next.value).toBeGreaterThan(.2);
     expect(next.value - .2).toBeLessThan((previous.value - .2) * .35);
   }
+});
+
+test('a new label and bar share opacity progress, including direct switches', () => {
+  const f = fixture(true);
+  f.open(f.a);
+  expect(f.label()).toBe(0);
+  for (let i = 0; i < 12; i++) {
+    f.tick();
+    expect(f.label()).toBeCloseTo((1 - f.field()) / 0.55, 10);
+  }
+  f.settle();
+  expect(f.label()).toBe(1);
+
+  f.open(f.b);
+  expect(f.label()).toBe(0);
+  for (let i = 0; i < 12; i++) {
+    f.tick();
+    expect(f.label()).toBeCloseTo((f.opacity(f.b) - 0.45) / 0.55, 10);
+  }
+  expect(f.label()).toBeLessThan(1);
+  f.reduced.matches = true;
+  f.mediaHandlers.reduced();
+  expect(f.label()).toBe(1);
 });

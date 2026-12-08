@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "reviewedOn": "2026-12-08",
-  "reviewer": "OpenAI GPT-6 via Codex desktop, implementation and self-review",
+  "reviewer": "OpenAI GPT-6 via Codex desktop; implementation and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "0e99fcaa8becc0c63666cc4679d306680411cfe12f24f6909858920718ae0690",
+  "changeFingerprint": "5d1ada50c9c1998dd5cd3d8f4bca1812cae8fba57b119ad1770b69078807226b",
   "areas": {
     "foundations": {
       "status": "reviewed",
-      "rationale": "The dice are a visible cue for an implemented randomization action.",
+      "rationale": "The Home display connects each existing sample to a short explanation and its source configuration in the generator.",
       "sources": [
         "home",
         "about-our-brand",
@@ -16,7 +16,7 @@
     },
     "copy": {
       "status": "reviewed",
-      "rationale": "The existing Randomize label and accessible action name are retained. The status entry describes the actual change without a claim about results from testing by the owner.",
+      "rationale": "Project documentation records the interaction and timing. The visible labels and arrow use the existing catalog and font.",
       "sources": [
         "naming-conventions",
         "voice-tone"
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "The original solid isometric dice overlap in a 21 px slot. Lighter theme ink, larger pips and wider seams improve readability. The animation moves the decorative dice only. Reduced motion leaves the dice still.",
+      "rationale": "The stationary label and bar use a shared frame clock and opacity response. The label resets before new text is painted, including direct switches that reuse the popover. The full bar hitbox controls hover. Pointer input passes through hover labels, keyboard and touch can open the interactive link, and reduced motion settles the fade immediately. Wider and more widely spaced Ruler ticks retain their bright centers as they cross fractional pixel positions on the scrolling marquee.",
       "sources": [
         "design-principles",
         "color",
@@ -34,7 +34,7 @@
     },
     "bar-and-exports": {
       "status": "reviewed",
-      "rationale": "Dice paint and animation are decorative button feedback. Randomize continues to apply immediately through its existing handler. Chromium smoke tests verified Undo and Reset restoration of exported SVGs or shared controls on four styles.",
+      "rationale": "The three Ruler samples use existing repeat, subdivision and thickness controls. They are captured from the canonical generator export and link back to those exact configurations. Fixed geometry, dimensionless scale rules, motion settings and output paths are preserved.",
       "sources": [
         "logo-system",
         "the-bar",
@@ -43,18 +43,31 @@
       ]
     },
     "media": {
-      "status": "not-applicable",
-      "rationale": "No photos, recordings, video, seals or spirit marks are involved.",
-      "sources": []
+      "status": "reviewed",
+      "rationale": "Three static vector specimens are generated locally using the existing Ruler geometry in the established marquee viewport. Photography, video, external imagery, seals, spirit marks and email assets do not apply.",
+      "sources": [
+        "photography",
+        "video",
+        "spirit-marks",
+        "seal",
+        "email-signature",
+        "inspiration-gallery-1"
+      ]
     },
     "assets-and-approvals": {
-      "status": "not-applicable",
-      "rationale": "The user-supplied image guided the overlapping arrangement and solid face treatment. Paths and affine face projections are original geometry. The supplied image is neither embedded nor distributed. The two release review captures contain only the original dice and their existing button context.",
-      "sources": []
+      "status": "reviewed",
+      "rationale": "The updated SVGs are local generator captures covered by the Marquee samples record in references/asset_licensing.md. They use the existing monochrome primitive geometry and introduce no external artwork, fonts, seals, spirit marks, or institutional lockups.",
+      "sources": [
+        "logo-system",
+        "the-bar",
+        "typography",
+        "seal",
+        "spirit-marks"
+      ]
     },
     "governance": {
       "status": "not-applicable",
-      "rationale": "No source capture, policy, registry or review tooling changes.",
+      "rationale": "Project status describes the interaction. The brand rules, source records and guard are unchanged.",
       "sources": []
     }
   },
@@ -72,38 +85,38 @@
       "B09",
       "B10"
     ],
-    "disposition": "The decorative UI icon does not rely on any interpretation currently open in B01–B10."
+    "disposition": "Existing B01\u2013B10 boundaries stay open. No disputed treatment or asset permission is expanded."
   },
   "requiresFormalApproval": false,
-  "approvalStatus": "not-required-for-original-ui-icon",
-  "approvalRationale": "The icon is original inline control geometry using existing button ink and surface tokens. It is outside the RPI logo and Bar systems and does not depend on a permission or approval exception.",
+  "approvalStatus": "not-required-for-existing-marquee-interactions-and-ruler-samples",
+  "approvalRationale": "The hover interaction and new Ruler configurations reuse existing Home labeling and generated primitive geometry. No logo, institutional lockup, palette, redistributed font or external asset is introduced.",
   "approvalEvidence": "No formal institutional approval claimed.",
-  "publicationScope": "Public GitHub Pages generator release requested by the project owner for preview revision bb8fc18 on December 8, 2026.",
+  "publicationScope": "Owner-authorized release of the marquee UI and bundled Ruler SVGs to GitHub Pages. The existing Frontify wrapper loads the Pages site.",
   "checks": [
     {
-      "name": "unit-tests",
+      "name": "preview-export-parity",
       "result": "passed",
-      "evidence": "All 1,279 Jest tests passed across 106 suites. Feedback tests check lift, alternating shakes, settling, repetition and cancellation. Icon tests check cube geometry and theme shading. The release candidate includes main f2d3edb."
-    },
-    {
-      "name": "brand-policy",
-      "result": "passed",
-      "evidence": "The source coverage and changed-file fingerprint are exercised by the brand guard."
+      "evidence": "Chromium and Playwright WebKit recaptured all three Ruler samples from their exact generator query strings and produced byte-identical SVGs. The 45-case Ruler preview and export check passed in both engines."
     },
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Chromium and WebKit rendered the 21 px icon at 1440 px light and 320 px dark. Verified native hop and shake poses, unchanged resting positions, keyboard, touch, reduced motion and Undo. Calculated minimum resting pip contrast was 10.26:1 in light and 10.96:1 in dark. Chromium also passed forced colors and the four-style action layout and export-restoration smoke test. Ticker checks were repeated after integration with main f2d3edb. The icon, stylesheet and focused motion tests match preview bb8fc18."
-    },
-    {
-      "name": "preview-export-parity",
-      "result": "not-applicable",
-      "evidence": "The glyph is restricted to the button. Chromium smoke tests compared exact SVG output after Undo and Reset on static families and compared captured controls on live Waveform."
+      "evidence": "Chromium and Playwright WebKit on both Home routes reproduced full-opacity labels on direct bar-to-bar switches before the fix. Afterward, sampled label progress and normalized highlight progress agreed within half a percentage point on first hover and direct switches. Both engines checked full hitbox padding at 1440 and 390 CSS px, immediate reduced-motion labels, keyboard open and Escape, native navigation, drag and touch tap. Chromium additionally checked touch drag and vertical cancel. White-on-black contrast and existing label layout are preserved. Physical devices were not tested. For Ruler, measured the lower scanline of all three translated samples at nine positions across one CSS pixel at DPR 1 and 2 (1000 CSS px) and DPR 1 (390 CSS px). In both engines every sampled interior tick retained a 255 peak with revised artwork. The old dense variants had minimum peaks that changed across phases and reached 76 in Chromium. Both routes scrolled and paused with Space, and the Chromium paused layout was visually reviewed."
     },
     {
       "name": "user acceptance",
       "result": "passed",
-      "evidence": "After the 21 px hop-and-shake preview was handed off at revision bb8fc18, the owner said “make it live” on December 8, 2026. This records release sign-off on that preview without inferring what additional manual checks the owner performed."
+      "evidence": "The owner iterated on hover behavior in the local preview and authorized publication of the revised marquee preview at 200e4e6 after confirming the scope of the Ruler preset change. Physical-display comfort after the final revision was not separately reported."
+    },
+    {
+      "name": "unit-tests",
+      "result": "passed",
+      "evidence": "The full Jest suite passed on the Ruler changes. The catalog regression checks the interval count and tick core width."
+    },
+    {
+      "name": "brand-policy",
+      "result": "passed",
+      "evidence": "Source integrity and the final changed-file fingerprint are verified against current origin/main."
     }
   ]
 }

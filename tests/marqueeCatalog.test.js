@@ -19,7 +19,7 @@ test('promoted routes have canonical Home entries; accessible studies wait for c
     expect(entry.variants.length).toBeGreaterThanOrEqual(1);
     expect(entry.variants.length).toBeLessThanOrEqual(3);
     expect(entry.variants[0].path).toBe(entry.path);
-    expect(entry.query).toBe('');
+    if (entry.value !== 'ruler') expect(entry.query).toBe('');
     expect(Object.isFrozen(entry.variants)).toBe(true);
     const artwork = new Set();
     for (const sample of entry.variants) {
@@ -73,4 +73,20 @@ test('Triangle Grid samples contain both diagonal directions, not only a frame',
 
 test('available construction routes remain absent from Home until approved', () => {
   for (const style of UNDER_CONSTRUCTION_STYLE_VALUES) expect(entries.some(entry => entry.value === style)).toBe(false);
+});
+
+test('scrolling Ruler samples use defined, widely spaced marks with a solid pixel core', () => {
+  const ruler = entries.find(entry => entry.value === 'ruler');
+  for (const sample of ruler.variants) {
+    const query = new URLSearchParams(sample.query);
+    const intervals = Number(query.get('rulerRepeats')) * Number(query.get('rulerUnits'));
+    expect(intervals).toBeGreaterThan(0);
+    expect(intervals).toBeLessThanOrEqual(32);
+    const svg = fs.readFileSync(path.join(__dirname, '..', sample.path.split('?')[0]), 'utf8');
+    const marks = [...svg.matchAll(/<rect x="[^"]+" y="[^"]+" width="([^"]+)" height="[^"]+" fill="currentColor"/g)];
+    expect(marks).toHaveLength(intervals + 1);
+    const minimumWidth = Math.min(...marks.map(mark => Number(mark[1])));
+    // The marquee draws the 250-unit artwork at a minimum of 28rem.
+    expect(minimumWidth * 448 / 250).toBeGreaterThan(2);
+  }
 });
