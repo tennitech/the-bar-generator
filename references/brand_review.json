@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "reviewedOn": "2026-11-18",
+  "reviewedOn": "2026-12-08",
   "reviewer": "OpenAI GPT-6 via Codex desktop; implementation and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "05857c2639c00b66bd580c6afae9cef273ef7beec00b936bc48aed20b7d7d76e",
+  "changeFingerprint": "50e982aaf9e55ece18a76568273e220a79cdacc8d58e60b83ffe0ae18ddab85a",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "Invisible targets fill horizontal spacing and meet across rotated lanes; visible bar size, colors, typography and layout remain unchanged. In-app Chromium visually loaded Home at 1280 \u00d7 720; DOM hit testing confirmed continuous coverage in the upper bar field. Tab reaches the existing generator skip link.",
+      "rationale": "Zero horizontal layout spacing joins sample viewports at all scales; natural pattern whitespace and artwork geometry remain unchanged. Chromium screenshots inspected at 1440\u00d7900 and 390\u00d7844 with reduced motion. No horizontal page overflow; Tab reaches existing generator link.",
       "sources": [
         "design-principles",
         "color",
@@ -78,13 +78,8 @@
   "approvalStatus": "not-required-for-home-hit-area-repair",
   "approvalRationale": "Invisible interaction geometry repair; no new artwork, palette, font, asset or scientific encoding.",
   "approvalEvidence": "No formal institutional approval claimed.",
-  "publicationScope": "Local preview on fix/home-hover-gaps; user acceptance and merge pending.",
+  "publicationScope": "Local fix/home-hover-gaps continuation; user testing pending.",
   "checks": [
-    {
-      "name": "rendered-ui",
-      "result": "passed",
-      "evidence": "In-app Chromium at 1280 \u00d7 720: Home rendered; read-only elementFromPoint grid showed no internal bar-field gaps in upper 40% (remaining misses outside last slanted lane); Tab focused generator entry link. No phone/device or photosensitivity pass claimed."
-    },
     {
       "name": "preview-export-parity",
       "result": "not-applicable",
@@ -96,14 +91,19 @@
       "evidence": "Local preview provided for testing."
     },
     {
+      "name": "rendered-ui",
+      "result": "passed",
+      "evidence": "Playwright Chromium desktop and phone viewport screenshots inspected; computed horizontal gap 0rem, item and asset widths equal, no page overflow; keyboard Tab reaches generator entry. Reduced-motion context used. No physical-device or institutional approval claimed."
+    },
+    {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "Direct Jest run: 106 suites, 1281 tests passed using Node 22.23.0 and existing project dependencies. Initial npm pretest correctly rejected missing required review check records before Jest; completed records now supplied."
+      "evidence": "Node 22.23.0: 106 Jest suites and 1281 tests passed. Responsive metrics test now requires zero horizontal spacing. ChatGPT bundled Node 24 failed Jest runner resolution; official Node 22 resolved this without dependency changes."
     },
     {
       "name": "brand-policy",
       "result": "passed",
-      "evidence": "Applicable full captured source pages reviewed; no source changes, new assets, scientific encoding or disputed treatment expansion. Current changed-state fingerprint recorded; integrity guard run at handoff."
+      "evidence": "Applicable captured sources reviewed; source integrity and current fingerprint checked. No new assets, scientific model changes or formal approval claim."
     }
   ]
 }

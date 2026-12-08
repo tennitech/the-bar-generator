@@ -1,3 +1,10 @@
+## December 8 Home side-to-side spacing
+
+Home now uses zero horizontal spacing between sample viewports at every
+responsive scale. Natural whitespace within a pattern remains intact; artwork,
+vertical spacing, fade timing and export geometry are unchanged. User testing
+of this revision is pending.
+
 ## November 18 Home hover spacing repair
 
 Invisible bar link targets now fill the horizontal spacing and meet between
