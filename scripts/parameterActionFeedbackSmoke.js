@@ -46,7 +46,7 @@ const base = process.env.RPI_SITE_URL || 'http://127.0.0.1:8000';
       assert.deepEqual(await boxes(), initialBoxes);
       const feedback = await page.evaluate(() => window.__actionFeedback);
       assert.equal(feedback.length > 0, reducedMotion === 'no-preference');
-      assert(feedback.every(event => event.options.duration <= (event.face ? 310 : 220)));
+      assert(feedback.every(event => event.options.duration <= (event.face ? 425 : 220)));
       if (reducedMotion === 'no-preference') {
         assert(feedback.some(event => event.face === 'back'));
         assert(feedback.some(event => event.face === 'front'));
