@@ -4464,6 +4464,13 @@ body:is(.theme-white, .theme-silver, .theme-gray, .theme-lunar) { --color-ready:
   .parameter_action-icon[data-control-icon="dice"] { fill: ButtonFace; }
 }
 .parameter_action-icon [data-die-face] { transform-box: fill-box; transform-origin: center; }
+@media (max-width: 900px), (pointer: coarse) and (max-width: 1100px) {
+  [data-parameter-actions] .control-header-actions .control-surprise-btn { column-gap: 0.375rem; }
+  .parameter_action-glyph { width: 1.25rem; height: 1.25rem; }
+  .parameter_action-icon [data-die-face="back"],
+  .parameter_action-icon [data-die-values] { display: none; }
+  .parameter_action-icon [data-die-flat] { display: inline; }
+}
 .parameter_action-label { display: inline-block; }
 
 /* Retain the compact existing picker typography and geometry; only paint pairs. */

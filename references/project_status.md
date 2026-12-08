@@ -1,3 +1,12 @@
+## December 8 single die for compact Randomize controls
+
+The compact controls layout uses a single outlined Randomize die in a 20 px
+slot, with a lighter outline and pips and a 6 px gap before the label. The die
+flicks and settles, revealing an independent 1–6 roll at the top of the hop.
+Consecutive rolls can repeat. Reduced motion updates the face immediately.
+Desktop keeps the 21 px pair of projected cubes.
+The owner authorized publication of the compact dice preview at `c893a7a`.
+
 ## December 8 theme backgrounds for export
 
 The Export menu starts with a transparent output. Include theme background

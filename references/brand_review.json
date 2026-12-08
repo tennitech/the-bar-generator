@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "reviewedOn": "2026-12-08",
-  "reviewer": "OpenAI GPT-6 via Codex, implementation and self-review",
+  "reviewer": "OpenAI GPT-6 via Codex desktop, implementation and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "034a48ca3bbb7719798a53fdeac1ddd5186c7ae6447c6f244126e491d84e8bb1",
+  "changeFingerprint": "2a6386f02f63da964e9701843779675a9d6d63ec386cebc55006c56d592a158b",
   "areas": {
     "foundations": {
       "status": "reviewed",
-      "rationale": "The export controls expose the actual composition, theme pairing and resulting raster dimensions.",
+      "rationale": "The dice are a visible cue for an implemented randomization action.",
       "sources": [
         "home",
         "about-our-brand",
@@ -16,7 +16,7 @@
     },
     "copy": {
       "status": "reviewed",
-      "rationale": "Size covers the raster formats and disabled JPG/GIF actions explain their prerequisites.",
+      "rationale": "The Randomize label and accessible action names stay intact. The project notes describe the observed dice behavior.",
       "sources": [
         "naming-conventions",
         "voice-tone"
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "Compact official silhouette previews, neutral radio selection, a single background checkbox, and dashed borders for unavailable export actions. The native controls preserve focus and keyboard behavior.",
+      "rationale": "The compact die samples any of the six faces on every visual roll, including repeats. It reveals at the existing flick peak, or immediately with reduced motion. The sampled value is decorative.",
       "sources": [
         "design-principles",
         "color",
@@ -34,7 +34,7 @@
     },
     "bar-and-exports": {
       "status": "reviewed",
-      "rationale": "Fixed artwork geometry, timing and palette are reused. PNG, JPG and GIF share exact raster dimensions. GIF exceeds its budget only when the action is unavailable at the selected size.",
+      "rationale": "The compact face is decorative and updates from the same dice state. Randomize, Undo, scientific rendering and export generation retain their established paths.",
       "sources": [
         "logo-system",
         "the-bar",
@@ -44,17 +44,17 @@
     },
     "media": {
       "status": "not-applicable",
-      "rationale": "The feature adds no media asset or special brand application. Existing GIF loops are assessed in bar-and-exports.",
+      "rationale": "No photos, recordings, video, seals or spirit marks are involved.",
       "sources": []
     },
     "assets-and-approvals": {
       "status": "not-applicable",
-      "rationale": "No new source asset, bundled file, permission or official logo-library entry is involved.",
+      "rationale": "An original rounded square and pips use the stroke convention of existing action icons. No external image or icon asset is introduced. The release screenshot contains only the generator’s compact Randomize button.",
       "sources": []
     },
     "governance": {
       "status": "not-applicable",
-      "rationale": "Official source captures, policy, and enforcement are outside the change scope. This file records the implementation review.",
+      "rationale": "No source capture, policy, registry or review tooling changes.",
       "sources": []
     }
   },
@@ -72,43 +72,38 @@
       "B09",
       "B10"
     ],
-    "disposition": "A theme matte frames existing artwork. The change adds no pattern, logo pairing, asset or permission and resolves no existing conflict."
+    "disposition": "The decorative UI icon does not rely on any interpretation currently open in B01–B10."
   },
   "requiresFormalApproval": false,
-  "approvalStatus": "no-new-formal-approval-required-for-export-control",
-  "approvalRationale": "The control packages existing theme pairs and official geometry. Existing artwork approval boundaries continue to apply.",
-  "approvalEvidence": "Owner requested theme backgrounds and proportional padding in the implementation chat. No institutional approval claimed.",
-  "publicationScope": "Generator export controls, tests and project references for GitHub issue #239.",
+  "approvalStatus": "not-required-for-original-ui-icon",
+  "approvalRationale": "The icon is original inline control geometry using existing button ink and surface tokens. It is outside the RPI logo and Bar systems and does not depend on a permission or approval exception.",
+  "approvalEvidence": "No formal institutional approval claimed.",
+  "publicationScope": "Public GitHub Pages release of the compact Randomize die after owner sign-off on preview c893a7a.",
   "checks": [
-    {
-      "name": "brand-policy",
-      "result": "passed",
-      "evidence": "Checked the archived sources and final changed-file fingerprint with the brand guard."
-    },
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "Full Jest suite passed on Node.js 22.16.0."
+      "evidence": "All 1,298 Jest tests passed across 106 suites, including the reveal timing, cancellation, reduced motion, and repeating each of the six possible faces. Repeated after integration with main 4263ee5."
+    },
+    {
+      "name": "brand-policy",
+      "result": "passed",
+      "evidence": "The source coverage and changed-file fingerprint are exercised by the brand guard."
     },
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Chromium checked the shared Size selector, keyboard focus, forced colors, disabled GIF recovery, and compact and desktop layouts. Inspected the 390 px Medium menu."
+      "evidence": "Chromium and WebKit on 390 px Ticker both displayed the controlled sequence 6, 6, 1, 1, 4 at 105 ms into the flick and after landing. After integrating main, both engines passed at 390, 847 and 1440 px, including spacing, repeat rolls, Undo and the launcher link. Repeated after integrating 4263ee5. Chromium also verified the theme background toggle and JPG control in the export menu."
     },
     {
       "name": "preview-export-parity",
-      "result": "passed",
-      "evidence": "Chromium downloaded Waveform Medium full-logo GIF at the displayed 1856 \u00d7 1220 px. Ticker downloaded and decoded Medium themed JPG/PNG and bar-only JPG/GIF plus transparent PNG. Earlier WebKit runs verified theme colors and both compositions before the shared size change."
+      "result": "not-applicable",
+      "evidence": "The per-die pose and projections only update the decorative SVG within the Randomize button. No asset or parameter is added to export or generated-bar state."
     },
     {
-      "name": "clipboard",
+      "name": "user acceptance",
       "result": "passed",
-      "evidence": "Chromium isolated native clipboard verified themed PNG size and exact red corner along with transparent PNG and native SVG MIME/geometry and browser paste regressions."
-    },
-    {
-      "name": "user-acceptance",
-      "result": "pending",
-      "evidence": "Preview available for the owner to test. Exact destination-app clipboard behavior and print placement were not tested."
+      "evidence": "The owner tested the compact die preview, requested independent repeat rolls, and then said “make it all live” after repeat rolls were handed off at c893a7a."
     }
   ]
 }

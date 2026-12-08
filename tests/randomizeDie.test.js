@@ -36,10 +36,10 @@ test.each(styles)('%s Randomize uses the decorative dimensional dice with its ac
   const dice = [...glyph.innerHTML.matchAll(/<g data-die-face="(back|front)">([\s\S]*?)(?=<g data-die-face=|<\/svg>)/g)];
   expect(dice.map(([, face]) => face)).toEqual(['back', 'front']);
   for (const [, , markup] of dice) {
-    const shades = [...markup.matchAll(/<rect [^>]*fill="currentColor" fill-opacity="([^"]+)"/g)];
+    const shades = [...markup.matchAll(/<rect x="\.065" [^>]*fill="currentColor" fill-opacity="([^"]+)"/g)];
     const [top, left, right] = shades.map(([, shade]) => Number(shade));
     expect(shades).toHaveLength(6);
-    expect((markup.match(/display="none"/g) || []).length).toBe(3);
+    expect((markup.match(/data-die-plane="\d" display="none"/g) || []).length).toBe(3);
     expect(top).toBeLessThan(1);
     expect(top).toBeGreaterThan(.85);
     expect(left).toBe(top);
@@ -49,6 +49,14 @@ test.each(styles)('%s Randomize uses the decorative dimensional dice with its ac
   }
 });
 
+
+test('the compact icon starts with one outlined six-pip face', () => {
+  const svg = fixture('ticker').button.children[0].innerHTML;
+  const [, pips] = svg.match(/data-die-flat-pips fill="currentColor">([\s\S]*?)<\/g>/);
+  expect(pips.match(/<circle /g)).toHaveLength(6);
+  expect(svg).toMatch(/<rect width="1" height="1" rx="\.18" fill="none" stroke="currentColor" stroke-width="\.08"/);
+  expect((svg.match(/data-die-flat display="none"/g) || [])).toHaveLength(1);
+});
 
 test('the upright front die and turned rear die share exact isometric face geometry', () => {
   const svg = fixture('ticker').button.children[0].innerHTML;
