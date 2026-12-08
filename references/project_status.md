@@ -1,3 +1,12 @@
+## December 8 Ruler marquee samples
+
+Thin Ruler ticks changed apparent brightness during fractional-pixel
+scrolling. Home now rotates among three static samples with 12, 20, or 32
+equal intervals and wider ticks. Each sample uses the existing Ruler
+controls and links to its exact generator configuration. Both marquee
+routes use these samples. Generator defaults, tick geometry rules and
+export behavior retain their existing paths.
+
 ## December 8 marquee label reveal
 
 The full marquee hitbox reveals the label and starts the highlight together.

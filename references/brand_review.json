@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-08",
   "reviewer": "OpenAI GPT-6 via Codex desktop; implementation and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "9809692db54d0c279899bb05f80ff908827f5678ddf11038740d5bffa4a2ea94",
+  "changeFingerprint": "e1091a488630bc1315b03408c9998edcb0ba6863a6f756ee7e228a0238e178f8",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "The stationary label and bar use a shared frame clock and opacity response. The label resets before new text is painted, including direct switches that reuse the popover. The full bar hitbox controls hover. Pointer input passes through hover labels, keyboard and touch can open the interactive link, and reduced motion settles the fade immediately.",
+      "rationale": "The stationary label and bar use a shared frame clock and opacity response. The label resets before new text is painted, including direct switches that reuse the popover. The full bar hitbox controls hover. Pointer input passes through hover labels, keyboard and touch can open the interactive link, and reduced motion settles the fade immediately. Wider and more widely spaced Ruler ticks retain their bright centers as they cross fractional pixel positions on the scrolling marquee.",
       "sources": [
         "design-principles",
         "color",
@@ -34,7 +34,7 @@
     },
     "bar-and-exports": {
       "status": "reviewed",
-      "rationale": "The Home interaction changes label reveal and hit testing. Artwork, fixed geometry, scrolling speeds and generator previews and exports use their existing paths.",
+      "rationale": "The three Ruler samples use existing repeat, subdivision and thickness controls. They are captured from the canonical generator export and link back to those exact configurations. Fixed geometry, dimensionless scale rules, motion settings and output paths are preserved.",
       "sources": [
         "logo-system",
         "the-bar",
@@ -43,14 +43,27 @@
       ]
     },
     "media": {
-      "status": "not-applicable",
-      "rationale": "Existing Home artwork is displayed without introducing or changing media.",
-      "sources": []
+      "status": "reviewed",
+      "rationale": "Three static vector specimens are generated locally using the existing Ruler geometry in the established marquee viewport. Photography, video, external imagery, seals, spirit marks and email assets do not apply.",
+      "sources": [
+        "photography",
+        "video",
+        "spirit-marks",
+        "seal",
+        "email-signature",
+        "inspiration-gallery-1"
+      ]
     },
     "assets-and-approvals": {
-      "status": "not-applicable",
-      "rationale": "The card names and describes the existing samples. It creates no new lockups, assets, font uses, or distribution terms.",
-      "sources": []
+      "status": "reviewed",
+      "rationale": "The updated SVGs are local generator captures covered by the Marquee samples record in references/asset_licensing.md. They use the existing monochrome primitive geometry and introduce no external artwork, fonts, seals, spirit marks, or institutional lockups.",
+      "sources": [
+        "logo-system",
+        "the-bar",
+        "typography",
+        "seal",
+        "spirit-marks"
+      ]
     },
     "governance": {
       "status": "not-applicable",
@@ -75,30 +88,30 @@
     "disposition": "Existing B01\u2013B10 boundaries stay open. No disputed treatment or asset permission is expanded."
   },
   "requiresFormalApproval": false,
-  "approvalStatus": "not-required-for-marquee-label-reveal",
-  "approvalRationale": "This change adjusts interaction timing for existing Home copy. No artwork, palette, font file or formal lockup is introduced.",
+  "approvalStatus": "not-required-for-existing-marquee-interactions-and-ruler-samples",
+  "approvalRationale": "The hover interaction and new Ruler configurations reuse existing Home labeling and generated primitive geometry. No logo, institutional lockup, palette, redistributed font or external asset is introduced.",
   "approvalEvidence": "No formal institutional approval claimed.",
   "publicationScope": "Local preview for user review.",
   "checks": [
     {
       "name": "preview-export-parity",
-      "result": "not-applicable",
-      "evidence": "Existing generator preview and export paths and sample assets are unchanged. The unit suite includes sample parity."
+      "result": "passed",
+      "evidence": "Chromium and Playwright WebKit recaptured all three Ruler samples from their exact generator query strings and produced byte-identical SVGs. The 45-case Ruler preview and export check passed in both engines."
     },
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Chromium and Playwright WebKit on both Home routes reproduced full-opacity labels on direct bar-to-bar switches before the fix. Afterward, sampled label progress and normalized highlight progress agreed within half a percentage point on first hover and direct switches. Both engines checked full hitbox padding at 1440 and 390 CSS px, immediate reduced-motion labels, keyboard open and Escape, native navigation, drag and touch tap. Chromium additionally checked touch drag and vertical cancel. White-on-black contrast and existing label layout are preserved. Physical devices were not tested."
+      "evidence": "Chromium and Playwright WebKit on both Home routes reproduced full-opacity labels on direct bar-to-bar switches before the fix. Afterward, sampled label progress and normalized highlight progress agreed within half a percentage point on first hover and direct switches. Both engines checked full hitbox padding at 1440 and 390 CSS px, immediate reduced-motion labels, keyboard open and Escape, native navigation, drag and touch tap. Chromium additionally checked touch drag and vertical cancel. White-on-black contrast and existing label layout are preserved. Physical devices were not tested. For Ruler, measured the lower scanline of all three translated samples at nine positions across one CSS pixel at DPR 1 and 2 (1000 CSS px) and DPR 1 (390 CSS px). In both engines every sampled interior tick retained a 255 peak with revised artwork. The old dense variants had minimum peaks that changed across phases and reached 76 in Chromium. Both routes scrolled and paused with Space, and the Chromium paused layout was visually reviewed."
     },
     {
       "name": "user acceptance",
       "result": "pending",
-      "evidence": "The synchronized label fade, including direct bar switches, awaits local acceptance."
+      "evidence": "The synchronized label fade and revised marquee Ruler samples await local acceptance."
     },
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "All 1278 Jest tests passed in 106 suites. The focus-fade tests cover shared progress, resetting for each bar, and immediately settling on reduced motion. Native marquee smoke checks passed in Chromium and Playwright WebKit."
+      "evidence": "The full Jest suite passed on the Ruler changes. The catalog regression checks the interval count and tick core width."
     },
     {
       "name": "brand-policy",
