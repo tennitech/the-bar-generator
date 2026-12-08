@@ -3,7 +3,8 @@ const fs = require('node:fs');
 function fixture(reduce = false, random = () => 0.5) {
   const media = { matches: reduce, addEventListener: jest.fn() };
   const document = { hidden: false, addEventListener: jest.fn() };
-  const scope = { matchMedia: () => media, addEventListener: jest.fn(),
+  const frames = [];
+  const scope = { requestAnimationFrame: callback => frames.push(callback), matchMedia: () => media, addEventListener: jest.fn(),
     getComputedStyle: jest.fn(target => ({ transform: target.liveTransform || 'none' })) };
   vm.runInNewContext(fs.readFileSync(require.resolve('../js/utils/parameterControls'), 'utf8'), { window: scope, document, Math: Object.assign(Object.create(Math), { random }) });
   const animations = [];
@@ -17,30 +18,56 @@ function fixture(reduce = false, random = () => 0.5) {
     return node;
   }
   const back = target('back'), front = target('front'), label = target('label'), root = target('root');
-  back.firstElementChild = { dataset: { dieValues: '1 3 2' } };
-  front.firstElementChild = { dataset: { dieValues: '1 4 2' } };
+  function artwork(dieValues) {
+    const planes = Array.from({ length: 6 }, () => ({
+      attrs: {},
+      children: [null, { setAttribute: jest.fn() }],
+      setAttribute(name, value) { this.attrs[name] = value; },
+      removeAttribute(name) { delete this.attrs[name]; }
+    }));
+    return { dataset: { dieValues }, querySelectorAll: () => planes, planes };
+  }
+  back.firstElementChild = artwork('1 3 2');
+  front.firstElementChild = artwork('1 4 2');
   const button = { querySelectorAll: () => [back, front], querySelector: jest.fn(selector => ({ '[data-die-face="back"]': back,
     '[data-die-face="front"]': front, '.parameter_action-label': label, '.parameter_action-icon': root })[selector]) };
-  return { api: scope.ParameterControls, button, back, front, label, root, animations, media, document, scope };
+  return { api: scope.ParameterControls, button, back, front, label, root, animations, frames, media, document, scope };
 }
 
-test.each([0, 0.5, 0.999999])('the dice hop, shake and settle back in place (%s)', sample => {
+test.each([0, 0.5, 0.999999])('each cube hops, rebounds, and returns to its spot (%s)', sample => {
   const f = fixture(false, () => sample);
   f.api.feedback(f.button, 'randomize');
   expect(f.animations.map(animation => animation.target)).toEqual([f.back, f.front]);
-  f.animations.forEach(({ frames, options }, index) => {
-    const direction = index === 0 ? 1 : -1;
-    const poses = frames.map(({ transform }) => transform
-      .match(/translate\(([-.\d]+)px, ([-.\d]+)px\) rotate\(([-.\d]+)deg\)/).slice(1).map(Number));
-    expect(poses[0]).toEqual([0, 0, 0]);
-    expect(poses.at(-1)).toEqual(poses[0]);
-    expect(poses[1][1]).toBeLessThanOrEqual(-2.6);
-    expect(poses[1][1]).toBeGreaterThanOrEqual(-3.2);
-    expect(poses.slice(1, -1).map(([x, , angle]) => [Math.sign(x), Math.sign(angle)]))
-      .toEqual([[direction, direction], [-direction, -direction], [direction, direction], [-direction, -direction]]);
-    expect(options.duration).toBeGreaterThanOrEqual(360);
-    expect(options.duration).toBeLessThanOrEqual(425);
-  });
+  for (const { frames, options } of f.animations) {
+    expect(frames[0].transform).toBe('translate(0px, 0px)');
+    expect(frames.at(-1).transform).toBe(frames[0].transform);
+    const lift = Number(frames[1].transform.match(/, ([-.\d]+)px/)[1]);
+    expect(lift).toBeLessThanOrEqual(-3.1);
+    expect(lift).toBeGreaterThanOrEqual(-3.55);
+    expect(frames[3].transform).toContain(', -0.45px)');
+    expect(options.duration).toBeGreaterThanOrEqual(365);
+    expect(options.duration).toBeLessThanOrEqual(415);
+  }
+});
+
+test('cube faces foreshorten continuously while the die is airborne', () => {
+  const f = fixture(false, () => 0);
+  f.api.feedback(f.button, 'randomize');
+  const animateFrame = progress => {
+    f.animations.forEach(animation => { animation.currentTime = progress * animation.options.duration; });
+    f.frames.splice(0).forEach(frame => frame());
+  };
+  const visible = () => f.front.firstElementChild.planes.filter(plane => !plane.attrs.display)
+    .map(plane => plane.attrs.transform);
+  animateFrame(0);
+  const startingMatrices = visible();
+  animateFrame(.35);
+  const airborneMatrices = visible();
+  animateFrame(.6);
+  expect(startingMatrices).toHaveLength(3);
+  expect(airborneMatrices).not.toEqual(startingMatrices);
+  expect(visible()).not.toEqual(airborneMatrices);
+  expect(f.front.firstElementChild.dataset.dieValues).toBe('1 4 2');
 });
 
 test('each activation samples a fresh bounded response for each face', () => {
@@ -91,8 +118,8 @@ test('naturally finished animations are released without retained transforms or 
 test.each([
   [0, ['3 6 2', '4 6 2']],
   [.25, ['4 1 2', '3 1 2']],
-  [.5, ['2 3 6', '2 4 6']],
-  [.75, ['5 3 1', '5 4 1']]
+  [.5, ['5 3 1', '5 4 1']],
+  [.75, ['2 3 6', '2 4 6']]
 ])('each die turns to a different legal top when it lands (%s)', async (sample, expected) => {
   const f = fixture(false, () => sample);
   const dice = [f.back.firstElementChild, f.front.firstElementChild];
@@ -102,20 +129,18 @@ test.each([
   await Promise.resolve();
   expect(dice.map(die => die.dataset.dieValues)).toEqual(expected);
   for (const die of dice) {
-    const faceCounts = die.innerHTML.split('<rect ').slice(1)
-      .map(markup => (markup.match(/<circle /g) || []).length);
-    expect(faceCounts).toEqual(die.dataset.dieValues.split(' ').map(Number));
+    expect(die.planes.filter(plane => !plane.attrs.display)).toHaveLength(3);
   }
 });
 
 test('reduced motion updates the faces immediately while a hidden page leaves them still', () => {
   const f = fixture(true); f.api.feedback(f.button, 'randomize'); expect(f.animations).toHaveLength(0);
-  expect(f.back.firstElementChild.dataset.dieValues).toBe('2 3 6');
-  expect(f.front.firstElementChild.dataset.dieValues).toBe('2 4 6');
+  expect(f.back.firstElementChild.dataset.dieValues).toBe('5 3 1');
+  expect(f.front.firstElementChild.dataset.dieValues).toBe('5 4 1');
   f.media.matches = false; f.document.hidden = true; f.api.feedback(f.button, 'randomize');
   expect(f.animations).toHaveLength(0);
-  expect(f.back.firstElementChild.dataset.dieValues).toBe('2 3 6');
-  expect(f.front.firstElementChild.dataset.dieValues).toBe('2 4 6');
+  expect(f.back.firstElementChild.dataset.dieValues).toBe('5 3 1');
+  expect(f.front.firstElementChild.dataset.dieValues).toBe('5 4 1');
 });
 
 test.each(['reduced-motion', 'pagehide', 'hidden'])('%s cancels both active face responses', cause => {

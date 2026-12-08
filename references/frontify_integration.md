@@ -30,7 +30,12 @@ Use the same steps with the designated RPI backup.
    action to repeat on the live guideline. For a paired release, include the
    generator PR, deployed commit, and verified Pages URL. State where the
    release stopped and who takes the next step.
-3. Leave the candidate available until Dakota confirms that the installed
+3. Put the [release checklist](#dakota-releases-from-his-computer) in the note
+   or the package README. Link directly to RPI’s Marketplace block and the
+   live guideline. Include the exact feature to test and its expected result.
+   A path to a ZIP on your computer is for you. Attach the ZIP or share a
+   link that the release owner can open.
+4. Leave the candidate available until Dakota confirms that the installed
    version passed its live check. Record fixes as new revisions so the
    handoff always identifies the source Dakota will release.
 
@@ -39,16 +44,21 @@ Use the same steps with the designated RPI backup.
 1. Open the reviewed wrapper revision in a clean checkout. For a source ZIP
    with a supplied `SHA256SUMS.txt`, extract it, open Terminal in the extracted
    folder, and run `shasum -a 256 -c SHA256SUMS.txt` before installing anything.
-   If the checksum covers the ZIP itself, verify the ZIP before extraction.
-2. Check the [release prerequisites](#before-a-content-block-release). In
-   Terminal, open the wrapper’s `frontify-block` directory and follow
-   [Validate and publish](#validate-and-publish). Sign in to the Frontify CLI
-   with your own RPI account. For a paired release, verify Pages before
-   deploying the wrapper.
-3. Open the RPI Marketplace in your browser and
-   [apply and verify the update](#apply-the-update-in-rpis-brand-hub). Report
-   the installed version and the result of the live check back in the PR or
-   release note. If any step fails, report that step and who will take it next.
+   If the checksum covers the ZIP itself, run
+   `shasum -a 256 "/path/to/release.zip"` before extraction and compare the
+   result with the checksum in the handoff.
+2. Open `frontify-block` in Terminal. Check the
+   [release prerequisites](#before-a-content-block-release) and run the
+   [check-only preflight](#check-only-preflight). Sign in with your RPI account
+   when prompted. Stop at the first failure.
+3. For a paired release, verify Pages first. Then
+   [deploy and publish privately](#deploy-and-publish-privately).
+4. Select **Update Available → Update** on the
+   [RPI Marketplace block](https://brand.rpi.edu/marketplace/app/cmwkuvssq0001g2unnd6ooxex?mode=view).
+   Open the [live guideline](https://brand.rpi.edu/document/4#/-/the-bar-generator)
+   in view mode and repeat the test in the handoff. Report the installed
+   version and test result. If a step fails, report the failed step and
+   who will take it next.
 
 ## Dakota develops and releases the change
 
@@ -88,17 +98,19 @@ and expiry only while the preview is available.
 
 ## Validate and publish
 
+### Check-only preflight
+
 Run from the wrapper’s `frontify-block` directory with Node.js 22.14 or newer
 that satisfies the lockfile. Use the CLI installed by `npm ci`. If RPI provides
 a release archive, verify its supplied checksums before installing.
 
 ```sh
-npm ci
-node --test tests/*.test.mjs
-npm run typecheck
-./node_modules/.bin/eslint src
-./node_modules/.bin/frontify-cli login --instance https://brand.rpi.edu
-./node_modules/.bin/frontify-cli verify-manifest --instance https://brand.rpi.edu
+npm ci &&
+node --test tests/*.test.mjs &&
+npm run typecheck &&
+./node_modules/.bin/eslint src &&
+./node_modules/.bin/frontify-cli login --instance https://brand.rpi.edu &&
+./node_modules/.bin/frontify-cli verify-manifest --instance https://brand.rpi.edu &&
 ./node_modules/.bin/frontify-cli deploy --dry-run --entryPath src/index.ts --instance https://brand.rpi.edu
 ```
 
@@ -113,11 +125,20 @@ Frontify Account Admin to verify release access to the existing app. If the
 error persists, give Frontify Support the instance, app ID, failed command,
 and exact error. Keep tokens and CLI credentials private.
 
+Report what the current RPI session could verify. Sign-in confirms account
+identity. A passing preflight confirms the checks for the candidate and this
+app. Publishing and the Account Admin’s Marketplace update have their own
+permissions. A failed preflight leaves release access unverified and does not
+identify the contributor’s role. If access is unclear, name the failed step
+and route the release to Dakota or the designated RPI backup.
+
+### Deploy and publish privately
+
 After approval, deploy the reviewed source. Wait for deploy to succeed before
 publishing. Replace the release-note placeholder with a short description.
 
 ```sh
-./node_modules/.bin/frontify-cli deploy --entryPath src/index.ts --instance https://brand.rpi.edu
+./node_modules/.bin/frontify-cli deploy --entryPath src/index.ts --instance https://brand.rpi.edu &&
 ./node_modules/.bin/frontify-cli publish --availability PRIVATE --instance https://brand.rpi.edu --release-notes "Describe this release."
 ```
 

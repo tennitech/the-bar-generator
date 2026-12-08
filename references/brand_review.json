@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-08",
   "reviewer": "OpenAI GPT-6 via Codex desktop, implementation and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "2e1074273c214a1d1e4c35b81c47a4e0001885f5387077f62095359054fe374d",
+  "changeFingerprint": "2292aef4cbcd356f9f0827a023c3ed2c4bff178d059089893ee996ef04b3df19",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "The 21 px dice retain their silhouettes and layout. A cube quarter turn changes the pip faces on landing. Reduced motion updates the faces instantly. Dense faces use smaller pips to stay separated.",
+      "rationale": "The 21 px button glyph uses static theme ink and six projected square faces per die. Shallow hops and physically consistent quarter turns keep the original resting layout. Reduced motion applies the final faces immediately, with no intermediate movement.",
       "sources": [
         "design-principles",
         "color",
@@ -34,7 +34,7 @@
     },
     "bar-and-exports": {
       "status": "reviewed",
-      "rationale": "Orientation is stored on each decorative die. The immediate Randomize handler, bar geometry and export paths stay as before. Browser checks verified that Undo remains usable.",
+      "rationale": "The 3D cube is decorative UI feedback. Actual Randomize action, rendering and exports use the prior paths. The browser checks exercised Randomize and Undo.",
       "sources": [
         "logo-system",
         "the-bar",
@@ -78,12 +78,12 @@
   "approvalStatus": "not-required-for-original-ui-icon",
   "approvalRationale": "The icon is original inline control geometry using existing button ink and surface tokens. It is outside the RPI logo and Bar systems and does not depend on a permission or approval exception.",
   "approvalEvidence": "No formal institutional approval claimed.",
-  "publicationScope": "Local preview for owner testing of the dice landing orientation.",
+  "publicationScope": "Local preview for owner testing of a continuous projected quarter turn.",
   "checks": [
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "All 1,285 Jest tests passed across 106 suites. Targeted tests cover quarter-turn results and rendered pip counts, reduced motion and obsolete animation completions."
+      "evidence": "All 1,286 Jest tests passed across 106 suites. Targeted tests cover changing projected matrices in flight, valid landing orientations, reduced motion and stale completion."
     },
     {
       "name": "brand-policy",
@@ -93,17 +93,17 @@
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Chromium and WebKit passed desktop keyboard testing on Ticker and 320 px touch testing on Neural Network. Four activations per route changed both top faces, matched rendered pip counts and kept the landing positions fixed. Reduced-motion touch showed no die animations. Undo retained the displayed dice and restored availability as expected."
+      "evidence": "Chromium and WebKit passed desktop keyboard on Ticker and 320 px touch with reduced motion on Neural Network. Checked three activations in each case, in-flight foreshortening and newly exposed faces before landing, stable landing positions, rendered pips and Undo. Inspected the native Chromium frame sequence."
     },
     {
       "name": "preview-export-parity",
       "result": "not-applicable",
-      "evidence": "The new face values are read and written only inside the decorative SVG. Export payloads and the renderer do not read this state."
+      "evidence": "The per-die pose and projections only update the decorative SVG within the Randomize button. No asset or parameter is added to export or generated-bar state."
     },
     {
       "name": "user acceptance",
       "result": "pending",
-      "evidence": "The owner requested a different orientation after observing the live hop. This revision is available in the local preview."
+      "evidence": "The owner rejected the instantaneous visual swap and requested realistic rotation. The continuous quarter-turn motion is available for evaluation."
     }
   ]
 }

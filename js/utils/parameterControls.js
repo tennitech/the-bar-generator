@@ -1,58 +1,124 @@
 /* Prepare stable parameter chrome before renderer setup; bind runtime actions once. */
 (function (scope) {
   const dieEdge = 7.8;
-  const dieHalfHeight = dieEdge / 2;
-  const dieHalfWidth = dieHalfHeight * Math.sqrt(3);
-  const dieOutline = `M0 -${dieEdge} L${dieHalfWidth} -${dieHalfHeight} L${dieHalfWidth} ${dieHalfHeight} L0 ${dieEdge} L-${dieHalfWidth} ${dieHalfHeight} L-${dieHalfWidth} -${dieHalfHeight} Z`;
-
-  const dieCenter = [.5, .5];
-  const dieDiagonal = [[.3, .28], [.7, .72]];
-  const dieCorners = [[.3, .28], [.7, .28], [.3, .72], [.7, .72]];
-  const denseDieCorners = [[.28, .24], [.72, .24], [.28, .76], [.72, .76]];
+  const dieHalfWidth = dieEdge * Math.sqrt(3) / 2;
   const diePips = [
-    [], [dieCenter], dieDiagonal, [...dieDiagonal, dieCenter], dieCorners,
-    [...denseDieCorners, dieCenter], [...denseDieCorners, [.28, .5], [.72, .5]]
+    [], [[.5, .5]], [[.3, .28], [.7, .72]], [[.3, .28], [.5, .5], [.7, .72]],
+    [[.3, .28], [.7, .28], [.3, .72], [.7, .72]],
+    [[.28, .24], [.72, .24], [.5, .5], [.28, .76], [.72, .76]],
+    [[.28, .24], [.72, .24], [.28, .5], [.72, .5], [.28, .76], [.72, .76]]
   ];
+  const diceState = new WeakMap();
+  const projectDiePoint = ([x, y, z]) => [dieHalfWidth * (x - z), dieEdge * (y + (x + z) / 2)];
 
-  // Project square faces and circular pips together onto the isometric axes.
-  // The inset plane edges reveal the opaque button surface between the faces.
-  function dieFace(matrix, shade, value, mirror = false) {
-    const radius = value >= 5 ? .115 : .146;
-    const pips = diePips[value].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${radius}"/>`).join('');
-    return `<g transform="matrix(${matrix})">
-      <rect x=".065" y=".065" width=".87" height=".87" rx=".11" fill="currentColor" fill-opacity="${shade}"/>
-      ${mirror ? `<g transform="translate(1 0) scale(-1 1)">${pips}</g>` : pips}
-    </g>`;
+  function cubeFaces([top, left, right]) {
+    // A face is a square on the unit cube, given by a normal and two edge vectors.
+    return [
+      [top, [0, -1, 0], [0, 0, 1], [1, 0, 0]],
+      [left, [0, 0, 1], [1, 0, 0], [0, 1, 0]],
+      [right, [1, 0, 0], [0, 0, -1], [0, 1, 0]],
+      [7 - top, [0, 1, 0], [0, 0, 1], [-1, 0, 0]],
+      [7 - left, [0, 0, -1], [-1, 0, 0], [0, 1, 0]],
+      [7 - right, [-1, 0, 0], [0, 0, 1], [0, 1, 0]]
+    ];
   }
-  function filledDie([top, left, right]) {
-    return `<path d="${dieOutline}"/>
-      ${dieFace(`-${dieHalfWidth} ${dieHalfHeight} ${dieHalfWidth} ${dieHalfHeight} 0 -${dieEdge}`, '.9', top)}
-      ${dieFace(`${dieHalfWidth} ${dieHalfHeight} 0 ${dieEdge} -${dieHalfWidth} -${dieHalfHeight}`, '.9', left)}
-      ${dieFace(`${dieHalfWidth} -${dieHalfHeight} 0 ${dieEdge} 0 0`, '.83', right, true)}`;
+  function projectDieFace([, normal, u, v]) {
+    const [x, y, z] = normal;
+    if (x - y + z <= 0.0001) return null;
+    const corner = normal.map((coordinate, index) => (coordinate - u[index] - v[index]) / 2);
+    const matrix = [...projectDiePoint(u), ...projectDiePoint(v), ...projectDiePoint(corner)];
+    return { transform: `matrix(${matrix.join(' ')})`, shade: .9 - .07 * Math.max(0, x) };
+  }
+  function dieMarkup(values) {
+    return cubeFaces(values).map((face, index) => {
+      const [value] = face;
+      const projection = projectDieFace(face);
+      const radius = value >= 5 ? .115 : .146;
+      const pips = diePips[value].map(([x, y]) =>
+        `<circle cx="${x}" cy="${y}" r="${radius}"/>`).join('');
+      return `<g data-die-plane="${value}" ${projection ? `transform="${projection.transform}"` : 'display="none"'}>
+        <rect width="1" height="1"/>
+        <rect x=".065" y=".065" width=".87" height=".87" rx=".11" fill="currentColor" fill-opacity="${projection?.shade ?? .9}"/>
+        ${index === 2 ? `<g transform="translate(1 0) scale(-1 1)">${pips}</g>` : pips}
+      </g>`;
+    }).join('');
+  }
+  function dieState(target) {
+    const artwork = target?.firstElementChild;
+    if (!artwork) return null;
+    if (!diceState.has(target)) {
+      const values = artwork.dataset.dieValues.split(' ').map(Number);
+      diceState.set(target, { artwork, faces: cubeFaces(values), planes: artwork.querySelectorAll('[data-die-plane]'), turn: null });
+    }
+    return diceState.get(target);
+  }
+  function rotateDieFaces(faces, axis, sin, cos) {
+    const rotate = ([x, y, z]) => axis === 'x'
+      ? [x, y * cos - z * sin, y * sin + z * cos]
+      : [x * cos - y * sin, x * sin + y * cos, z];
+    return faces.map(([value, ...vectors]) => [value, ...vectors.map(rotate)]);
+  }
+  function paintDie(state, faces) {
+    state.planes.forEach((plane, index) => {
+      const projection = projectDieFace(faces[index]);
+      if (!projection) {
+        plane.setAttribute('display', 'none');
+        return;
+      }
+      plane.removeAttribute('display');
+      plane.setAttribute('transform', projection.transform);
+      plane.children[1].setAttribute('fill-opacity', projection.shade);
+    });
+  }
+  function beginDieTurn(state) {
+    if (state.turn) return;
+    const choice = Math.floor(Math.random() * 4);
+    state.turn = { axis: choice < 2 ? 'x' : 'z', direction: choice % 2 ? -1 : 1, progress: 0 };
+  }
+  function settleDie(state) {
+    const { axis, direction } = state.turn;
+    state.faces = rotateDieFaces(state.faces, axis, direction, 0);
+    state.turn = null;
+    const top = state.faces.find(([, normal]) => normal[1] === -1)[0];
+    const left = state.faces.find(([, normal]) => normal[2] === 1)[0];
+    const right = state.faces.find(([, normal]) => normal[0] === 1)[0];
+    state.artwork.dataset.dieValues = [top, left, right].join(' ');
+    paintDie(state, state.faces);
   }
   function turnDie(target) {
-    const artwork = target?.firstElementChild;
-    if (!artwork) return;
-    const [top, left, right] = artwork.dataset.dieValues.split(' ').map(Number);
-    // A quarter turn about either side axis moves an adjacent face to the top.
-    // The newly exposed face opposite any visible face has the value 7 - face.
-    const turns = [
-      [left, 7 - top, right], [7 - left, top, right],
-      [right, left, 7 - top], [7 - right, left, top]
-    ];
-    const values = turns[Math.floor(Math.random() * turns.length)];
-    artwork.dataset.dieValues = values.join(' ');
-    artwork.innerHTML = filledDie(values);
+    const state = dieState(target);
+    if (!state) return;
+    beginDieTurn(state);
+    settleDie(state);
+  }
+  function followDieTurn(target, animation, duration) {
+    const state = dieState(target);
+    if (!state) return;
+    beginDieTurn(state);
+    const start = state.turn.progress;
+    const frame = () => {
+      if (feedbackAnimations.get(target) !== animation || !state.turn) return;
+      const elapsed = Math.min(1, (animation.currentTime ?? 0) / duration);
+      // Ease the rotation with the lift and finish the quarter turn at contact.
+      const travel = Math.min(1, elapsed / .92);
+      const progress = start + (1 - start) * travel * travel * (3 - 2 * travel);
+      const { axis, direction } = state.turn;
+      state.turn.progress = progress;
+      const angle = progress * direction * Math.PI / 2;
+      paintDie(state, rotateDieFaces(state.faces, axis, Math.sin(angle), Math.cos(angle)));
+      if (travel < 1) scope.requestAnimationFrame(frame);
+    };
+    scope.requestAnimationFrame?.(frame);
   }
   const randomizeIcon = `<svg class="parameter_action-icon" data-control-icon="dice" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="var(--dice-surface, var(--surface-subtle))" aria-hidden="true" focusable="false">
     <g data-die-face="back">
       <g transform="translate(15.65 9.1) rotate(41)" data-die-values="1 3 2">
-        ${filledDie([1, 3, 2])}
+        ${dieMarkup([1, 3, 2])}
       </g>
     </g>
     <g data-die-face="front">
       <g transform="translate(8.05 14.85)" data-die-values="1 4 2">
-        ${filledDie([1, 4, 2])}
+        ${dieMarkup([1, 4, 2])}
       </g>
     </g>
   </svg>`;
@@ -74,7 +140,14 @@
   const feedbackAnimations = new Map();
   let feedbackMotion;
   function cancelFeedback() {
-    feedbackAnimations.forEach(animation => animation.cancel());
+    feedbackAnimations.forEach((animation, target) => {
+      animation.cancel();
+      const state = diceState.get(target);
+      if (state?.turn) {
+        state.turn = null;
+        paintDie(state, state.faces);
+      }
+    });
     feedbackAnimations.clear();
   }
   function feedback(button, action) {
@@ -91,28 +164,23 @@
       if (action === 'randomize') button.querySelectorAll('[data-die-face]').forEach(turnDie);
       return;
     }
-    // The dice lift, shake in opposite directions, and return to their resting poses.
-    const shake = (face, side) => {
-      const jump = 2.6 + Math.random() * 0.6;
-      const tilt = 12 + Math.random() * 4;
-      const duration = (face === 'back' ? 360 : 390) + Math.random() * 35;
-      const pose = (offset, x, y, angle, easing) => ({
-        offset,
-        transform: `translate(${x}px, ${y}px) rotate(${side * angle}deg)`,
-        easing
-      });
+    // A small hop carries the 3D turn. The last lift is a light rebound.
+    const hop = (face, side) => {
+      const jump = 3.1 + Math.random() * 0.45;
+      const travel = .7 + Math.random() * .3;
+      const duration = (face === 'back' ? 365 : 390) + Math.random() * 25;
+      const pose = (offset, x, y, easing) => ({ offset, transform: `translate(${x}px, ${y}px)`, easing });
       const frames = [
-        pose(0, 0, 0, 0, 'ease-out'),
-        pose(.25, side, -jump, tilt, 'ease-in-out'),
-        pose(.53, -side * .75, -jump * .55, -tilt * .65, 'ease-in-out'),
-        pose(.76, side * .4, -.55, tilt * .35, 'ease-out'),
-        pose(.9, -side * .15, 0, -tilt * .15, 'ease-out'),
-        pose(1, 0, 0, 0, 'linear')
+        pose(0, 0, 0, 'ease-out'),
+        pose(.32, side * travel, -jump, 'ease-in'),
+        pose(.78, 0, 0, 'ease-out'),
+        pose(.87, -side * .12, -.45, 'ease-in'),
+        pose(1, 0, 0, 'linear')
       ];
       return { target: button.querySelector(`[data-die-face="${face}"]`), duration, frames };
     };
     const responses = action === 'randomize' ? [
-      shake('back', 1), shake('front', -1)
+      hop('back', 1), hop('front', -1)
     ] : [{ target: button.querySelector('.parameter_action-label'), duration: 160,
       frames: action === 'undo'
         ? [{ transform: 'translateX(-2px)', opacity: 0.7 }, { transform: 'translateX(0)', opacity: 1 }]
@@ -129,10 +197,17 @@
       const poses = current && current !== 'none' ? [{ ...frames[0], transform: current }, ...frames.slice(1)] : frames;
       const animation = target.animate(poses, { duration, easing: action === 'randomize' ? 'linear' : 'ease-out' });
       feedbackAnimations.set(target, animation);
+      if (action === 'randomize') followDieTurn(target, animation, duration);
       const done = landed => {
         if (feedbackAnimations.get(target) !== animation) return;
         feedbackAnimations.delete(target);
-        if (landed && action === 'randomize') turnDie(target);
+        const state = diceState.get(target);
+        if (!state?.turn) return;
+        if (landed) settleDie(state);
+        else {
+          state.turn = null;
+          paintDie(state, state.faces);
+        }
       };
       animation.finished.then(() => done(true), () => done(false));
     }

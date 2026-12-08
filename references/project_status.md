@@ -19,9 +19,9 @@ bars that are too narrow to fit the full label.
 
 ## December 8 Randomize dice landing orientation
 
-Each die lands on a different face after Randomize. The pip layouts follow a
-quarter turn of the cube, with opposite faces summing to seven. Reduced motion
-updates the faces immediately. The 21 px composition and button position stay
+Each die hops and makes a continuous quarter turn after Randomize. Projecting
+all six faces through the turn lets the new pips come into view in the air.
+Opposite faces sum to seven. Reduced motion updates the orientation immediately. The 21 px composition and button position stay
 fixed. User acceptance is pending.
 
 ## December 8 Randomize dice icon
@@ -57,7 +57,8 @@ with Geist Mono after providing the label reference on December 8.
 The [release guide](frontify_integration.md) covers Pages, private Content Block
 publication, the RPI Account Admin’s Marketplace update, and live guideline
 checks. It also covers a student handing a reviewed release to Dakota and
-Dakota releasing his own changes from local or hosted development. The
+Dakota releasing his own changes from local or hosted development. The guide
+separates the check-only preflight from publication and Marketplace access. The
 [maintenance handoff](maintenance_handoff.md#rpi-brand-hub-access-and-source)
 tracks successor access and custody of the wrapper source, which is outside
 this repository. The RPI-controlled source location, successor access, and
