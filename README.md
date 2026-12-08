@@ -4,9 +4,9 @@
 
 A browser tool for Rensselaer Polytechnic Institute (RPI) bar designs. Choose a pattern, adjust its controls, and export an SVG or PNG. The asset menu also copies SVG and PNG images where supported. Ticker, Waveform, and Gradient also support looping GIF exports.
 
-Choose **Bar + RPI** (the default complete mark) or **Bar only** in the export menu. **High resolution · Recommended** is selected by default. PNG exports and copies contain 4096 px of artwork width, on a 4752 × 3121 px complete-mark canvas or 4752 × 951 px bar-only canvas. **Smaller file** retains 1000 px artwork width on 1160 × 762 / 1160 × 232 px canvases. GIF keeps its separate 2000/1000 px artwork limits; its actual dimensions appear before download. All include proportional clear space and a transparent background. SVG remains vector at either size. GIF uses binary transparency; PNG preserves smooth partial alpha. See [export sizes, timing, and measured cost](references/transparent_gif_exports.md) and [high-resolution verification](references/high_resolution_exports.md).
+**[Open the generator](https://tennitech.github.io/the-bar-generator/)** · **[Report a bug or suggest an idea](https://github.com/tennitech/the-bar-generator/issues/new/choose)** · **[Make your first contribution](contributing.md)**
 
-**[Open the site](https://tennitech.github.io/the-bar-generator/)** · **[Report a bug](https://github.com/tennitech/the-bar-generator/issues/new/choose)** · **[Contribute](contributing.md)**
+Choose **Bar + RPI** (the default complete mark) or **Bar only** in the export menu. **High resolution · Recommended** is selected by default. PNG exports and copies contain 4096 px of artwork width, on a 4752 × 3121 px complete-mark canvas or 4752 × 951 px bar-only canvas. **Smaller file** retains 1000 px artwork width on 1160 × 762 / 1160 × 232 px canvases. GIF keeps its separate 2000/1000 px artwork limits; its actual dimensions appear before download. All include proportional clear space and a transparent background. SVG remains vector at either size. GIF uses binary transparency; PNG preserves smooth partial alpha. See [export sizes, timing, and measured cost](references/transparent_gif_exports.md) and [high-resolution verification](references/high_resolution_exports.md).
 
 On Home, press **Space** to pause or resume the scrolling rows. Hover or keyboard
 focus holds an individual lane; your device’s reduced-motion setting is respected.
@@ -40,11 +40,12 @@ The site uses HTML, CSS, JavaScript, p5.js, and Web Audio. There is no build ste
 ```sh
 git clone https://github.com/tennitech/the-bar-generator.git
 cd the-bar-generator
-npm ci --ignore-scripts --no-audit --no-fund
 python3 scripts/test_server.py --port 8000
 ```
 
 Open [localhost:8000](http://127.0.0.1:8000/). The root page is the bar picker. Open `/generator/solid/` for the generator or `/animation/` for the animation prototype. Check for an existing project server before starting another one. If port 8000 is in use by another project, choose another port.
+
+Install test tools with `npm ci --ignore-scripts --no-audit --no-fund` when you are ready to run the tests.
 
 Serve the files over HTTP. Do not open HTML files with `file://`; routed pages and asset loading need HTTP. No environment variables or credentials are required for local use.
 

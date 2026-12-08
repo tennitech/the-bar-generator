@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "reviewedOn": "2026-12-08",
-  "reviewer": "OpenAI GPT-6 via Codex desktop; implementation and self-review",
+  "reviewer": "Codex self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "95e5059774ab073192d4e2869b501b8aedadb8b80b5f7690056639c5c7fb64a7",
+  "changeFingerprint": "69059a4662c434ef859d487a00a8e6da8cbeeb60d377154eef69ab848fc50739",
   "areas": {
     "foundations": {
       "status": "reviewed",
-      "rationale": "Stable controls show which settings differ from their defaults as users explore the generator.",
+      "rationale": "The contributor guide makes it easier to start with feedback or a small change.",
       "sources": [
         "home",
         "about-our-brand",
@@ -16,46 +16,54 @@
     },
     "copy": {
       "status": "reviewed",
-      "rationale": "Project status documents the marker and the Ticker layout correction. Existing control labels and accessible descriptions convey the same meaning.",
+      "rationale": "The README and guide use direct action labels and short instructions. Final agent status retains a text label.",
       "sources": [
         "naming-conventions",
         "voice-tone"
       ]
     },
     "interface": {
-      "status": "reviewed",
-      "rationale": "An accent-colored rule outside the label line box marks custom values. Editable and fixed slider values share the same box height. Keyboard focus and default text remain available.",
-      "sources": [
-        "design-principles",
-        "color",
-        "typography",
-        "pattern"
-      ]
+      "status": "not-applicable",
+      "rationale": "Contributor documentation and agent reporting guidance only.",
+      "sources": []
     },
     "bar-and-exports": {
-      "status": "reviewed",
-      "rationale": "Generator HTML updates only the sidebar stylesheet version. Bar geometry, pattern values, motion, and export rendering are outside the change.",
-      "sources": [
-        "logo-system",
-        "the-bar",
-        "color",
-        "pattern"
-      ]
+      "status": "not-applicable",
+      "rationale": "Contributor documentation and agent reporting guidance only.",
+      "sources": []
     },
     "media": {
       "status": "not-applicable",
-      "rationale": "No change to media, assets, licensing, source captures or governance policy.",
+      "rationale": "Contributor documentation and agent reporting guidance only.",
       "sources": []
     },
     "assets-and-approvals": {
       "status": "not-applicable",
-      "rationale": "No change to media, assets, licensing, source captures or governance policy.",
+      "rationale": "Contributor documentation and agent reporting guidance only.",
       "sources": []
     },
     "governance": {
-      "status": "not-applicable",
-      "rationale": "No change to media, assets, licensing, source captures or governance policy.",
-      "sources": []
+      "status": "reviewed",
+      "rationale": "Clarifies setup, issue tracking, and release reporting while retaining source review and CI requirements.",
+      "sources": [
+        "home",
+        "about-our-brand",
+        "who-we-are",
+        "naming-conventions",
+        "voice-tone",
+        "design-principles",
+        "logo-system",
+        "the-bar",
+        "seal",
+        "color",
+        "typography",
+        "pattern",
+        "video",
+        "photography",
+        "spirit-marks",
+        "inspiration-gallery-1",
+        "email-signature"
+      ]
     }
   },
   "blockingConflicts": [],
@@ -72,38 +80,43 @@
       "B09",
       "B10"
     ],
-    "disposition": "Existing B01–B10 boundaries stay open. No disputed treatment or asset permission is expanded."
+    "disposition": "Existing B01\u2013B10 boundaries stay open. No disputed treatment or asset permission is expanded."
   },
   "requiresFormalApproval": false,
-  "approvalStatus": "not-required-for-local-parameter-feedback-styling",
-  "approvalRationale": "The local interface refinement uses existing accent and geometry tokens, with no new assets or institutional submission.",
+  "approvalStatus": "not-required-for-contributor-documentation",
+  "approvalRationale": "Contributor onboarding and agent reporting guidance introduce no generator output or institutional artwork.",
   "approvalEvidence": "No formal institutional approval claimed.",
-  "publicationScope": "Owner-authorized release to the public repository and GitHub Pages. The release record preserves the previewed 168fe19 stylesheet and route files.",
+  "publicationScope": "Local contributor documentation edits.",
   "checks": [
     {
-      "name": "preview-export-parity",
-      "result": "not-applicable",
-      "evidence": "CSS and stylesheet version changes are limited to sidebar labels and fixed value boxes. Renderers and export paths are unchanged."
-    },
-    {
-      "name": "rendered-ui",
+      "name": "brand-policy",
       "result": "passed",
-      "evidence": "Rendered screenshots checked. Chromium and WebKit keyboard checks at 1569 px and 390 px with reduced motion covered 2 to 1 and 2 to 3 in light and dark UI. Measured Top Ticks, Bottom Span and Loop positions and summary height matched before, after and on return to default. The marker used the existing red accent and the accessible default and changed descriptions remained present. The marker measured 4.97:1 contrast on the light sidebar and 3.34:1 on the dark sidebar."
-    },
-    {
-      "name": "user acceptance",
-      "result": "passed",
-      "evidence": "After reviewing local revision 168fe19, the preview showed Top Ticks 1 and Bottom Span 1. The owner requested “make this live” on December 8. Individual manual steps were not itemized."
+      "evidence": "Brand guard validates source coverage and the current fingerprint."
     },
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "The full Jest suite was run for the validated change."
+      "evidence": "All 1,288 tests passed in 106 suites on Node 22.23.0."
     },
     {
-      "name": "brand-policy",
+      "name": "contributor-quick-start",
       "result": "passed",
-      "evidence": "The dated full sources were reviewed for the changed sidebar and the fingerprint and source integrity were checked by the guard."
+      "evidence": "Checked documentation links and verified the Python preview serves home, Solid generator and animation routes over HTTP."
+    },
+    {
+      "name": "rendered-ui",
+      "result": "not-applicable",
+      "evidence": "No generator runtime or visual change."
+    },
+    {
+      "name": "user acceptance",
+      "result": "pending",
+      "evidence": "Contributor guidance is available locally for review."
+    },
+    {
+      "name": "issue-guidance-link",
+      "result": "passed",
+      "evidence": "Verified the AGENTS.md link points to the contribution guide section that covers direct PRs, existing issues, and partial fixes."
     }
   ]
 }

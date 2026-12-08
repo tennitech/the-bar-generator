@@ -1,6 +1,27 @@
 # Contributing
 
-What if we tried this? Open an issue with the problem, the proposed change, and an example. Small fixes can go straight to a pull request.
+Choose the path that fits what you want to contribute.
+
+- **Report a bug or suggest an improvement.** For a bug, share the page or bar style, what you did, and what you expected. For an idea, explain what you’d change and who it would help. [Open the issue forms](https://github.com/tennitech/the-bar-generator/issues/new/choose)
+- **Make a change.** Start with [local setup](README.md#quick-start), then follow [the pull request steps](#submit-a-change). Small fixes can go straight to a pull request. If you lack write access, use a fork. [GitHub guide to contributing from a fork](https://docs.github.com/en/get-started/exploring-projects-on-github/contributing-to-a-project)
+
+If you use a coding agent, start with the issue link or a short description of
+what you want to change. For example, “Fix this issue and give me a preview.”
+The agent reads the repo instructions, sets up its own branch and worktree, and
+shares a preview for site changes. Several related tasks can share the same chat.
+
+## When to open an issue
+
+Open an issue when work needs to be tracked before or beyond a PR. Examples
+include bugs that need investigation, features that need a decision, backlog
+items, and work that spans several PRs. Use the same criteria for reports from
+users and developers.
+
+Go straight to a PR when the change is clear, work can start now, and one PR
+can finish it. Describe the problem, the change, and how you tested it.
+
+Reuse an existing issue when it covers the work. Use `Closes #123` for a full
+fix. For a partial fix, use `Refs #123` and describe what remains.
 
 ## Run the project
 
@@ -102,7 +123,7 @@ See [Git worktrees](https://git-scm.com/docs/git-worktree) and
 3. Mark the PR ready once it meets the handoff requirements. Confirm conversations are resolved and verify that **Unit tests** succeeded for the latest revision against current `main`. If the PR changes, check the new revision. Once authorized, squash-merge the verified revision by default and preserve the final `AI-Assistance` trailers. Keep the feature branch.
 4. Confirm the PR merged and verify that GitHub closed the fully resolved issues. If an expected closure is missing, verify the issue's scope and close it as completed with the PR link when authorized. Leave partial issues open with their remaining work visible in the PR.
 5. For site changes, confirm the GitHub Pages deployment contains the merged commit, then smoke-test the affected public route or interaction. If deployment or the live check fails, report the failure and keep it visible in the release handoff. Stop the preview you started after confirming the merge.
-6. Report the PR, merged commit, issues closed or still open, and the live URL and verification result when applicable. Use the [status indicators](AGENTS.md#release-handoff) with plain-text labels so the merge and deployment can each show their own status.
+6. Report the PR, merged commit, issue status, and live URL and verification result when applicable. Use [one status indicator in the final update](AGENTS.md#release-handoff) for the outcome the user asked for.
 
 ## Prepare the complete release package
 
