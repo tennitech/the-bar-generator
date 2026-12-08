@@ -1,10 +1,16 @@
 ## December 8 single die for compact Randomize controls
 
-At widths of 640 px and below, Randomize shows a single outlined die in a 20 px
+The compact controls layout uses a single outlined Randomize die in a 20 px
 slot, with a lighter outline and pips and a 6 px gap before the label. The die
 flicks and settles, and the pips change at the top of the hop. Reduced motion
 updates the face immediately. Desktop keeps the 21 px pair of projected cubes.
 User acceptance is pending.
+
+## December 8 dropdown alignment and Runway About
+
+Color Theme uses the shared dropdown arrow inset. Runway's About text
+describes its painted-marking inspiration and links to the RPI Flying Club.
+See [issue #224](https://github.com/tennitech/the-bar-generator/issues/224).
 
 ## December 8 Ruler marquee samples
 

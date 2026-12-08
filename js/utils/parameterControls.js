@@ -197,7 +197,7 @@
       activeThrow.queued = true;
       return;
     }
-    const compact = isRoll && scope.matchMedia('(max-width: 640px)').matches;
+    const compact = isRoll && scope.matchMedia('(max-width: 900px), (pointer: coarse) and (max-width: 1100px)').matches;
     // Both dice finish together on phones, where only the flat die is visible.
     const hop = (face, side) => {
       const jump = 3.1 + Math.random() * 0.45;

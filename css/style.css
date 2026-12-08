@@ -4549,7 +4549,7 @@ body:is(.theme-white, .theme-silver, .theme-gray, .theme-lunar) { --color-ready:
   .parameter_action-icon[data-control-icon="dice"] { fill: ButtonFace; }
 }
 .parameter_action-icon [data-die-face] { transform-box: fill-box; transform-origin: center; }
-@media (max-width: 640px) {
+@media (max-width: 900px), (pointer: coarse) and (max-width: 1100px) {
   [data-parameter-actions] .control-header-actions .control-surprise-btn { column-gap: 0.375rem; }
   .parameter_action-glyph { width: 1.25rem; height: 1.25rem; }
   .parameter_action-icon [data-die-face="back"],
@@ -4570,7 +4570,6 @@ body:is(.theme-white, .theme-silver, .theme-gray, .theme-lunar) { --color-ready:
   height: auto;
   min-height: 2.75rem;
   padding-block: 0.375rem;
-  padding-right: 2rem;
 }
 .color_theme-option { min-height: 2.75rem; }
 .color_theme-label { min-width: 0; line-height: 1.35; white-space: normal; }

@@ -4,7 +4,7 @@ function fixture(reduce = false, random = () => 0.5, compact = false) {
   const media = { matches: reduce, addEventListener: jest.fn() };
   const document = { hidden: false, addEventListener: jest.fn() };
   const frames = [];
-  const scope = { requestAnimationFrame: callback => frames.push(callback), matchMedia: query => query === '(max-width: 640px)' ? { matches: compact } : media, addEventListener: jest.fn() };
+  const scope = { requestAnimationFrame: callback => frames.push(callback), matchMedia: query => query === '(max-width: 900px), (pointer: coarse) and (max-width: 1100px)' ? { matches: compact } : media, addEventListener: jest.fn() };
   vm.runInNewContext(fs.readFileSync(require.resolve('../js/utils/parameterControls'), 'utf8'), { window: scope, document, Math: Object.assign(Object.create(Math), { random }) });
   const animations = [];
   function target(name) {

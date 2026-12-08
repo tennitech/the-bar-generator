@@ -31,7 +31,13 @@ test('About keeps native collapsed details/summary, focus target and reduced-mot
 test.each(Object.keys(descriptions))('%s retains its About content and native state in both icon orientations', style => {
   for (const open of [false, true]) {
     const nodes = { '#style-select': { value: style }, '#bar-information': { open },
-      '#bar-information-title': {}, '#bar-information-description': {},
+      '#bar-information-title': {},
+      '#bar-information-description': {
+        ownerDocument: { createElement: () => ({}) },
+        replaceChildren(...children) {
+          this.textContent = children.map(child => child.textContent ?? child).join('');
+        }
+      },
       '#artemis-information': { hidden: true, open: false } };
     sync({ querySelector: selector => nodes[selector] });
     expect(nodes['#bar-information'].open).toBe(open);

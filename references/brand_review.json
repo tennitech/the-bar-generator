@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-08",
   "reviewer": "OpenAI GPT-6 via Codex desktop, implementation and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "e9f5eb37b700c928aacd85c2d444bbb401452265f41c11dd2d4e793fbec7ccf3",
+  "changeFingerprint": "c1249befe23f9a4a227fcea32c7cd69d306fa3d6ea6219dc5837499cf5b06ae2",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "The 20 px phone glyph uses a thinner currentColor outline, slightly smaller pips, and a 6 px flex gap before the label. The 44 px touch target and existing animation timing are retained.",
+      "rationale": "The outlined die, 6 px label gap and flick use the compact controls breakpoints, including narrow desktop windows and coarse-pointer devices. The 21 px dice pair remains in the wide layout.",
       "sources": [
         "design-principles",
         "color",
@@ -78,7 +78,7 @@
   "approvalStatus": "not-required-for-original-ui-icon",
   "approvalRationale": "The icon is original inline control geometry using existing button ink and surface tokens. It is outside the RPI logo and Bar systems and does not depend on a permission or approval exception.",
   "approvalEvidence": "No formal institutional approval claimed.",
-  "publicationScope": "Local preview for owner testing of the lighter phone die and wider label gap.",
+  "publicationScope": "Local preview for owner review of the lighter die across the compact controls layout.",
   "checks": [
     {
       "name": "unit-tests",
@@ -93,7 +93,7 @@
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Chromium and WebKit passed 320, 390 and 1440 px checks. Verified a 6 px gap on phones and a 4 px gap on desktop, the thinner outline, button bounds, and reduced motion. Six phone clicks revealed the new face at 93–100 ms of the 310 ms flick. Inspected light and dark phone captures."
+      "evidence": "Chromium and WebKit passed the Ticker control checks at 320, 390, 847 and 1440 px, including face changes, reduced motion, label spacing and sidebar bounds. Chromium verified the 900/901 px transition. The open in-app preview at 847 px displayed the 20 px outlined die with the 6 px gap after reloading."
     },
     {
       "name": "preview-export-parity",
@@ -103,7 +103,7 @@
     {
       "name": "user acceptance",
       "result": "pending",
-      "evidence": "The owner approved the previous flick and requested more space and lighter icon weight. The revised styling is available for review."
+      "evidence": "The owner reported seeing the earlier-looking icon at 847 px. The compact layout now displays the lighter die at that width and is ready for review."
     }
   ]
 }
