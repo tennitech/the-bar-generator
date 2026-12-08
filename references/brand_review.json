@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-08",
   "reviewer": "OpenAI GPT-6 via Codex desktop, implementation and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "30ff54929e7a717a6bacb7e0059c710218aeb2e85e9882d0a5aa193588d5375a",
+  "changeFingerprint": "982c58a8dfaf6418b22684f800d0dfd0eea6d9452b7f6d92d56679e6c3cc31f3",
   "areas": {
     "foundations": {
       "status": "reviewed",
