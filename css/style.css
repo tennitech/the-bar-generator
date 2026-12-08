@@ -185,47 +185,6 @@ body {
   letter-spacing: 0.05em;
 }
 
-.brand-logo {
-  font-weight: 700;
-  font-size: 16px;
-  letter-spacing: 0.02em;
-}
-
-.brand-divider {
-  opacity: 0.25;
-  font-weight: 300;
-}
-
-.brand-title {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.125rem;
-  flex: 0 0 auto;
-  font-family: 'RPIGeist', 'Geist', sans-serif;
-  font-size: 1.125rem;
-  font-weight: 500;
-  line-height: 1.2;
-  opacity: 1;
-  letter-spacing: 0;
-  overflow: visible;
-  text-overflow: clip;
-}
-
-.brand_title-text { display: flex; gap: 0.25em; white-space: nowrap; }
-/* Legacy document names remain available without taking space from the product name. */
-.brand-title > .share_document-context {
-  width: 0;
-  min-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 0.625rem;
-  font-weight: 400;
-  line-height: 1.2;
-  letter-spacing: 0;
-}
-
 .header-actions {
   display: flex;
   align-items: center;
@@ -1604,45 +1563,6 @@ body {
   gap: 1rem;
 }
 
-.brand-divider { display: none; }
-
-.brand-mark {
-  height: 36.25px;
-  aspect-ratio: 250 / 150.911;
-  /* Keep intrinsic animated SVG sizing out of the header's flex basis.
-     WebKit otherwise reserves 300px despite painting this same 60px mark. */
-  width: calc(36.25px * 250 / 150.911);
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--header-artwork-ink, currentColor);
-  text-decoration: none;
-  overflow: visible;
-}
-
-.brand-mark.brand-mark-clickable {
-  cursor: pointer;
-}
-
-.brand-mark:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 4px;
-  box-shadow: 0 0 0 1px color-mix(in srgb, currentColor 24%, transparent), 0 0 0 4px color-mix(in srgb, currentColor 12%, transparent);
-}
-
-.brand-mark svg {
-  width: auto;
-  height: 100%;
-  display: block;
-  overflow: visible;
-}
-
-.brand-title {
-  color: currentColor;
-  opacity: 1;
-}
-
 .header-actions {
   position: relative;
   flex: 0 0 auto;
@@ -2958,25 +2878,6 @@ body.theme-lunar .zoom-level-input:focus {
   border-bottom: 1px solid color-mix(in srgb, var(--header-control-border) 46%, transparent);
 }
 
-.brand-divider {
-  color: color-mix(in srgb, currentColor 26%, transparent);
-  opacity: 1;
-}
-
-.brand-title {
-  letter-spacing: -0.015em;
-  opacity: 1;
-}
-
-body.theme-red .brand-title {
-  opacity: 1;
-}
-
-body.theme-blue .brand-title {
-  color: var(--text-on-header);
-  opacity: 1;
-}
-
 .save-button.primary-button,
 .header_icon-button,
 .mobile-menu-toggle {
@@ -3563,12 +3464,6 @@ input:checked + .slider:before {
 
 }
 
-@media (max-width: 360px) {
-  .header-brand .brand-divider {
-    display: none;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   body,
   .app-header,
@@ -3705,7 +3600,6 @@ body { min-height: 0; }
   body .app-header { background: var(--bg-sidebar); color: var(--text-on-header); }
   .header-actions { gap: var(--header-action-gap); }
   .save-button { padding-inline: 0.75rem; }
-  .brand-divider { display: none; }
   .app-sidebar {
     position: absolute;
     top: 0;
@@ -3865,7 +3759,6 @@ body { min-height: 0; }
 
 @media (pointer: coarse) and (max-width: 1100px) {
   body { background-color: var(--browser-surface, var(--bg-canvas)); }
-  #header-logo-preview { color: var(--header-artwork-ink, currentColor); }
   .control-select { text-transform: none; }
   /* Reserve and redraw the preview in the same frame as the sheet state.
      Moving a focused sheet while its canvas changes size causes scroll jumps. */
@@ -3924,20 +3817,6 @@ body { min-height: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .theme_scan { display: none; }
-}
-
-/* Motion changes only the bar; the official vector lettermark remains persistent. */
-.header_motion-stage { position: relative; display: block; width: 100%; height: 100%; }
-.header_motion-stage .header_motion-letters { display: block; width: 100%; height: 100%; }
-.header_motion-stage .header_motion-canvas { position: absolute; display: block; }
-
-/* Official mark stays in the header while the live preview initializes. */
-.brand_initial-mark {
-  display: block;
-  width: 100%;
-  height: 100%;
-  background: currentColor;
-  mask: url('../assets/images/RPI Logo.svg') center / contain no-repeat;
 }
 
 .toast_icon { width: 1.25rem; height: 1.25rem; }
@@ -4137,20 +4016,50 @@ body.theme-lunar .export_menu { min-width: 0; }
   outline: 2px solid var(--accent-color);
   outline-offset: 3px;
 }
-/* Fallback header ink before shared scheme properties are applied. */
-:is(html, body):is(.theme-black, .theme-red, .theme-blue, .theme-gold, .theme-gray, .theme-silver, .theme-white-on-red, .theme-gray-on-red) { --header-artwork-ink: var(--rpi-black); }
-:is(html, body):is(.theme-white, .theme-gray-on-black) { --header-artwork-ink: var(--rpi-white); }
-:is(html, body).theme-lunar { --header-artwork-ink: #f4f7fb; }
-/* The product title is a quiet Home link; discovery lives in the sidebar. */
-.brand_home-link {
-  min-height: 2.75rem;
+.header_launcher-link {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
   justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.625rem;
+  border: 1px solid var(--header-control-border);
+  border-radius: var(--control-radius);
+  background: var(--header-control-bg);
+  color: var(--header-control-text);
+  font: 500 0.8125rem/1.2 'RPIGeist', 'Geist', sans-serif;
+  letter-spacing: 0;
   text-decoration: none;
-  text-align: left;
+  white-space: nowrap;
   touch-action: manipulation;
 }
-.brand_home-link:hover { text-decoration: none; }
-.brand_home-link:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+
+.header_launcher-content {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.header_launcher-link:hover {
+  background: var(--header-control-bg-hover);
+  text-decoration: none;
+}
+
+.header_launcher-link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.header_launcher-link > .share_document-context {
+  width: 0;
+  min-width: 100%;
+  padding-inline-start: 1.125rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 0.625rem;
+  font-weight: 400;
+}
+
 .sidebar_footer-actions { display: flex; align-items: center; gap: 0.5rem; }
 .sidebar_footer-actions .sidebar-feedback-btn { flex: 1; min-width: 0; }
 .sidebar_more { position: relative; flex: 0 0 2.75rem; }
@@ -4199,14 +4108,7 @@ body.theme-lunar .export_menu { min-width: 0; }
 .sidebar_more-toggle:focus-visible,
 .sidebar_more-option:focus-visible { outline: 2px solid var(--accent-color); outline-offset: 2px; }
 
-/* Keep the complete product title beside the official mark at compact widths.
-   The optional repository link yields space before primary controls or the name. */
 @media (max-width: 640px) {
-  .app-header .brand-title {
-    font-size: 1rem;
-    line-height: 1.2;
-  }
-  .brand_title-text { flex-direction: column; gap: 0; }
   .header-actions > .header_icon-button { display: none; }
 }
 

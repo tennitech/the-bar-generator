@@ -1,3 +1,10 @@
+## December 8 generator launcher link
+
+The generator header uses a single Back to launcher link in place of its
+logo and product name. The link opens the marquee in the same browsing
+context. The workspace still renders the generated artwork, and the
+intro, export chooser and downloaded marks use the same logo geometry.
+
 ## December 8 local preview status updates
 
 Agents report when a shared preview starts, changes URL or expiration, or

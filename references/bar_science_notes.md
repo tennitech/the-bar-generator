@@ -1,5 +1,12 @@
 # Bar meaning and source notes
 
+## Generator header display — December 8, 2026
+
+The generator header now links back to the marquee launcher. Earlier notes
+that describe a separate animated header mark are historical. The main
+preview, export chooser, intro and export paths retain their shared vector
+geometry and existing motion rules.
+
 ## Waveform motion and paused edits — November 17, 2026
 
 Loop returns the visual sweep to phase zero on either transition. Note and

@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "reviewedOn": "2026-12-08",
-  "reviewer": "Codex self-review",
+  "reviewer": "OpenAI GPT-6 via Codex desktop; implementation and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "e7b25540a7dae5c683460d5e851de012b1495999c295acd46349db63e5d6ba77",
+  "changeFingerprint": "08d0908316becf9f9545607afd402e9196e6eb3d4b6aeff15f827917bd481130",
   "areas": {
     "foundations": {
       "status": "reviewed",
-      "rationale": "Clear preview status supports contributor testing.",
+      "rationale": "One explicit launcher link connects the generator workspace to its bar-selection page.",
       "sources": [
         "home",
         "about-our-brand",
@@ -16,54 +16,46 @@
     },
     "copy": {
       "status": "reviewed",
-      "rationale": "Plain language identifies the preview URL, expiration time, and reason for closure.",
+      "rationale": "Back to launcher identifies the destination in plain language.",
       "sources": [
         "naming-conventions",
         "voice-tone"
       ]
     },
     "interface": {
-      "status": "not-applicable",
-      "rationale": "Contributor documentation and agent reporting guidance only.",
-      "sources": []
+      "status": "reviewed",
+      "rationale": "A native link uses existing header control tokens, a 44 CSS px target and visible keyboard focus. It replaces both header marks and retains the nearby controls.",
+      "sources": [
+        "design-principles",
+        "color",
+        "typography",
+        "pattern"
+      ]
     },
     "bar-and-exports": {
-      "status": "not-applicable",
-      "rationale": "Contributor documentation and agent reporting guidance only.",
-      "sources": []
+      "status": "reviewed",
+      "rationale": "The duplicate live header renderer is retired. Main preview, export chooser, intro and downloadable artwork retain the shared vector geometry.",
+      "sources": [
+        "logo-system",
+        "the-bar",
+        "color",
+        "pattern"
+      ]
     },
     "media": {
       "status": "not-applicable",
-      "rationale": "Contributor documentation and agent reporting guidance only.",
+      "rationale": "The visible header stops showing artwork. Media assets and their treatment in the workspace and exports are preserved.",
       "sources": []
     },
     "assets-and-approvals": {
       "status": "not-applicable",
-      "rationale": "Contributor documentation and agent reporting guidance only.",
+      "rationale": "The new navigation link uses text and a typographic arrow. It adds no artwork, asset file, license or institutional lockup.",
       "sources": []
     },
     "governance": {
-      "status": "reviewed",
-      "rationale": "Agent instructions and preview documentation agree on when to report status.",
-      "sources": [
-        "home",
-        "about-our-brand",
-        "who-we-are",
-        "naming-conventions",
-        "voice-tone",
-        "design-principles",
-        "logo-system",
-        "the-bar",
-        "seal",
-        "color",
-        "typography",
-        "pattern",
-        "video",
-        "photography",
-        "spirit-marks",
-        "inspiration-gallery-1",
-        "email-signature"
-      ]
+      "status": "not-applicable",
+      "rationale": "Project status describes the navigation change. Brand sources, requirements and validation code remain untouched.",
+      "sources": []
     }
   },
   "blockingConflicts": [],
@@ -80,28 +72,38 @@
       "B09",
       "B10"
     ],
-    "disposition": "Existing B01\u2013B10 boundaries stay open. No disputed treatment or asset permission is expanded."
+    "disposition": "Existing approval and asset boundaries remain open. The generator header removal does not broaden an artwork permission."
   },
   "requiresFormalApproval": false,
-  "approvalStatus": "not-required-for-contributor-documentation",
-  "approvalRationale": "Contributor onboarding and agent reporting guidance introduce no generator output or institutional artwork.",
+  "approvalStatus": "not-required-for-launcher-link",
+  "approvalRationale": "The change withdraws the duplicate header mark and uses an ordinary navigation link. It adds no institutional artwork, palette or scientific encoding.",
   "approvalEvidence": "No formal institutional approval claimed.",
-  "publicationScope": "Owner-authorized PR and merge for preview reporting instructions.",
+  "publicationScope": "Local preview for user review.",
   "checks": [
     {
-      "name": "brand-policy",
+      "name": "preview-export-parity",
       "result": "passed",
-      "evidence": "Verified source coverage and the changed-file fingerprint."
+      "evidence": "Chromium compared the baseline and feature at the same viewport and resting state. The generated canvas data, SVG source and encoded PNG bytes matched for Solid, Ruler, Ticker, Waveform and Ring Wavefunction. GIF timing code was unchanged."
+    },
+    {
+      "name": "rendered-ui",
+      "result": "passed",
+      "evidence": "Chromium and Playwright WebKit rendered generator routes from 320 to 1440 CSS px and verified a single Back to launcher link, keyboard focus and Enter, emulated touch, return to the marquee and browser Back. Light, dark and Artemis header states were exercised. The desktop screenshot was visually inspected. Existing theme tokens supply foreground and background contrast. The Chromium layout suite passed 48 cases. Both browser suites exercised launcher navigation and preserved the generator intro in six layout and theme cases each. Chromium also verified Ticker and Waveform preview cadence and motion controls."
+    },
+    {
+      "name": "user acceptance",
+      "result": "pending",
+      "evidence": "Local generator preview is available for owner testing."
     },
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "All 1,277 Jest tests passed across 106 suites on Node 22.23.0."
+      "evidence": "All 1277 tests passed in 106 suites. The Artemis frame test now checks the main drawing call after the requested header renderer removal."
     },
     {
-      "name": "rendered-ui",
-      "result": "not-applicable",
-      "evidence": "Documentation only."
+      "name": "brand-policy",
+      "result": "passed",
+      "evidence": "Current diff and source-manifest integrity verified."
     }
   ]
 }

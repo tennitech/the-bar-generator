@@ -204,7 +204,7 @@ RPI_SITE_URL=http://127.0.0.1:8000 node scripts/pageEntranceSmoke.js
 RPI_SITE_URL=http://127.0.0.1:8000 node scripts/asciiEntranceSmoke.js
 RPI_SITE_URL=http://127.0.0.1:8000 RPI_BROWSER=webkit node scripts/asciiEntranceSmoke.js
 RPI_SITE_URL=http://127.0.0.1:8000 RPI_CPU_THROTTLE=4 node scripts/asciiEntranceSmoke.js
-RPI_SITE_URL=http://127.0.0.1:8000 node scripts/headerMotionSmoke.js
+RPI_SITE_URL=http://127.0.0.1:8000 node scripts/headerHomeSmoke.js
 RPI_SITE_URL=http://127.0.0.1:8000 node scripts/headerLayoutSmoke.js
 RPI_SITE_URL=http://127.0.0.1:8000 node scripts/introLifecycleSmoke.js
 RPI_SITE_URL=http://127.0.0.1:8000 node scripts/iconsSmoke.js

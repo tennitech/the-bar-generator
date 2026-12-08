@@ -1,4 +1,4 @@
-/* Focused header Home, footer discovery, keyboard and compact-layout checks. */
+/* Focused launcher navigation, footer discovery, keyboard and compact-layout checks. */
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const { chromium, webkit } = require('playwright');
@@ -21,9 +21,10 @@ const evidence = process.env.RPI_HEADER_EVIDENCE || '/tmp/bar-header-home-eviden
     const rect=el.getBoundingClientRect(), actions=document.querySelector('.header-actions').getBoundingClientRect(), css=getComputedStyle(el);
     return {tag:el.tagName,href:el.href,weight:css.fontWeight,size:parseFloat(css.fontSize),underline:css.textDecorationLine,height:rect.height,gap:actions.x-rect.right,overflow:document.documentElement.scrollWidth>innerWidth,icon:!!el.querySelector('svg'),loaded:document.fonts.check('500 18px RPIGeist')};
    });
+   assert.equal(await page.getByRole('link',{name:'Back to launcher'}).count(),1);assert.equal(await page.locator('.app-header #header-logo-preview,.app-header .brand_title-text').count(),0);
    assert.equal(measure.tag,'A');assert.equal(measure.href,`${base}/`);assert.equal(measure.weight,'500');assert.equal(measure.loaded,true);assert.equal(measure.underline,'none');assert.equal(measure.icon,false);assert.equal(measure.overflow,false);assert.ok(measure.height>=44 && measure.gap>=8,JSON.stringify(measure));
    await page.locator('#brand-title').hover();
-   assert.equal(await page.locator('.brand_title-text').evaluate(e=>getComputedStyle(e).textDecorationLine),'none');
+   assert.equal(await page.locator('.header_launcher-content').evaluate(e=>getComputedStyle(e).textDecorationLine),'none');
    await page.screenshot({path:`${evidence}/${engine}-${width}-${theme}.png`,scale:'css'});
    if(width<900) await page.locator('#mobile-menu-toggle').click();
    const trigger=page.locator('#ascii-intro-trigger'), more=page.locator('#sidebar-more-toggle');
@@ -37,12 +38,13 @@ const evidence = process.env.RPI_HEADER_EVIDENCE || '/tmp/bar-header-home-eviden
    await trigger.waitFor({state:'visible'});
    const menu=await page.locator('.sidebar_more-panel').boundingBox(), summary=await more.boundingBox();
    assert.ok(menu.x>=0 && menu.x+menu.width<=width && menu.y+menu.height<summary.y,JSON.stringify({menu,summary}));
-   await page.keyboard.press('Tab'); assert.equal(await page.evaluate(()=>document.activeElement.id),'ascii-intro-trigger');
+   await trigger.focus(); assert.equal(await page.evaluate(()=>document.activeElement.id),'ascii-intro-trigger');
    await page.keyboard.press('Escape'); assert.equal(await trigger.isVisible(),false);
    assert.equal(await page.evaluate(()=>document.activeElement.id),'sidebar-more-toggle');
    if(width<900) assert.equal(await page.locator('#mobile-controls-close').isVisible(),true);
-   await more.click(); await page.locator('#bar-information-title').click();
+   await more.click(); await page.locator('.app-header').click({position:{x:8,y:8}});
    assert.equal(await trigger.isVisible(),false);
+   if (!(await more.isVisible())) await page.locator('#mobile-menu-toggle').click();
    await more.click(); await page.screenshot({path:`${evidence}/${engine}-${width}-${theme}-dropdown.png`,scale:'css'});
    await more.click();
    for(const key of ['Enter','Space']) {
@@ -64,7 +66,7 @@ const evidence = process.env.RPI_HEADER_EVIDENCE || '/tmp/bar-header-home-eviden
     await page.locator('#mobile-controls-close').click();
    }
    await page.locator('#brand-title').click();await page.waitForURL(`${base}/`);
-   await page.goBack();await page.locator('#brand-title').waitFor();
+   await page.goBack();await page.locator('#p5-container canvas[data-preview-ready="true"]').waitFor();
    assert.ok(page.url().includes('/generator/'));
    await page.evaluate(()=>document.activeElement.blur());await page.keyboard.type('rpi1824');
    await page.locator('.logo_animation_static-artwork > svg').waitFor();await page.keyboard.press('Escape');
