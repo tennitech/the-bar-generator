@@ -61,6 +61,16 @@ test.each(families)('%s contains complete round strokes and preserves full width
   }
 });
 
+test('reported 60% depth keeps its painted height across every panel count, family and weight', () => {
+  for (const family of families) for (let segments = 4; segments <= 32; segments += 2) {
+    for (let thickness = 0.5; thickness <= 2; thickness += 0.25) {
+      const shape = geometry({ family, segments, thickness, depth: 60 });
+      const ys = shape.lines.flatMap(line => [line.y1, line.y2]);
+      expect(Math.max(...ys) - Math.min(...ys) + shape.thickness).toBeCloseTo(10.8, 10);
+    }
+  }
+});
+
 test('responsive scaling changes geometry and stroke proportionally, never panel topology', () => {
   const base = geometry({ family: 'pratt', segments: 12, depth: 60, thickness: 1.75 });
   for (const scale of [0.5, 2, 8]) {

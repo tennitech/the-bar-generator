@@ -1,3 +1,15 @@
+## December 8 generator issue review
+
+Circles keeps natural edge gaps at low density (#210). Reference rows retain
+their radius progression across 28, 29 and 30 columns, and offset rows omit
+out-of-frame dots (#204). The secondary color help action names its subject and
+uses larger, heavier type (#206). Randomize uses a short rocking motion and
+simplified dice faces (#209). Owner visual acceptance is pending.
+
+The #205 Howe example measures 10.8 units high in the 18-unit bar at 60% Depth.
+All four families keep that height across panel counts and stroke weights.
+Whether the owner wants fixed full height in place of Depth remains open.
+
 ## December 8 full-screen Home marquee
 
 Both Home routes fill the visible viewport with horizontal bar lanes. The

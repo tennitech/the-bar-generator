@@ -126,3 +126,11 @@ Truss defaults. The new state round-trips without migration.
   Exact full-suite, CI and production results are recorded in the PR.
 
 Passing software checks does not establish structural, brand or owner approval.
+
+## December 8 height verification
+
+The #205 Howe link specifies 18 panels, weight 0.75 and depth 60%.
+Its outer painted height is 10.8 of 18 units, including the stroke. Chromium
+and WebKit produced the same value at desktop and phone widths. A regression
+test holds depth at 60% and checks all 420 combinations of family, panel count
+and stroke weight. Removing Depth would change the meaning of saved designs.

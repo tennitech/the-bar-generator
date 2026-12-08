@@ -689,3 +689,18 @@ Circles Gradient adds ceramic-frit context without changing any circle geometry
 or claiming a thermal simulation. Lines and Point Connect are retired from
 selection and Home; known old routes, queries and v1 snapshots recover to Solid.
 Historical low-level geometry remains available to avoid unrelated code removal.
+
+## December 8 circle spacing and containment
+
+Circles renders the seeded packing result directly, including natural margins.
+The renderer bounds each complete stroke and uses the deterministic fallback
+only if the generator supplies no valid circles. It no longer adds edge scatter
+or relocates the outermost circles. In the #210 example, all 82 generated circles
+remain in the output. Previously the renderer displayed 92.
+
+For the three-row Reference preset, neighboring column counts use the supplied
+8 : 6 : 4.5 radius ratios and row heights. The largest radius is limited by the
+source scale and half the available column pitch. At 29 columns the exact
+supplied artwork still defines the preset. Row offset translates alternate
+rows. A dot whose translated outer edge crosses the viewport is omitted.
+The main artwork, header and static exports use this geometry.

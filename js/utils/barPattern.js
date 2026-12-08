@@ -686,16 +686,24 @@ function createCirclesGradientPatternGeometry(options = {}) {
     circles = createCirclesGradientPresetGeometry({ ...options, variant: settings.variant }).circles;
   } else {
     const cellWidth = width / settings.columns, cellHeight = height / settings.rows;
-    const maxRadius = Math.min(cellWidth, cellHeight) * .44;
+    // Three reference rows have source radii 8, 6 and 4.5 in a 509 × 36 frame.
+    const referenceRows = settings.variant === 1 && settings.rows === 3;
+    const sourceScale = Math.min(width / 509, height / 36);
+    const maxRadius = referenceRows
+      ? Math.min(8 * sourceScale, cellWidth / 2)
+      : Math.min(cellWidth, cellHeight) * .44;
     circles = [];
     for (let row = 0; row < settings.rows; row++) {
+      const rowT = settings.rows === 1 ? 0 : row / (settings.rows - 1);
+      const rowFactor = referenceRows ? [1, .75, .5625][row] : 1 - .54 * rowT;
+      const cy = referenceRows ? y + (height - 36 * sourceScale) / 2 + [8, 21.5781, 31.5][row] * sourceScale
+        : y + (row + .5) * cellHeight;
       for (let col = 0; col < settings.columns; col++) {
         const t = col / (settings.columns - 1);
-        const rowT = settings.rows === 1 ? 0 : row / (settings.rows - 1);
-        const factor = settings.variant === 1 ? 1 - .54 * rowT
+        const factor = settings.variant === 1 ? rowFactor
           : Math.sqrt(settings.variant === 2 ? .12 + .88 * t : .16 + .84 * (1 - Math.abs(2 * t - 1)));
         circles.push({ cx: x + maxRadius + t * (width - 2 * maxRadius),
-          cy: y + (row + .5) * cellHeight, r: maxRadius * factor });
+          cy, r: maxRadius * factor });
       }
     }
   }
@@ -709,11 +717,12 @@ function createCirclesGradientPatternGeometry(options = {}) {
     const radius = (maxRadius + (circle.r - maxRadius) * settings.contrast / 100) * settings.size / 100;
     // A complete circle is bounded geometrically, not trimmed by an outer mask.
     const r = Math.min(radius, width / 2, height / 2);
-    const cx = Math.max(x + r, Math.min(x + width - r, circle.cx + offset));
+    const cx = Math.max(x + r, Math.min(x + width - r, circle.cx)) + offset;
+    if (cx - r < x - 1e-9 || cx + r > x + width + 1e-9) return null;
     const cy = Math.max(y + r, Math.min(y + height - r, circle.cy));
     return { cx: settings.reverse && settings.variant !== 1 ? x + width - (cx - x) : cx,
       cy: settings.reverse && settings.variant === 1 ? y + height - (cy - y) : cy, r };
-  });
+  }).filter(Boolean);
   return { rects: [], circles };
 }
 
@@ -1245,16 +1254,7 @@ function ensureCirclePatternCoverageForSVG(circles, barWidth, barHeight) {
     return createFullBleedCircleFallbackForSVG(barWidth, barHeight, barHeight * 0.25);
   }
 
-  const radius = getRepresentativeCircleRadiusForSVG(validCircles, barHeight);
-  const minCircleCount = Math.max(8, Math.ceil(barWidth / Math.max(6, radius * 3.2)));
-
-  if (validCircles.length < minCircleCount * 0.35) {
-    return createFullBleedCircleFallbackForSVG(barWidth, barHeight, radius);
-  }
-
-  const coveredCircles = validCircles.slice();
-  addMissingCircleEdgeCoverageForSVG(coveredCircles, barWidth, barHeight, radius);
-  return coveredCircles;
+  return validCircles;
 }
 
 // Packing radii describe the OUTSIDE of each circle, including its stroke.
@@ -1263,29 +1263,10 @@ function createBoundedCirclePatternGeometry(circles, barWidth, barHeight, fillSt
   const bounded = ensureCirclePatternCoverageForSVG(circles, barWidth, barHeight)
     .map(circle => fitCircleToBoundsForSVG(circle.x, circle.y, circle.r, barWidth, barHeight))
     .filter(Boolean);
-  if (!bounded.length) return [];
-  let left = bounded[0], right = bounded[0];
-  for (const circle of bounded) {
-    if (circle.x - circle.r < left.x - left.r) left = circle;
-    if (circle.x + circle.r > right.x + right.r) right = circle;
-  }
-  // Retain the scattered composition. Only the two extreme circles move to
-  // exact tangency; no boundary blocks, extra circles or distorted ellipses.
-  left.x = left.r;
-  right.x = barWidth - right.r;
   return bounded.map(circle => {
     const strokeWidth = fillStyle === 'fill' ? 0 : Math.min(1, circle.r);
     return { ...circle, r: circle.r - strokeWidth / 2, strokeWidth };
   });
-}
-
-function getRepresentativeCircleRadiusForSVG(circles, barHeight) {
-  const radii = circles
-    .map((circle) => circle.r)
-    .filter((radius) => Number.isFinite(radius) && radius > 0)
-    .sort((a, b) => a - b);
-  const medianRadius = radii.length > 0 ? radii[Math.floor(radii.length / 2)] : barHeight * 0.25;
-  return Math.max(1.25, Math.min(barHeight * 0.36, medianRadius));
 }
 
 function getDeterministicCircleNoiseForSVG(index, seed) {
@@ -1348,79 +1329,6 @@ function createFullBleedCircleFallbackForSVG(barWidth, barHeight, radius) {
   }
 
   return circles;
-}
-
-function addMissingCircleEdgeCoverageForSVG(circles, barWidth, barHeight, radius) {
-  const bounds = circles.reduce((acc, circle) => ({
-    left: Math.min(acc.left, circle.x - circle.r),
-    right: Math.max(acc.right, circle.x + circle.r),
-    top: Math.min(acc.top, circle.y - circle.r),
-    bottom: Math.max(acc.bottom, circle.y + circle.r)
-  }), {
-    left: Infinity,
-    right: -Infinity,
-    top: Infinity,
-    bottom: -Infinity
-  });
-
-  const edgeGap = Math.max(0.5, radius * 0.35);
-  const addHorizontalEdgeScatter = (isTopEdge) => {
-    const count = Math.max(6, Math.ceil(barWidth / Math.max(8, radius * 2.7)));
-    for (let i = 0; i < count; i++) {
-      const xNoise = getDeterministicCircleNoiseForSVG(i, isTopEdge ? 11 : 17);
-      const yNoise = getDeterministicCircleNoiseForSVG(i, isTopEdge ? 12 : 18);
-      const rNoise = getDeterministicCircleNoiseForSVG(i, isTopEdge ? 13 : 19);
-      const circleRadius = clampCircleValueForSVG(radius * (0.45 + rNoise * 0.65), 0.6, barHeight * 0.32);
-      const circle = fitCircleToBoundsForSVG(
-        ((i + xNoise) / count) * barWidth,
-        isTopEdge
-          ? circleRadius + yNoise * radius * 0.85
-          : barHeight - circleRadius - yNoise * radius * 0.85,
-        circleRadius,
-        barWidth,
-        barHeight
-      );
-
-      if (circle) {
-        circles.push(circle);
-      }
-    }
-  };
-  const addVerticalEdgeScatter = (isLeftEdge) => {
-    const count = Math.max(2, Math.ceil(barHeight / Math.max(4, radius * 3)));
-    for (let i = 0; i < count; i++) {
-      const xNoise = getDeterministicCircleNoiseForSVG(i, isLeftEdge ? 23 : 29);
-      const yNoise = getDeterministicCircleNoiseForSVG(i, isLeftEdge ? 24 : 30);
-      const rNoise = getDeterministicCircleNoiseForSVG(i, isLeftEdge ? 25 : 31);
-      const circleRadius = clampCircleValueForSVG(radius * (0.45 + rNoise * 0.6), 0.6, barHeight * 0.32);
-      const circle = fitCircleToBoundsForSVG(
-        isLeftEdge
-          ? circleRadius + xNoise * radius * 0.8
-          : barWidth - circleRadius - xNoise * radius * 0.8,
-        ((i + yNoise) / count) * barHeight,
-        circleRadius,
-        barWidth,
-        barHeight
-      );
-
-      if (circle) {
-        circles.push(circle);
-      }
-    }
-  };
-
-  if (bounds.left > edgeGap) {
-    addVerticalEdgeScatter(true);
-  }
-  if (bounds.right < barWidth - edgeGap) {
-    addVerticalEdgeScatter(false);
-  }
-  if (bounds.top > edgeGap) {
-    addHorizontalEdgeScatter(true);
-  }
-  if (bounds.bottom < barHeight - edgeGap) {
-    addHorizontalEdgeScatter(false);
-  }
 }
 
 function createCirclePatternClipId(barStartX, barY, exactBarWidth, barHeight) {

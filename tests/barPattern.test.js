@@ -206,7 +206,7 @@ describe('createBarPatternSVG', () => {
     expect(result).toContain('stroke=');
   });
 
-  test('normalizes circles output to the full bar bounds', () => {
+  test('preserves sparse packing positions and natural edge gaps', () => {
     const result = createBarPatternSVG(makeBaseConfig({
       currentShader: 5,
       generateStaticPackedCircles: () => [
@@ -224,9 +224,9 @@ describe('createBarPatternSVG', () => {
       }));
 
     expect(result).toContain('<clipPath');
-    expect(circleBounds.length).toBeGreaterThan(8);
-    expect(Math.min(...circleBounds.map((circle) => circle.left))).toBeLessThanOrEqual(0.1);
-    expect(Math.max(...circleBounds.map((circle) => circle.right))).toBeGreaterThanOrEqual(249.9);
+    expect(circleBounds).toHaveLength(2);
+    expect(Math.min(...circleBounds.map((circle) => circle.left))).toBe(45);
+    expect(Math.max(...circleBounds.map((circle) => circle.right))).toBe(176);
   });
 
   test('uses a scattered fallback instead of aligned circle rows', () => {

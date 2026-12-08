@@ -27,3 +27,23 @@ test('all parameter extremes stay circular and wholly bounded with a 240-dot bud
       expect(circles.every(c => Number.isFinite(c.r) && c.r > 0 && c.cx - c.r >= 20 - 1e-8 && c.cx + c.r <= 270 + 1e-8 && c.cy - c.r >= 40 - 1e-8 && c.cy + c.r <= 58 + 1e-8)).toBe(true);
     }
 });
+
+test('reference radii remain continuous through 29 columns, including partial contrast', () => {
+  for (const contrast of [0, 50, 100]) {
+    const radii = columns => [...new Set(geometry({ columns, contrast }).circles.map(c => c.r))];
+    const reference = radii(29);
+    for (const columns of [28, 30]) {
+      const actual = radii(columns);
+      expect(actual).toHaveLength(reference.length);
+      actual.forEach((radius, index) => expect(radius).toBeCloseTo(reference[index], 10));
+    }
+  }
+});
+
+test('offset translates each surviving odd-row dot and omits dots past the edge', () => {
+  const settings = { variant: 2, columns: 20, rows: 2 };
+  const before = geometry(settings).circles.slice(20);
+  const after = geometry({ ...settings, stagger: 100 }).circles.slice(20);
+  expect(after).toHaveLength(19);
+  after.forEach((dot, i) => expect(dot.cx - before[i].cx).toBeCloseTo(250 / 40));
+});
