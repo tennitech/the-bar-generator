@@ -11,7 +11,7 @@
   <link rel="preload" href="assets/fonts/RPIGeist-Medium.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/RPIGeist-Bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/RPIGeistMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link href="css/style.css?v=20261208-back-to-launcher" rel="stylesheet" type="text/css" />
+  <link href="css/style.css?v=20261208-compact-exports" rel="stylesheet" type="text/css" />
   <link href="css/editor-accessibility.css?v=20261111-color-help-gap" rel="stylesheet" type="text/css">
   <script src="js/utils/editorAccessibility.js?v=20261110-larger-controls-release"></script>
   <link href="css/page-entrance.css?v=20261104-letter-resolve" rel="stylesheet" type="text/css">
@@ -24,7 +24,7 @@
   <script src="js/utils/customDropdowns.js?v=20261208-generator-fixes"></script>
   <script src="js/utils/parameterControls.js?v=20261208-dice-queue"></script>
   <script src="js/utils/rulerScale.js?v=20261103-resting-motion-ruler"></script>
-  <script src="js/utils/loopingGif.js?v=20261201-ticker-span"></script>
+  <script src="js/utils/loopingGif.js?v=20261208-shared-export-size"></script>
   <script src="js/utils/featherIcons.js?v=20261104-parameter-action-recovery"></script>
   <script src="js/utils/numericControls.js?v=20261103-save-removal"></script>
   <script src="js/utils/shareState.js?v=20261208-full-height-truss"></script>
@@ -129,15 +129,24 @@
                 </label>
               </div>
             </fieldset>
-            <span id="export-size-label" class="export_size-label">Image size</span>
+            <label class="export_background">
+              <input id="export-include-background" type="checkbox">
+              <span>Include theme background</span>
+            </label>
+            <span id="export-size-label" class="export_size-label">Size</span>
             <select id="export-size-select" hidden aria-hidden="true" tabindex="-1">
-              <option value="large" selected>High resolution · Recommended</option>
+              <option value="large" selected>High resolution</option>
+              <option value="medium">Medium</option>
               <option value="standard">Smaller file</option>
             </select>
             <div class="export_size-options" role="radiogroup" aria-labelledby="export-size-label" aria-describedby="export-dimensions export-size-note">
               <label class="export_size-option export_choice">
                 <input id="export-size-large" type="radio" name="export-size" value="large" checked>
-                <span class="export_size-copy"><span class="export_choice-label"><span class="export_choice-text">High resolution</span><span class="export_choice-reserve" aria-hidden="true">High resolution</span></span> <small>Recommended</small></span>
+                <span class="export_size-copy"><span class="export_choice-label"><span class="export_choice-text">High resolution</span><span class="export_choice-reserve" aria-hidden="true">High resolution</span></span></span>
+              </label>
+              <label class="export_size-option export_choice">
+                <input id="export-size-medium" type="radio" name="export-size" value="medium">
+                <span class="export_size-copy"><span class="export_choice-label"><span class="export_choice-text">Medium</span><span class="export_choice-reserve" aria-hidden="true">Medium</span></span></span>
               </label>
               <label class="export_size-option export_choice">
                 <input id="export-size-standard" type="radio" name="export-size" value="standard">
@@ -145,7 +154,7 @@
               </label>
             </div>
             <p id="export-dimensions" class="export_dimensions">PNG · 4752 × 3121 px</p>
-            <p id="export-size-note" class="export_note">Includes clear space. GIF uses separate size limits. SVG scales to any size.</p>
+            <p id="export-size-note" class="export_note">Dimensions include clear space.</p>
           </div>
           <div class="export_action-columns">
           <div class="export_download-actions" role="group" aria-labelledby="export-download-label">
@@ -157,6 +166,10 @@
             <button id="save-svg" class="save-option" type="button"><svg class="export_action-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
               <span class="option-label">SVG</span>
               <span class="option-desc">Scalable vector</span>
+            </button>
+            <button id="save-jpg" class="save-option" type="button" disabled><svg class="export_action-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span class="option-label">JPG</span>
+              <span class="option-desc">Requires theme background</span>
             </button>
             <button id="save-loop-gif" class="save-option" type="button" hidden><svg class="export_action-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
               <span class="option-label">GIF</span>
@@ -1089,10 +1102,10 @@
   <script src="js/ui.js?v=20261110-quiet-undo-r3"></script>
   <script src="js/utils/logoGeometry.js?v=20261103-save-removal"></script>
   <script src="js/utils/urlState.js?v=20261103-save-removal"></script>
-  <script src="js/utils/exportOptions.js?v=20261111-waveform-notes-r2"></script>
-  <script src="js/utils/transparentGif.js?v=20261110-ring-release"></script>
+  <script src="js/utils/exportOptions.js?v=20261208-shared-export-size"></script>
+  <script src="js/utils/transparentGif.js?v=20261208-shared-export-size"></script>
   <script src="js/utils/embedSupport.js?v=20261103-save-removal"></script>
-  <script src="js/utils/exportUi.js?v=20261111-quantum-studies-r2"></script>
+  <script src="js/utils/exportUi.js?v=20261208-shared-export-size"></script>
   <script src="js/utils/barInformation.js?v=20261208-runway-about"></script>
   <script>BarInformation.sync();</script>
   <script src="js/utils/animationPalette.js?v=20261103-save-removal"></script>
@@ -1100,8 +1113,8 @@
   <script src="js/utils/keyboardShortcuts.js?v=20261111-menu-consistency"></script>
   <script src="js/utils/inputLimitFeedback.js?v=20261110-input-limit-feedback"></script>
   <script src="js/main.js?v=20261208-back-to-launcher"></script>
-  <script src="js/utils/logoClipboard.js?v=20261110-export-composition-r2"></script>
-  <script src="js/drawing.js?v=20261208-full-height-truss"></script>
+  <script src="js/utils/logoClipboard.js?v=20261208-theme-exports"></script>
+  <script src="js/drawing.js?v=20261208-shared-export-size"></script>
   <script>
     if (typeof window.p5 !== 'function') {
       document.getElementById('p5-container').innerHTML =

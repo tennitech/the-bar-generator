@@ -15,12 +15,12 @@ const evidence = process.env.RPI_EVIDENCE_DIR;
     if (evidence) await fs.mkdir(evidence, { recursive: true });
     const open = async () => { if (!await page.locator('#save-menu').isVisible()) await page.locator('#save-button').click(); };
     assert.equal(await page.locator('#export-size-select').inputValue(), 'large');
-    assert.equal(await page.locator('#export-size-select option:checked').textContent(), 'High resolution · Recommended');
+    assert.equal(await page.locator('#export-size-select option:checked').textContent(), 'High resolution');
     await open();
     assert.equal(await page.locator('#export-dimensions').textContent(), 'PNG · 4752 × 3121 px');
     for (const [size, width, height] of [['large', 4752, 3121], ['standard', 1160, 762]]) {
       await page.locator(`#export-size-${size}`).check();
-      assert.equal(await page.locator('#export-dimensions').textContent(), `PNG · ${width} × ${height} px`);
+      assert.equal(await page.locator('#export-dimensions').textContent(), `PNG${size === 'standard' ? ' / GIF' : ''} · ${width} × ${height} px`);
       assert.match(await page.locator('#copy-png').getAttribute('aria-label'), new RegExp(`${width} × ${height}`));
       const wait = page.waitForEvent('download'); await page.locator('#save-png').click();
       const file = await wait; const png = await fs.readFile(await file.path());
@@ -32,6 +32,8 @@ const evidence = process.env.RPI_EVIDENCE_DIR;
       assert.match(await page.locator('#export-detail').textContent(), new RegExp(`${width} × ${height} px.*[BK]B?.*Check your browser`));
     }
     await page.locator('#export-size-large').check();
+    assert.equal(await page.locator('#save-loop-gif').isDisabled(), true);
+    await page.locator('#export-size-medium').check();
     // Observe actual GIF encoder reports, not simulated time-based progress.
     await page.evaluate(() => {
       window.__exportReports = [];
@@ -48,14 +50,14 @@ const evidence = process.env.RPI_EVIDENCE_DIR;
     assert.equal(await page.locator('#export-fill').evaluate(el => getComputedStyle(el).animationName), 'none');
     if (evidence) await page.screenshot({ path: `${evidence}/${engine}-progress.png` });
     const gif = await fs.readFile(await (await gifWait).path());
-    assert.equal(gif.readUInt16LE(6), 2320); assert.equal(gif.readUInt16LE(8), 1524);
+    assert.equal(gif.readUInt16LE(6), 1856); assert.equal(gif.readUInt16LE(8), 1220);
     await page.waitForFunction(() => !logoExportUI.isBusy());
     const reports = await page.evaluate(() => __exportReports);
     assert(reports.length > 3);
     for (let i = 1; i < reports.length; i++) assert(reports[i].value >= reports[i - 1].value);
     assert.equal(reports.at(-1).value, 1);
     assert.equal(await page.locator('#export-message').textContent(), 'GIF download requested.');
-    assert.match(await page.locator('#export-detail').textContent(), /2320 × 1524 px/);
+    assert.match(await page.locator('#export-detail').textContent(), /1856 × 1220 px/);
     if (evidence) await page.screenshot({ path: `${evidence}/${engine}-complete.png` });
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('#save-menu').isVisible(), false);

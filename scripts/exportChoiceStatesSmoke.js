@@ -17,15 +17,15 @@ const evidence = process.env.RPI_EVIDENCE_DIR;
       if (large) await page.evaluate(() => { document.documentElement.dataset.editorSize = 'large'; });
       await page.locator('#save-button').click();
       const appearance = () => page.locator('.export_choice').evaluateAll(choices => choices.map(el => {
-        const style = getComputedStyle(el), input = el.querySelector('input'), rect = el.getBoundingClientRect();
-        return { id: input.id, checked: input.checked, x: rect.x, y: rect.y, width: rect.width, height: rect.height,
+        const style = getComputedStyle(el), input = el.querySelector('input');
+        return { id: input.id, checked: input.checked, x: el.offsetLeft, y: el.offsetTop, width: el.offsetWidth, height: el.offsetHeight,
           bg: style.backgroundColor, fg: style.color, borderWidth: style.borderWidth, border: style.borderColor,
           weight: getComputedStyle(el.querySelector('.export_choice-text')).fontWeight,
           radio: [getComputedStyle(input).width, getComputedStyle(input).height],
           ring: [style.outlineWidth, style.outlineOffset, style.outlineColor] };
       }));
       const before = await appearance();
-      assert.equal(before.length, 4);
+      assert.equal(before.length, 5);
       for (const row of before) {
         assert.equal(row.borderWidth, '1px');
         assert.deepEqual(row.radio, ['16px', '16px']);
@@ -39,10 +39,17 @@ const evidence = process.env.RPI_EVIDENCE_DIR;
       await page.keyboard.press('ArrowRight');
       assert.equal(await page.locator('#export-composition-bar').isChecked(), true);
       await page.keyboard.press('Tab');
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'export-include-background');
+      assert.equal(await page.locator('#save-jpg').isDisabled(), true);
+      await page.keyboard.press('Space');
+      assert.equal(await page.locator('#save-jpg').isEnabled(), true);
+      await page.keyboard.press('Space');
+      await page.keyboard.press('Tab');
       assert.equal(await page.evaluate(() => document.activeElement.id), 'export-size-large');
       await page.keyboard.press('ArrowDown');
+      await page.keyboard.press('ArrowDown');
       assert.equal(await page.locator('#export-size-standard').isChecked(), true);
-      assert.equal(await page.locator('#export-dimensions').textContent(), 'PNG · 1160 × 232 px');
+      assert.equal(await page.locator('#export-dimensions').textContent(), 'PNG / GIF · 1160 × 232 px');
       const after = await appearance();
       for (let i = 0; i < before.length; i += 1) {
         for (const prop of ['x', 'y', 'width', 'height']) assert.equal(after[i][prop], before[i][prop], `layout shifted: ${after[i].id} ${prop}`);
@@ -51,16 +58,16 @@ const evidence = process.env.RPI_EVIDENCE_DIR;
       assert.equal(after.find(row => row.id === 'export-size-standard').ring[0], '2px');
       assert.equal(after.find(row => row.id === 'export-size-standard').ring[1], '2px');
       await page.locator('#export-size-standard').hover();
-      assert.equal((await appearance()).find(row => row.id === 'export-size-standard').bg, selected[0].bg);
+      assert.equal((await appearance()).find(row => row.id === 'export-size-standard').border, selected[0].border);
       await page.keyboard.press('Tab');
       assert.equal(await page.evaluate(() => document.activeElement.id), 'save-png');
       assert.equal(await page.locator('#save-png').evaluate(el => getComputedStyle(el).outlineOffset), '2px');
       assert.equal(await page.locator('#save-menu').evaluate(el => el.scrollWidth <= el.clientWidth), true);
       assert.equal(await page.getByRole('radio', { name: 'Bar + RPI', exact: true }).count(), 1);
-      assert.equal(await page.getByRole('radio', { name: 'High resolution Recommended', exact: true }).count(), 1);
+      assert.equal(await page.getByRole('radio', { name: 'High resolution', exact: true }).count(), 1);
       // Busy jobs retain selection, block changes, and recover on cancel/finish.
       await page.evaluate(() => { window.exportChoiceTestJob = logoExportUI.begin('gif'); });
-      for (const id of ['export-composition-logo', 'export-composition-bar', 'export-size-large', 'export-size-standard', 'save-png']) {
+      for (const id of ['export-composition-logo', 'export-composition-bar', 'export-size-large', 'export-size-medium', 'export-size-standard', 'export-include-background', 'save-png', 'save-jpg']) {
         assert.equal(await page.locator(`#${id}`).isDisabled(), true);
       }
       await page.locator('#export-cancel').click();

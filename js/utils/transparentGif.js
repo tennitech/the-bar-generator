@@ -23,14 +23,14 @@
     return new Promise(resolve => { yieldQueue.push(resolve); yieldChannel.port2.postMessage(0); });
   };
 
-  function createPalette(foreground) {
+  function createPalette(foreground, background) {
     if (!Array.isArray(foreground) || foreground.length !== 3 || foreground.some(v => !Number.isInteger(v) || v < 0 || v > 255)) {
       throw new Error('GIF foreground must contain three RGB bytes.');
     }
-    const key = foreground[0] === 255 && foreground[1] === 0 && foreground[2] === 255
-      ? [0, 255, 0] : [255, 0, 255];
+    const key = background || (foreground[0] === 255 && foreground[1] === 0 && foreground[2] === 255
+      ? [0, 255, 0] : [255, 0, 255]);
     return { foreground: foreground.slice(), key, globalPalette: [...key, ...foreground],
-      transparent: (key[0] << 16) | (key[1] << 8) | key[2] };
+      transparent: background ? null : (key[0] << 16) | (key[1] << 8) | key[2] };
   }
 
   function frameTiming(periodSeconds, count) {
@@ -47,7 +47,7 @@
   }
 
   // GIF ignores RGBA alpha. Convert coverage into a unique palette key, with no
-  // white/black matte. A uniform half-coverage cut keeps straight edges straight
+  // white/black matte unless the user selected a theme background. A uniform half-coverage cut keeps straight edges straight
   // across rows and moving frames. Ordered coverage is opt-in for comparisons;
   // its spatial mask creates visible teeth on subpixel vertical/horizontal edges.
   async function preparePixels(image, palette, options = {}) {
@@ -80,6 +80,10 @@
     return image;
   }
 
+  function fitsFrameBudget({ width, height }, frameCount = 2) {
+    return width * height * 4 * Math.min(2, frameCount) <= MAX_INPUT_FRAME_BYTES;
+  }
+
   async function encode(options) {
     const { width, height, frameCount, periodSeconds, renderFrame, signal: externalSignal } = options;
     if (![width, height, frameCount].every(Number.isInteger) || width < 1 || height < 1 || width > 65535 || height > 65535 || frameCount < 2) {
@@ -90,10 +94,10 @@
     const ring = options.style === 'wave-quantum';
     if (frameCount > (ring ? RING_MAX_CAPTURE_FRAMES : MAX_CAPTURE_FRAMES)
       || periodSeconds > (ring ? RING_MAX_DURATION_SECONDS : MAX_DURATION_SECONDS)
-      || width * height * 4 * Math.min(2, frameCount) > MAX_INPUT_FRAME_BYTES) {
+      || !fitsFrameBudget({ width, height }, frameCount)) {
       throw new RangeError('GIF export exceeds the frame or memory limit. Choose Standard size or a shorter loop.');
     }
-    const palette = createPalette(options.foreground);
+    const palette = createPalette(options.foreground, options.background);
     const timing = frameTiming(periodSeconds, frameCount);
     const controller = new AbortController();
     const signal = controller.signal;
@@ -162,6 +166,6 @@
       if (externalSignal) externalSignal.removeEventListener('abort', forwardAbort);
     }
   }
-  return { createPalette, frameTiming, preparePixels, encode,
+  return { createPalette, frameTiming, preparePixels, encode, fitsFrameBudget,
     MAX_CAPTURE_FRAMES, MAX_DURATION_SECONDS, RING_MAX_CAPTURE_FRAMES, RING_MAX_DURATION_SECONDS, MAX_INPUT_FRAME_BYTES, MAX_ENCODED_BYTES };
 });

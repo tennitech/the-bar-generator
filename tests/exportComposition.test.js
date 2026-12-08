@@ -92,7 +92,7 @@ test.each(['logo', 'bar'])('GIF draws %s at the selected viewport with current c
     expect(calls).toContainEqual(['rect', 0, 132.4885, 250, 18]);
     expect(calls.some(([name]) => name === 'fillRect')).toBe(true);
   }
-  expect(canvas).toMatchObject({ width: 2320, height: composition === 'bar' ? 464 : 1524 });
+  expect(canvas).toMatchObject({ width: 4752, height: composition === 'bar' ? 951 : 3121 });
   renderer.release(); expect(canvas).toMatchObject({ width: 0, height: 0 });
 });
 
@@ -149,7 +149,7 @@ test.each(['ticker', 'waveform'])('%s bar-only GIF remains offered and uses the 
   vm.runInContext(main.slice(main.indexOf('function updateLoopingGifSaveOption('), main.indexOf('function syncSidebarToggleState(')), r);
   r.updateLoopingGifSaveOption(); expect(r.saveLoopGifButton.hidden).toBe(false);
   const blob = new Blob(['codec payload'], { type: 'image/gif' });
-  r.transparentGifUtils = { encode: jest.fn(async request => {
+  r.transparentGifUtils = { ...require('../js/utils/transparentGif'), encode: jest.fn(async request => {
     expect(request).toMatchObject({ width: 1160, height: 232, foreground: [0, 0, 0] });
     expect(request.frameCount).toBeGreaterThan(1);
     request.renderFrame(0, 0); request.renderFrame(1, 0.5);

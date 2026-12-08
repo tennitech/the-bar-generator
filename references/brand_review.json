@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "reviewedOn": "2026-12-08",
-  "reviewer": "OpenAI GPT-6 via Codex desktop; implementation and self-review",
+  "reviewer": "OpenAI GPT-6 via Codex, implementation and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "99c1a7cb487e221fe7d93bca3e5e423dcc3d0103e779fc1d0349929cdc2020c0",
+  "changeFingerprint": "034a48ca3bbb7719798a53fdeac1ddd5186c7ae6447c6f244126e491d84e8bb1",
   "areas": {
     "foundations": {
       "status": "reviewed",
-      "rationale": "One explicit launcher link connects the generator workspace to its bar-selection page.",
+      "rationale": "The export controls expose the actual composition, theme pairing and resulting raster dimensions.",
       "sources": [
         "home",
         "about-our-brand",
@@ -16,7 +16,7 @@
     },
     "copy": {
       "status": "reviewed",
-      "rationale": "Back to launcher identifies the destination in plain language.",
+      "rationale": "Size covers the raster formats and disabled JPG/GIF actions explain their prerequisites.",
       "sources": [
         "naming-conventions",
         "voice-tone"
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "A native link uses existing header control tokens, a 44 CSS px target and visible keyboard focus. It replaces both header marks and retains the nearby controls.",
+      "rationale": "Compact official silhouette previews, neutral radio selection, a single background checkbox, and dashed borders for unavailable export actions. The native controls preserve focus and keyboard behavior.",
       "sources": [
         "design-principles",
         "color",
@@ -34,7 +34,7 @@
     },
     "bar-and-exports": {
       "status": "reviewed",
-      "rationale": "The duplicate live header renderer is retired. Main preview, export chooser, intro and downloadable artwork retain the shared vector geometry.",
+      "rationale": "Fixed artwork geometry, timing and palette are reused. PNG, JPG and GIF share exact raster dimensions. GIF exceeds its budget only when the action is unavailable at the selected size.",
       "sources": [
         "logo-system",
         "the-bar",
@@ -44,17 +44,17 @@
     },
     "media": {
       "status": "not-applicable",
-      "rationale": "The visible header stops showing artwork. Media assets and their treatment in the workspace and exports are preserved.",
+      "rationale": "The feature adds no media asset or special brand application. Existing GIF loops are assessed in bar-and-exports.",
       "sources": []
     },
     "assets-and-approvals": {
       "status": "not-applicable",
-      "rationale": "The new navigation link uses text and a typographic arrow. It adds no artwork, asset file, license or institutional lockup.",
+      "rationale": "No new source asset, bundled file, permission or official logo-library entry is involved.",
       "sources": []
     },
     "governance": {
       "status": "not-applicable",
-      "rationale": "Project status describes the navigation change. Brand sources, requirements and validation code remain untouched.",
+      "rationale": "Official source captures, policy, and enforcement are outside the change scope. This file records the implementation review.",
       "sources": []
     }
   },
@@ -72,38 +72,43 @@
       "B09",
       "B10"
     ],
-    "disposition": "Existing approval and asset boundaries remain open. The generator header removal does not broaden an artwork permission."
+    "disposition": "A theme matte frames existing artwork. The change adds no pattern, logo pairing, asset or permission and resolves no existing conflict."
   },
   "requiresFormalApproval": false,
-  "approvalStatus": "not-required-for-launcher-link",
-  "approvalRationale": "The change withdraws the duplicate header mark and uses an ordinary navigation link. It adds no institutional artwork, palette or scientific encoding.",
-  "approvalEvidence": "No formal institutional approval claimed.",
-  "publicationScope": "Owner-authorized release of generator header navigation to GitHub Pages.",
+  "approvalStatus": "no-new-formal-approval-required-for-export-control",
+  "approvalRationale": "The control packages existing theme pairs and official geometry. Existing artwork approval boundaries continue to apply.",
+  "approvalEvidence": "Owner requested theme backgrounds and proportional padding in the implementation chat. No institutional approval claimed.",
+  "publicationScope": "Generator export controls, tests and project references for GitHub issue #239.",
   "checks": [
     {
-      "name": "preview-export-parity",
+      "name": "brand-policy",
       "result": "passed",
-      "evidence": "Chromium compared the baseline and feature at the same viewport and resting state. The generated canvas data, SVG source and encoded PNG bytes matched for Solid, Ruler, Ticker, Waveform and Ring Wavefunction. GIF timing code was unchanged."
-    },
-    {
-      "name": "rendered-ui",
-      "result": "passed",
-      "evidence": "Chromium and Playwright WebKit rendered generator routes from 320 to 1440 CSS px and verified a single Back to launcher link, keyboard focus and Enter, emulated touch, return to the marquee and browser Back. Light, dark and Artemis header states were exercised. The desktop screenshot was visually inspected. Existing theme tokens supply foreground and background contrast. The Chromium layout suite passed 48 cases. Both browser suites exercised launcher navigation and preserved the generator intro in six layout and theme cases each. Chromium also verified Ticker and Waveform preview cadence and motion controls. The WebKit mobile theme suite passed portrait and landscape, and Chromium verified navigation under a GitHub Pages-style repository prefix. The phone screenshot was visually inspected."
-    },
-    {
-      "name": "user acceptance",
-      "result": "passed",
-      "evidence": "The owner recognized the Back to launcher button and then explicitly requested release of all work from this chat, including launcher preview b50fe5e. Keyboard, touch and export behavior were verified by automated browser checks."
+      "evidence": "Checked the archived sources and final changed-file fingerprint with the brand guard."
     },
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "All 1277 tests passed in 106 suites. The Artemis frame test now checks the main drawing call after the requested header renderer removal."
+      "evidence": "Full Jest suite passed on Node.js 22.16.0."
     },
     {
-      "name": "brand-policy",
+      "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Current diff and source-manifest integrity verified."
+      "evidence": "Chromium checked the shared Size selector, keyboard focus, forced colors, disabled GIF recovery, and compact and desktop layouts. Inspected the 390 px Medium menu."
+    },
+    {
+      "name": "preview-export-parity",
+      "result": "passed",
+      "evidence": "Chromium downloaded Waveform Medium full-logo GIF at the displayed 1856 \u00d7 1220 px. Ticker downloaded and decoded Medium themed JPG/PNG and bar-only JPG/GIF plus transparent PNG. Earlier WebKit runs verified theme colors and both compositions before the shared size change."
+    },
+    {
+      "name": "clipboard",
+      "result": "passed",
+      "evidence": "Chromium isolated native clipboard verified themed PNG size and exact red corner along with transparent PNG and native SVG MIME/geometry and browser paste regressions."
+    },
+    {
+      "name": "user-acceptance",
+      "result": "pending",
+      "evidence": "Preview available for the owner to test. Exact destination-app clipboard behavior and print placement were not tested."
     }
   ]
 }

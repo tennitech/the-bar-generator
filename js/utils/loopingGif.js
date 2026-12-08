@@ -293,13 +293,10 @@
   function getRingGifExportPolicy(values = {}, options = {}) {
     const model = getQuantumModel();
     const periodSeconds = model.PERIOD_SECONDS / model.normalizeSpeed(values.quantumSpeed ?? 1);
-    const requestedSize = options.size === 'standard' ? 'standard' : 'large';
-    const useStandard = options.composition !== 'bar' && requestedSize === 'large' && periodSeconds > 60;
-    return {
-      periodSeconds, supported: periodSeconds <= 120,
-      requestedSize, size: useStandard ? 'standard' : requestedSize,
-      note: useStandard ? 'Smaller file for a full-logo loop longer than one minute.' : ''
-    };
+    const size = options.size === 'standard' || options.size === 'medium' ? options.size : 'large';
+    const note = periodSeconds > 60 && options.composition !== 'bar' && size !== 'standard'
+      ? 'Choose Smaller file for a full-logo loop longer than one minute.' : '';
+    return { periodSeconds, supported: periodSeconds <= 120, requestedSize: size, size, note };
   }
 
   function getLoopingAnimationState(style, values = {}, options = {}) {

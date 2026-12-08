@@ -2,9 +2,10 @@
   let active = null, nextId = 0, lastProgressAt = 0, selectedComposition = 'logo';
   let lastContext = null, designRevision = 0, creditsContext = false;
   const byId = id => document.getElementById(id);
-  const controls = () => ['save-png', 'save-svg', 'save-loop-gif', 'export-size-select', 'export-size-large', 'export-size-standard', 'copy-svg', 'copy-png', 'export-composition-logo', 'export-composition-bar'].map(byId).filter(Boolean);
+  const controls = () => ['save-png', 'save-jpg', 'save-svg', 'save-loop-gif', 'export-size-select', 'export-size-large', 'export-size-medium', 'export-size-standard', 'copy-svg', 'copy-png', 'export-composition-logo', 'export-composition-bar', 'export-include-background'].map(byId).filter(Boolean);
   const text = (id, value) => { const element = byId(id); if (element) element.textContent = value; };
-  function size() { return byId('export-size-select')?.value === 'standard' ? 'standard' : 'large'; }
+  function size() { const value = byId('export-size-select')?.value; return value === 'standard' || value === 'medium' ? value : 'large'; }
+  function includeBackground() { return Boolean(byId('export-include-background')?.checked); }
   function composition() { return selectedComposition; }
   function pixelSize(dimensions) { return `${dimensions.width} × ${dimensions.height} px`; }
   function fileSize(bytes) {
@@ -13,7 +14,7 @@
   }
   function contextKey() {
     const style = byId('style-select')?.value || '';
-    return JSON.stringify([creditsContext, style, byId('color-mode-select')?.value || '', size(), composition(),
+    return JSON.stringify([creditsContext, style, byId('color-mode-select')?.value || '', size(), composition(), includeBackground(),
       style === 'wave-quantum' ? byId('quantum-speed-slider')?.value :
         ['well-modes', 'rabi'].includes(style) ? byId(`${style === 'well-modes' ? 'well' : 'rabi'}-speed-slider`)?.value : '', designRevision]);
   }
@@ -46,26 +47,46 @@
       const option = byId(`export-composition-${value}`);
       if (option) option.checked = composition() === value;
     }
-    for (const value of ['large', 'standard']) {
+    for (const value of ['large', 'medium', 'standard']) {
       const option = byId(`export-size-${value}`);
       if (option) option.checked = size() === value;
     }
     if (byId('export-settings')) byId('export-settings').hidden = credits;
     if (byId('export-host-note')) byId('export-host-note').hidden = credits || !root.embedSupport?.isEmbedded();
+    let gifBlocker = '';
     if (!credits && root.RPI_LOGO_GEOMETRY && root.logoExportOptions) {
-      const dimensions = root.logoExportOptions.dimensions(size(), root.RPI_LOGO_GEOMETRY, composition());
-      text('export-dimensions', `PNG · ${pixelSize(dimensions)}`);
-      for (const format of ['png', 'svg', 'gif']) {
+      const geometry = root.RPI_LOGO_GEOMETRY;
+      const themed = includeBackground();
+      const scheme = root.themeModeUtils?.COLOR_SCHEMES?.[byId('color-mode-select')?.value];
+      for (const value of ['logo', 'bar']) {
+        const diagram = byId(`export-composition-preview-${value}`);
+        if (!diagram) continue;
+        const frame = root.logoExportOptions.viewport(geometry, value, themed);
+        diagram.setAttribute('viewBox', `${frame.x} ${frame.y} ${frame.width} ${frame.height}`);
+        const matte = diagram.querySelector('[data-export-diagram-background]');
+        if (matte && scheme) {
+          for (const [key, value] of Object.entries(frame)) matte.setAttribute(key, value);
+          matte.setAttribute('fill', themed ? scheme.bg : 'none');
+        }
+        diagram.style.color = themed && scheme ? scheme.fg : '';
+      }
+      const dimensions = root.logoExportOptions.dimensions(size(), geometry, composition(), 'png', themed);
+
+      for (const format of ['png', 'jpg', 'svg', 'gif']) {
         const button = byId(format === 'gif' ? 'save-loop-gif' : `save-${format}`);
         const label = `Download ${format.toUpperCase()}`;
         let description = format === 'svg' ? 'Scalable vector'
-          : format === 'png' ? 'Transparent image' : 'Looping animation';
-        let actionDimensions = root.logoExportOptions.dimensions(size(), root.RPI_LOGO_GEOMETRY, composition(), format);
+          : format === 'png' ? (themed ? 'Lossless image' : 'Transparent image')
+            : format === 'jpg' ? (themed ? 'Compressed image' : 'Requires theme background') : 'Looping animation';
+        if (format === 'gif' && root.transparentGifUtils?.fitsFrameBudget?.(dimensions) === false) {
+          gifBlocker = 'Choose Medium or Smaller file for GIF';
+        }
         if (format === 'gif' && byId('style-select')?.value === 'wave-quantum' && root.loopingGifUtils?.getRingGifExportPolicy) {
           const policy = root.loopingGifUtils.getRingGifExportPolicy({ quantumSpeed: byId('quantum-speed-slider')?.value ?? 1 }, { size: size(), composition: composition() });
-          actionDimensions = root.logoExportOptions.dimensions(policy.size, root.RPI_LOGO_GEOMETRY, composition(), 'gif');
+          if (!policy.supported) gifBlocker = 'Set SPEED to 1× or higher for GIF';
+          else if (policy.note) gifBlocker = 'Choose Smaller file for this long loop';
           description = policy.supported
-            ? `${Number(policy.periodSeconds.toFixed(1))} s loop · up to 50 fps${policy.note ? ' · Smaller file for long loop' : ''}`
+            ? `${Number(policy.periodSeconds.toFixed(1))} s loop · up to 50 fps`
             : 'Set SPEED to 1× or higher for GIF';
         }
         if (format === 'gif' && ['well-modes', 'rabi'].includes(byId('style-select')?.value)) {
@@ -74,10 +95,17 @@
           description = `${Number((8 / speed).toFixed(1))} s loop · up to 50 fps`;
         }
         if (!button) continue;
+        const unavailable = format === 'gif' && gifBlocker;
+        const detail = unavailable || description;
+        const pixels = format === 'svg' || unavailable ? '' : `, ${pixelSize(dimensions)}`;
         button.querySelector('.option-label').textContent = format.toUpperCase();
-        button.querySelector('.option-desc').textContent = format === 'gif' ? `${pixelSize(actionDimensions)} · ${description}` : description;
-        button.setAttribute('aria-label', `${label}: ${root.logoExportOptions.compositionLabel(composition())}, ${description}${format === 'svg' ? '' : `, ${pixelSize(actionDimensions)}`}`);
+        button.querySelector('.option-desc').textContent = detail;
+        button.setAttribute('aria-label', `${label}: ${root.logoExportOptions.compositionLabel(composition())}, ${detail}${pixels}`);
       }
+      const formats = ['PNG'];
+      if (themed) formats.push('JPG');
+      if (!gifBlocker && byId('save-loop-gif')?.hidden === false) formats.push('GIF');
+      text('export-dimensions', `${formats.join(' / ')} · ${pixelSize(dimensions)}`);
     }
     root.logoClipboard?.sync(credits);
     const blocker = credits ? '' : root.NucleotidePattern?.exportBlocker(document) || '';
@@ -94,9 +122,12 @@
       explanation.textContent = blocker;
       if (!blocker) explanation.hidden = true;
     }
-    for (const id of ['save-png', 'save-svg', 'save-loop-gif']) {
+    for (const id of ['save-png', 'save-jpg', 'save-svg', 'save-loop-gif']) {
       const button = byId(id);
-      if (button) { button.disabled = Boolean(active || blocker); button.setAttribute('aria-disabled', String(button.disabled)); }
+      if (button) {
+        button.disabled = Boolean(active || blocker || (id === 'save-jpg' && !includeBackground()) || (id === 'save-loop-gif' && gifBlocker));
+        button.setAttribute('aria-disabled', String(button.disabled));
+      }
     }
   }
   // Keep the unavailable trigger focusable so pointer, keyboard and touch users
@@ -145,7 +176,7 @@
     job.sourceLabel = `${family ? `${family} ` : ''}${job.format.toUpperCase()}`;
     job.dimensions = job.format === 'svg' ? 'Scalable vector' : pixelSize(snapshot.dimensions);
     job.compositionLabel = snapshot.composition && root.logoExportOptions?.compositionLabel(snapshot.composition);
-    text('export-detail', `${job.compositionLabel ? `${job.compositionLabel} · ` : ''}${job.dimensions} · transparent background${snapshot.gifPolicy?.note ? ` · ${snapshot.gifPolicy.note}` : ''}`);
+    text('export-detail', `${job.compositionLabel ? `${job.compositionLabel} · ` : ''}${job.dimensions} · ${snapshot.background ? 'theme background' : 'transparent background'}${snapshot.gifPolicy?.note ? ` · ${snapshot.gifPolicy.note}` : ''}`);
   }
   function report(job, progress) {
     if (active !== job || job.controller.signal.aborted || !Number.isFinite(progress.total) || progress.total <= 0) return;
@@ -240,15 +271,9 @@
       const diagram = byId(`export-composition-preview-${value}`);
       const geometry = root.RPI_LOGO_GEOMETRY;
       if (diagram && geometry && root.logoExportOptions) {
-        const frame = root.logoExportOptions.viewport(geometry, value);
-        diagram.setAttribute('viewBox', `${frame.x} ${frame.y} ${frame.width} ${frame.height}`);
-        // Unequal dash/gap lengths and a slight phase shift keep these small
-        // construction guides calm; none of these styles reach exported artwork.
-        const outline = 'fill="none" stroke="currentColor" stroke-width="0.9" stroke-dasharray="4.5 2.5" stroke-dashoffset="1.25" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"';
-        const letters = value === 'bar' ? '' : Object.values(geometry.paths)
-          .map(path => `<path d="${path}" ${outline}/>`).join('');
-        const bar = `<path d="${geometry.barPath}" ${outline}/>`;
-        diagram.innerHTML = letters + bar;
+        const designPaths = value === 'bar' ? [geometry.barPath] : [...Object.values(geometry.paths), geometry.barPath];
+        const art = designPaths.map(path => `<path d="${path}" fill="currentColor"/>`).join('');
+        diagram.innerHTML = '<rect data-export-diagram-background/>' + art;
       }
       byId(`export-composition-${value}`)?.addEventListener('change', event => {
         if (!event.target.checked || active) return;
@@ -256,13 +281,15 @@
         sync(false);
       });
     }
-    for (const value of ['large', 'standard']) {
+    for (const value of ['large', 'medium', 'standard']) {
       byId(`export-size-${value}`)?.addEventListener('change', event => {
         if (!event.target.checked || active) return;
         byId('export-size-select').value = value;
         sync(false);
       });
     }
+    byId('export-include-background')?.addEventListener('change', () => sync(false));
+    byId('save-jpg')?.addEventListener('click', () => runLogoExport('jpg'));
     byId('export-size-select')?.addEventListener('change', () => sync(false));
     byId('export-cancel')?.addEventListener('click', () => {
       if (!active || active.controller.signal.aborted) return;
@@ -287,7 +314,7 @@
     byId('save-button')?.addEventListener('keydown', dismiss);
     sync(false);
   }
-  root.logoExportUI = { size, composition, sync, explainBlocked, begin, describe, report, message, ready, finish, isBusy: () => !!active };
+  root.logoExportUI = { size, composition, includeBackground, sync, explainBlocked, begin, describe, report, message, ready, finish, isBusy: () => !!active };
   if (typeof document !== 'undefined') {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
     else init();
