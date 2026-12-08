@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-08",
   "reviewer": "OpenAI GPT-6 via Codex desktop; implementation and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "88bc19dfed93b0500763f6e1139ecdac70a4d5e50d9e3a82972e4155ca2274fb",
+  "changeFingerprint": "f8dd962ec3945a30595d2c86bff793ac16e6f4aa8ccfbe4904c37a7648026258",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "The card aligns with the visible artwork width and fits in the gap between rows. It reveals on hover and supports tap, keyboard selection, Escape, focus indication, and reduced motion.",
+      "rationale": "The 28 CSS px folder tab fits in the gap beside the sample at reference scale, uses one line of type and leaves neighboring bars at 72% opacity while highlighted. Hover, tap, keyboard access, visible focus and reduced motion are preserved.",
       "sources": [
         "design-principles",
         "color",
@@ -88,12 +88,12 @@
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Chromium and Playwright WebKit validated hover and touch, exact bar-width alignment within the viewport, no overlap with the adjacent artwork, placement below the top row, pointer travel between the bar and card, pinned lane, Escape, keyboard focus restoration and reduced motion. The native card link preserved the exact sample variant. Chromium covered touch drag and flick; both engines checked mouse drag and navigation. Desktop and phone captures were visually checked. White and brand gray text were checked against the black panel. Physical devices and screen readers were not tested."
+      "evidence": "Chromium and Playwright WebKit validated hover and touch, exact bar-width alignment within the viewport, no overlap with the adjacent artwork, placement below the top row, pointer travel between the bar and card, pinned lane, Escape, keyboard focus restoration and reduced motion. The native card link preserved the exact sample variant. Chromium covered touch drag and flick; both engines checked mouse drag and navigation. Desktop and phone captures were visually checked. White and brand gray text were checked against the black panel. Physical devices and screen readers were not tested. Follow-up Chromium and WebKit checks on both routes confirmed the 28 px profile, folder contour, 72% neighbor opacity, width alignment, reduced-motion behavior and no overlap. The desktop crop was visually inspected."
     },
     {
       "name": "user acceptance",
       "result": "pending",
-      "evidence": "The updated between-row hover card is ready for local review."
+      "evidence": "The shallow folder-card revision is ready for local review."
     },
     {
       "name": "unit-tests",

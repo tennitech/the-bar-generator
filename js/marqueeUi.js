@@ -316,7 +316,8 @@ function createMarqueeFocusFade(stage) {
       || stage.querySelector('.bar_asset_wrap:focus-visible')
       || (hover?.matches === false ? null : pointer);
     active = selected && stage.contains(selected) ? selected : null;
-    field.target = active ? 0.2 : 1;
+    const inactiveOpacity = stage.hasAttribute?.('data-marquee-details') ? 0.72 : 0.2;
+    field.target = active ? inactiveOpacity : 1;
     for (const [asset, motion] of highlights) motion.target = asset === active ? 1 : field.target;
     if (active && (!highlights.has(active) || highlights.get(active).value < field.value)) {
       // Re-enter from the actual displayed (max) brightness, not a stale local
@@ -830,6 +831,7 @@ function bindMarqueeDetails(stage, rowStates) {
 
   stage.tabIndex = 0;
   stage.setAttribute('role', 'group');
+  stage.setAttribute('data-marquee-details', '');
   stage.setAttribute('aria-label', 'Browse bar designs');
   stage.setAttribute('aria-describedby', 'marquee-browse-instructions marquee-motion-description');
   panel.hidden = false;
@@ -871,7 +873,7 @@ function bindMarqueeDetails(stage, rowStates) {
     panel.style.top = `${useAbove ? artwork.top - gap - height : artwork.bottom + gap}px`;
     panel.style.width = `${width}px`;
     panel.style.height = `${height}px`;
-    panel.dataset.compact = String(width < 170 || height < 36);
+    panel.dataset.compact = String(width < 256);
   }
 
   function open(asset, focus = false) {
