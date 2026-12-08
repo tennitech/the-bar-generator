@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "reviewedOn": "2026-12-08",
-  "reviewer": "OpenAI GPT-6 via Codex; implementation, testing and self-review",
+  "reviewer": "OpenAI GPT-6 via Codex desktop; implementation and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "9b77bccc57b662ba356890ec3fee7a5824a10a6016031bc54a6a1b29f666b5d4",
+  "changeFingerprint": "99c1a7cb487e221fe7d93bca3e5e423dcc3d0103e779fc1d0349929cdc2020c0",
   "areas": {
     "foundations": {
       "status": "reviewed",
-      "rationale": "Runway explains the concrete inspiration for the supplied bar.",
+      "rationale": "One explicit launcher link connects the generator workspace to its bar-selection page.",
       "sources": [
         "home",
         "about-our-brand",
@@ -16,7 +16,7 @@
     },
     "copy": {
       "status": "reviewed",
-      "rationale": "The owner-supplied sentence credits the RPI Flying Club by name and links to its website.",
+      "rationale": "Back to launcher identifies the destination in plain language.",
       "sources": [
         "naming-conventions",
         "voice-tone"
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "Both closed dropdowns inherit the shared arrow inset. The About link uses the existing underlined link and visible focus treatment.",
+      "rationale": "A native link uses existing header control tokens, a 44 CSS px target and visible keyboard focus. It replaces both header marks and retains the nearby controls.",
       "sources": [
         "design-principles",
         "color",
@@ -34,7 +34,7 @@
     },
     "bar-and-exports": {
       "status": "reviewed",
-      "rationale": "Reviewed the club-bar context and existing fixed artwork. The changes affect the control inset and description DOM only, with no drawing or export code changes.",
+      "rationale": "The duplicate live header renderer is retired. Main preview, export chooser, intro and downloadable artwork retain the shared vector geometry.",
       "sources": [
         "logo-system",
         "the-bar",
@@ -44,17 +44,17 @@
     },
     "media": {
       "status": "not-applicable",
-      "rationale": "No media changes.",
+      "rationale": "The visible header stops showing artwork. Media assets and their treatment in the workspace and exports are preserved.",
       "sources": []
     },
     "assets-and-approvals": {
       "status": "not-applicable",
-      "rationale": "No artwork, fonts, or license changes. The link credits the club and conveys no approval or redistribution rights.",
+      "rationale": "The new navigation link uses text and a typographic arrow. It adds no artwork, asset file, license or institutional lockup.",
       "sources": []
     },
     "governance": {
       "status": "not-applicable",
-      "rationale": "No brand policy, archived evidence, or validation rules changed.",
+      "rationale": "Project status describes the navigation change. Brand sources, requirements and validation code remain untouched.",
       "sources": []
     }
   },
@@ -72,33 +72,38 @@
       "B09",
       "B10"
     ],
-    "disposition": "Existing conflicts remain open, including B10 on club and institutional approvals. The copy credits the club and makes no approval claim."
+    "disposition": "Existing approval and asset boundaries remain open. The generator header removal does not broaden an artwork permission."
   },
   "requiresFormalApproval": false,
-  "approvalStatus": "not-required-for-description-and-control-alignment",
-  "approvalRationale": "The owner supplied the description and website. No new club identity or artwork is introduced.",
+  "approvalStatus": "not-required-for-launcher-link",
+  "approvalRationale": "The change withdraws the duplicate header mark and uses an ordinary navigation link. It adds no institutional artwork, palette or scientific encoding.",
   "approvalEvidence": "No formal institutional approval claimed.",
-  "publicationScope": "Generator dropdown alignment and Runway About copy and club website link.",
+  "publicationScope": "Owner-authorized release of generator header navigation to GitHub Pages.",
   "checks": [
     {
-      "name": "brand-policy",
+      "name": "preview-export-parity",
       "result": "passed",
-      "evidence": "Source integrity and final changed-file fingerprint verified with npm run check:brand."
-    },
-    {
-      "name": "unit-tests",
-      "result": "passed",
-      "evidence": "1,287 tests passed across 106 suites on Node.js 22.23.0."
+      "evidence": "Chromium compared the baseline and feature at the same viewport and resting state. The generated canvas data, SVG source and encoded PNG bytes matched for Solid, Ruler, Ticker, Waveform and Ring Wavefunction. GIF timing code was unchanged."
     },
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Chromium and WebKit at desktop and emulated iPhone widths confirmed matching dropdown insets, the Runway text, and link activation with Enter. Chromium verified Tab focus and the desktop Gray on Black screenshot was visually inspected."
+      "evidence": "Chromium and Playwright WebKit rendered generator routes from 320 to 1440 CSS px and verified a single Back to launcher link, keyboard focus and Enter, emulated touch, return to the marquee and browser Back. Light, dark and Artemis header states were exercised. The desktop screenshot was visually inspected. Existing theme tokens supply foreground and background contrast. The Chromium layout suite passed 48 cases. Both browser suites exercised launcher navigation and preserved the generator intro in six layout and theme cases each. Chromium also verified Ticker and Waveform preview cadence and motion controls. The WebKit mobile theme suite passed portrait and landscape, and Chromium verified navigation under a GitHub Pages-style repository prefix. The phone screenshot was visually inspected."
     },
     {
-      "name": "preview-export-parity",
-      "result": "not-applicable",
-      "evidence": "Only the control inset and About DOM changed. The renderer, geometry, artwork, and export paths are unchanged."
+      "name": "user acceptance",
+      "result": "passed",
+      "evidence": "The owner recognized the Back to launcher button and then explicitly requested release of all work from this chat, including launcher preview b50fe5e. Keyboard, touch and export behavior were verified by automated browser checks."
+    },
+    {
+      "name": "unit-tests",
+      "result": "passed",
+      "evidence": "All 1277 tests passed in 106 suites. The Artemis frame test now checks the main drawing call after the requested header renderer removal."
+    },
+    {
+      "name": "brand-policy",
+      "result": "passed",
+      "evidence": "Current diff and source-manifest integrity verified."
     }
   ]
 }

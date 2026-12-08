@@ -10,7 +10,6 @@ const LOGO_VERTICAL_OFFSET = -REFERENCE_TOTAL_HEIGHT / 2;
 // Global variables
 let styleSelect;
 let colorModeSelect;
-let headerLogoPreview;
 let headerLogoAnimationLoadPromise = null;
 let headerLogoAnimationControllerPromise = null;
 let binaryInput;
@@ -511,15 +510,6 @@ let responsiveLayoutAnimationDeadline = 0;
 let isPanDragging = false;
 let isPanningMode = false;
 let isAnimated = false;
-let lastHeaderPreviewMarkup = '';
-let headerMotionSurface = null;
-let headerMotionCanvas = null;
-let headerMotionContext = null;
-let headerMotionColorMode = null;
-let headerMotionColor = null;
-let headerLetterPaths = null;
-let headerMotionPixelWidth = 0;
-let headerMotionPixelRatio = 0;
 let liveMotionPhase = 0;
 const RESPONSIVE_CANVAS_RESIZE_SETTLE_MS = 120;
 const WAVEFORM_RENDER_MIN_POINTS = 240;
@@ -1851,7 +1841,6 @@ function syncResponsiveLayoutMode() {
     appSidebar.classList.toggle('sidebar-collapsed', desktopSidebarWasCollapsed);
   }
 
-  headerMotionColorMode = null;
   lastCompactLayoutState = isCompactLayout;
   return true;
 }
@@ -2234,14 +2223,7 @@ function setup() {
   updatePanTouchAction();
   appSidebar = document.getElementById('app-sidebar');
   sidebarScroll = document.getElementById('sidebar-scroll');
-  headerLogoPreview = document.getElementById('header-logo-preview');
   setupHeaderLogoAnimationTrigger();
-  document.addEventListener('transitionend', event => {
-    if (event.propertyName === 'color' && (event.target === document.body
-      || event.target === headerLogoPreview || event.target === headerLogoPreview.closest('.app-header'))) {
-      updateHeaderBrandPreview();
-    }
-  });
   mobileMenuToggle = document.getElementById('mobile-menu-toggle');
   styleSelectLabel = document.getElementById('style-select-label');
   colorModeSelectLabel = document.getElementById('color-mode-select-label');
@@ -3024,7 +3006,6 @@ function setup() {
   setupCustomDropdowns();
   syncLunarColorOptionAvailability();
   syncAllCustomSelects();
-  updateHeaderBrandPreview(true);
 
   setupLunarSplashdownCounter();
   setupShareLinks();
@@ -3663,7 +3644,6 @@ function handleStyleChange() {
       .then(() => {
         if (styleSelect && styleSelect.value === 'lunar') {
           requestUpdate();
-          updateHeaderBrandPreview(true);
         }
       })
       .catch(error => {
@@ -4068,90 +4048,6 @@ function buildHeaderLogoAnimationState() {
   };
 }
 
-// Keep the moving header mark on the same frame and phase as the main canvas.
-// Reuse its canvas and paths instead of replacing a full SVG tree every frame.
-function renderHeaderMotionPreview() {
-  if (!headerMotionSurface || headerMotionSurface.stage.parentNode !== headerLogoPreview) {
-    headerMotionSurface = window.HeaderMotionSurface.create(headerLogoPreview, {
-      width: REFERENCE_WIDTH, height: REFERENCE_TOTAL_HEIGHT,
-      barY: REFERENCE_BAR_Y, barHeight: REFERENCE_BAR_HEIGHT,
-      paths: [paths.r, paths.p, paths.i]
-    });
-    headerMotionCanvas = headerMotionSurface.canvas;
-    headerMotionContext = headerMotionSurface.context;
-    headerMotionColorMode = null;
-    headerMotionPixelWidth = 0;
-    lastHeaderPreviewMarkup = '';
-  }
-  const pixelRatio = window.devicePixelRatio || 1;
-  if (!headerMotionPixelWidth || headerMotionPixelRatio !== pixelRatio) {
-    const rect = headerLogoPreview.getBoundingClientRect();
-    headerMotionSurface.resize(rect.width, rect.height, pixelRatio);
-    headerMotionPixelWidth = rect.width * pixelRatio;
-    headerMotionPixelRatio = pixelRatio;
-  }
-  const ctx = headerMotionSurface.begin();
-  // The vector inherits live CSS color; do not cache an intermediate theme color
-  // in the raster bar while a header/body color transition is running.
-  headerMotionColor = getComputedStyle(headerLogoPreview).color;
-  headerMotionColorMode = currentColorMode;
-  ctx.fillStyle = headerMotionColor;
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(0, 0, REFERENCE_WIDTH, REFERENCE_BAR_HEIGHT);
-  ctx.clip();
-  const style = getCurrentMotionStyle();
-  const state = getCurrentLoopAnimationState();
-  const values = getLoopRuntimeValues();
-  if ([22, 26, 27].includes(currentShader)) {
-    const geometry = (currentShader === 22 ? createWaveQuantumPatternGeometry : createQuantumStudyPatternGeometry)({ currentShader,
-      barStartX: 0, barY: 0, exactBarWidth: REFERENCE_WIDTH, barHeight: REFERENCE_BAR_HEIGHT,
-      ...window.quantumStudyControls.values(),
-      ...window.quantumControls.values()
-    });
-    for (const polygon of geometry.polygons) {
-      ctx.beginPath();
-      polygon.forEach((point, index) => index ? ctx.lineTo(point.x, point.y) : ctx.moveTo(point.x, point.y));
-      ctx.closePath();
-      ctx.fill();
-    }
-  } else if (style === 'ticker') {
-    const geometry = createBoundedTickGeometry({ shader: 2,
-      ...values, barStartX: 0, barY: 0, exactBarWidth: REFERENCE_WIDTH,
-      barHeight: REFERENCE_BAR_HEIGHT, loopOffsetX: state.loopOffsetX
-    });
-    geometry.rects.forEach(rect => ctx.fillRect(rect.x, rect.y, rect.width, rect.height));
-  } else if (style === 'waveform') {
-    const geometry = getLiveWaveformGeometry(0, 0, REFERENCE_WIDTH,
-      REFERENCE_BAR_HEIGHT, state.timeSeconds);
-    ctx.beginPath();
-    geometry.polygon.forEach((point, index) =>
-      index ? ctx.lineTo(point.x, point.y) : ctx.moveTo(point.x, point.y));
-    ctx.closePath();
-    ctx.fill();
-
-  }
-  ctx.restore();
-  headerMotionSurface.commit();
-}
-
-function updateHeaderBrandPreview(force = false) {
-  if (!headerLogoPreview) return;
-
-  if (styleSupportsMotion(getCurrentMotionStyle()) || [22, 26, 27].includes(currentShader)) {
-    renderHeaderMotionPreview();
-    return;
-  }
-  headerMotionSurface = null;
-  headerMotionCanvas = null;
-  headerMotionContext = null;
-  const markup = buildHeaderPreviewSVG();
-  if (!force && markup === lastHeaderPreviewMarkup && headerLogoPreview.querySelector('svg')) return;
-
-  headerLogoPreview.innerHTML = markup;
-  lastHeaderPreviewMarkup = markup;
-}
-
 function loadExternalScriptOnce(src, isReady = () => true) {
   const normalizedSrc = String(src || '').trim();
   if (!normalizedSrc) {
@@ -4209,8 +4105,7 @@ async function ensureHeaderLogoAnimationController() {
       getReturnFocus: () => [headerLogoAnimationReturnFocus,
         document.getElementById('sidebar-more-toggle'),
         document.getElementById('ascii-intro-trigger'),
-        document.getElementById('brand-title'),
-        document.getElementById('header-logo-preview')]
+        document.getElementById('brand-title')]
         .find(element => {
           if (!element || !element.isConnected || element.disabled || !element.getClientRects().length
             || getComputedStyle(element).visibility === 'hidden') return false;
@@ -4272,7 +4167,6 @@ function setupHeaderLogoAnimationTrigger() {
 
 function requestUpdate() {
   invalidateLunarPreviewFrame();
-  updateHeaderBrandPreview();
 
   if (!isMotionEnabledForStyle(getCurrentMotionStyle())) {
     redraw();
@@ -5827,8 +5721,6 @@ function updateAudioParameters() {
 function windowResized() {
   invalidateLunarPreviewFrame();
   syncLunarSplashdownCounter();
-  headerMotionColorMode = null;
-  headerMotionPixelWidth = 0;
   syncViewportHeightVar();
   requestSaveButtonResponsiveLayout();
   scheduleResponsiveCanvasResize();
@@ -6039,14 +5931,10 @@ function draw() {
     lastLunarPreviewRenderer = window._renderer;
   }
 
-  if ([22, 26, 27].includes(currentShader)) updateHeaderBrandPreview();
-  if (isAnimated && isMotionEnabledForStyle(currentMotionStyle)) {
-    updateHeaderBrandPreview();
-  }
 }
 
 function drawBottomBar(currentWidth, responsiveLogoScale = getRenderedResponsiveLogoScale(), readyBarImage = null) {
-  // Static preview and raster exports consume the same clipped SVG as the header.
+  // Static preview and raster exports consume the same clipped SVG.
   // Motion keeps its immediate shared geometry, avoiding asynchronous frame lag.
   if (![1, 2, 4, 17, 22, 26, 27].includes(currentShader)) {
     push();

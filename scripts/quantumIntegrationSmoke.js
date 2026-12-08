@@ -31,43 +31,10 @@ async function ready(page) {
       const original = getCanonicalBarImage;
       window.getCanonicalBarImage = (...args) => { window.__quantumSnapshots++; return original(...args); };
     });
-    const headerRect = await page.locator('#header-logo-preview').boundingBox();
-    const letterClip = { x: headerRect.x, y: headerRect.y, width: headerRect.width, height: headerRect.height * 0.73 };
-    const letterPixels = await page.screenshot({ clip: letterClip, scale: 'css' });
+    const stationaryCanvas = await page.locator('#p5-container canvas').elementHandle();
     await page.locator('#quantum-motion-toggle').focus(); await page.keyboard.press('Space');
     await page.waitForFunction(() => quantumControls.values().quantumPhase < 0.1365);
-    const persistentHeader = await page.evaluate(async () => {
-      const root = document.getElementById('header-logo-preview');
-      const stage = root.firstElementChild, letters = root.querySelector('svg'), canvas = root.querySelector('canvas');
-      const markup = letters.outerHTML, hashes = [];
-      let mutations = 0; const observer = new MutationObserver(events => mutations += events.length);
-      observer.observe(root, { childList: true, subtree: true, attributes: true });
-      for (let frame = 0; frame < 45; frame++) {
-        await new Promise(requestAnimationFrame);
-        const pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
-        let hash = 0; for (let i = 3; i < pixels.length; i += 4) hash = (hash * 31 + pixels[i]) >>> 0;
-        hashes.push(hash);
-      }
-      observer.disconnect();
-      const rootRect = root.getBoundingClientRect(), barRect = canvas.getBoundingClientRect();
-      const g = RPI_LOGO_GEOMETRY, scale = Math.min(rootRect.width / g.width, rootRect.height / g.totalHeight);
-      const expectedTop = rootRect.y + (rootRect.height - g.totalHeight * scale) / 2 + g.barY * scale;
-      const pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
-      let leftInk = 0, rightInk = 0;
-      for (let y = 0; y < canvas.height; y++) {
-        leftInk += pixels[(y * canvas.width) * 4 + 3];
-        rightInk += pixels[(y * canvas.width + canvas.width - 1) * 4 + 3];
-      }
-      return { mutations, viewBox: letters.getAttribute('viewBox'), headerBarPositionError: Math.abs(barRect.y - expectedTop),
-        leftInk, rightInk, stable: root.firstElementChild === stage && root.querySelector('svg') === letters,
-        lettersUnchanged: letters.outerHTML === markup, uniqueBarFrames: new Set(hashes).size };
-    });
-    assert.deepEqual([persistentHeader.mutations, persistentHeader.stable, persistentHeader.lettersUnchanged], [0, true, true]);
-    assert.ok(persistentHeader.uniqueBarFrames > 1);
-    assert.equal(persistentHeader.viewBox, '0 0 250 150.4885');
-    assert.ok(persistentHeader.headerBarPositionError < 0.02);
-    assert.ok(persistentHeader.leftInk > 8 && persistentHeader.rightInk > 8);
-    assert.ok((await page.screenshot({ clip: letterClip, scale: 'css' })).equals(letterPixels), 'Quantum header letter pixels stay exact');
+    assert.ok(await stationaryCanvas.evaluate(canvas => canvas === document.querySelector('#p5-container canvas')));
     // Native keyboard seeking retains the running loop, then continues from the seek.
     await page.locator('#quantum-phase').focus();
     await page.keyboard.press('ArrowRight');
@@ -172,7 +139,7 @@ async function ready(page) {
     assert.deepEqual(errors, []);
     if (evidence) {
       await page.screenshot({ path: `${evidence}/${name}-quantum-integrated.png` });
-      await fs.writeFile(`${evidence}/${name}-quantum-integration.json`, JSON.stringify({ forward, nativeSnapshotBypass: true, persistentHeader,
+      await fs.writeFile(`${evidence}/${name}-quantum-integration.json`, JSON.stringify({ forward, nativeSnapshotBypass: true,
         repeatedSVGAndPNG: true, oldDensityMigration: true, pausedShare: true, phaseSeeksPreserveTransport: true, queryHistory: true, reducedMotion: true, mobile, errors }, null, 2));
     }
     console.log(`${name}: native Quantum motion, reverse, deterministic SVG/PNG seek, legacy paused share, query history and reduced motion passed`);

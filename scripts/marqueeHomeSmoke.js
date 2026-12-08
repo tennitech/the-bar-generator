@@ -42,16 +42,16 @@ async function main() {
       }));
       assert.deepEqual(inventory.styles.sort(),entries.map(entry => entry.value).sort());
       assert.equal(inventory.background,rgb('#000000')); assert.equal(inventory.image,'none');
-      assert.equal(inventory.sourceCount,21); assert.equal(inventory.overflow,false); assert.ok(inventory.count<300);
+      assert.equal(inventory.sourceCount,entries.length); assert.equal(inventory.overflow,false); assert.ok(inventory.count<300);
       await page.screenshot({ path:path.join(evidence,`${engine}-${touch?'touch':'desktop'}-home.png`) });
       checks.push({ touch,inventory });
       await page.goto(`${base}/generator/solid/?colorMode=black`);
       await page.locator('#p5-container canvas').waitFor(); await page.waitForLoadState('networkidle');
-      const home = page.getByRole('link',{ name:'RPI — Home' });
+      const home = page.getByRole('link',{ name:'Back to launcher' });
       assert.equal(await home.getAttribute('href'),'./'); assert.equal(await home.getAttribute('role'),null);
       assert.equal(await home.evaluate(element => element.href),`${base}/`);
       assert.equal(await home.getAttribute('aria-haspopup'),null);
-      assert.equal(await home.evaluate(element => getComputedStyle(element).color),rgb('#000000'));
+      assert.equal(await home.evaluate(element => getComputedStyle(element).color),rgb('#111111'));
       if (!touch && !process.argv.includes('--skip-native-popup')) {
         const popupWait = context.waitForEvent('page');
         await home.click({ modifiers:[process.platform==='darwin'?'Meta':'Control'] });

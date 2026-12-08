@@ -21,7 +21,7 @@ function drawRuntime() {
     isLunarBarVectorPreviewReady: () => context.ready,
     color: value => value, fitScale: 2, ready: true,
     ...Object.fromEntries(['clear', 'resetShader', 'push', 'pop', 'translate', 'scale', 'fill',
-      'noStroke', 'drawSVGPath', 'drawBottomBar', 'updateHeaderBrandPreview'].map(name => [name, jest.fn()]))
+      'noStroke', 'drawSVGPath', 'drawBottomBar'].map(name => [name, jest.fn()]))
   };
   context.window = context;
   vm.createContext(context);
@@ -39,7 +39,7 @@ describe('Artemis frame invalidation', () => {
     r.currentShader = 22;
     r.draw(); r.draw();
     expect(r.clear).toHaveBeenCalledTimes(3);
-    expect(r.updateHeaderBrandPreview).toHaveBeenCalledTimes(2);
+    expect(r.drawBottomBar).toHaveBeenCalledTimes(3);
     r.currentShader = 24;
     r.draw();
     expect(r.clear).toHaveBeenCalledTimes(4);

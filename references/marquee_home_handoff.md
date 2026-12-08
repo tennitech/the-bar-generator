@@ -21,18 +21,15 @@ tap to open the label and tap it to navigate. Keyboard users Tab to Browse
 bar designs, use the left and right arrow keys to choose a sample, then
 press Enter. Escape dismisses the label.
 
-The header mark is an ordinary `a href="./"` named `RPI — Home`; the routed base
-resolves the site root. There is no click/key interception. Artwork ink is
-separate from softer interface text neutrals, with exact black/white artwork.
+The generator header has one Back to launcher link. Its relative URL resolves
+to the site root from the direct shell and routed entries. The artwork appears
+in the main preview and the export chooser.
 
 ## Deliberate intro gesture
 
-Hold the title for 1.824–6 seconds, release, then tap twice within 2.4 seconds.
-The compact Design controls heading supports the same pointer gesture. Movement
-above 12 px, cancellation, outside presses, focus loss and page hiding reset it.
-Keyboard users can type `rpi1824` without modifiers outside editable/interactive
-controls, with no gap above 2.4 seconds. Ordinary clicks do not open the intro.
-The title is not an extra normal Tab stop and Home never acts as the secret.
+Open More options in the generator sidebar and choose Why not… to
+launch the intro. Keyboard users can also type `rpi1824` without modifiers
+outside editable and interactive controls, with no gap above 2.4 seconds.
 
 The intro captures the selected artwork ink. Black receives a white contrasting
 surface; other inks receive black. Mission Control keeps its separate #f4f7fb
