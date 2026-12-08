@@ -35,12 +35,12 @@ describe('marquee row layout helpers', () => {
     expect(positions[3] - positions[2]).toBeCloseTo(60.417, 3);
   });
 
-  test('separates taller native targets in the rotated lane coordinate system', () => {
-    expect(getRowStepPx(900, 78.4) * Math.cos(17 * Math.PI / 180)).toBeCloseTo(80.4, 3);
+  test('separates taller native targets', () => {
+    expect(getRowStepPx(900, 78.4)).toBeCloseTo(80.4, 3);
   });
 
   test('keeps targets separate on short stages too', () => {
-    expect(getRowStepPx(419, 78.4) * Math.cos(17 * Math.PI / 180)).toBeCloseTo(80.4, 3);
+    expect(getRowStepPx(419, 78.4)).toBeCloseTo(80.4, 3);
   });
 
   test.each([[1440, 900, 1], [1920, 1080, 1.2], [3840, 2160, 2.4],
@@ -125,15 +125,13 @@ describe('lane-level marquee rendering', () => {
 });
 
 test.each([[320, 568], [390, 844], [844, 390], [1440, 900], [5120, 1440], [7680, 4320]])(
-  'covers opposite viewport corners with the fewest evenly centered lanes at %ix%i', (width, height) => {
-    const tiltRadians = 17 * Math.PI / 180;
+  'covers the viewport from top to bottom with the fewest evenly centered lanes at %ix%i', (width, height) => {
     const rowHeight = 78.4 * getResponsiveMarqueeMetrics(width, height).scale;
-    const rowStep = getRowStepPx(height, rowHeight, tiltRadians);
-    const { rowCount, rowStart } = getMarqueeRowLayout({ width, height, rowHeight, rowStep, tiltRadians });
+    const rowStep = getRowStepPx(height, rowHeight);
+    const { rowCount, rowStart } = getMarqueeRowLayout({ height, rowHeight, rowStep });
     const topCenter = rowStart + rowHeight / 2;
     const bottomCenter = topCenter + (rowCount - 1) * rowStep;
-    const cornerOffset = width / 2 * Math.tan(tiltRadians);
-    expect(topCenter - rowStep / 2 + cornerOffset).toBeLessThanOrEqual(0);
-    expect(bottomCenter + rowStep / 2 - cornerOffset).toBeGreaterThanOrEqual(height);
-    expect((rowCount - 1) * rowStep).toBeLessThan(height + 2 * cornerOffset);
+    expect(topCenter - rowStep / 2).toBeLessThanOrEqual(0);
+    expect(bottomCenter + rowStep / 2).toBeGreaterThanOrEqual(height);
+    expect((rowCount - 1) * rowStep).toBeLessThan(height);
   });

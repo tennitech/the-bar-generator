@@ -25,8 +25,7 @@ function fixture(width, height, dpr = 1) {
   const document = { documentElement: root, querySelector: () => null };
   const window = { innerWidth: width, innerHeight: height, devicePixelRatio: dpr,
     MarqueeCatalog: catalog, matchMedia: () => ({ matches: false }) };
-  const context = vm.createContext({ window, document, makeRow, makeTestNode: node, stage,
-    getComputedStyle: () => ({ getPropertyValue: () => '17' }) });
+  const context = vm.createContext({ window, document, makeRow, makeTestNode: node, stage });
   vm.runInContext(source, context);
   // Supply measured stage bounds and lane heights; retain real row fitting and
   // interaction/selection code. DOM image measurement is independent of this bug.
@@ -66,7 +65,7 @@ const enter = row => row.asset.listeners.get('pointerenter')({ pointerType: 'mou
 const leave = row => row.asset.listeners.get('pointerleave')();
 
 test.each([[1440, 900, 1, false], [1920, 1080, 2, false], [1230, 1470, 2, true],
-  [5120, 1440, 2, true], [3840, 2160, 2, false], [7680, 4320, 3, false]])(
+  [5120, 1440, 2, false], [3840, 2160, 2, false], [7680, 4320, 3, false]])(
   'the actual fitted bottom row selects and clears at %ix%i / DPR %i', (width, height, dpr, grows) => {
     const s = fixture(width, height, dpr), rows = s.rows(), bottom = rows.at(-1);
     if (grows) expect(rows.length).toBeGreaterThan(10);
@@ -87,7 +86,7 @@ test('resize removes a selected extra row cleanly and newly grown rows share the
   expect(oldBottom.element.remove).toHaveBeenCalled();
   enter(s.rows().at(-1)); leave(oldBottom);
   expect(s.stage.classList.contains('has-bar-focus')).toBe(true);
-  s.resize(5120, 1440, 2);
+  s.resize(1440, 2560, 2);
   expect(s.rows().length).toBeGreaterThan(10);
   const bottom = s.rows().at(-1);
   enter(bottom); leave(s.rows()[0]);

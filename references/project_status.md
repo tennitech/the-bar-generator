@@ -1,11 +1,11 @@
 ## December 8 full-screen Home marquee
 
-Both Home routes fill the visible viewport with diagonal bar lanes. The
-layout projects the viewport corners onto the lane axis to choose the row
-count while preserving the responsive bar proportions and gaps. Autoplay
-runs at 80% of its previous speed. A short fade introduces the bars, and
-the RCOS credit and logo markup remain in HTML comments. Space and the
-device’s reduced-motion setting still pause scrolling.
+Both Home routes fill the visible viewport with horizontal bar lanes. The
+layout adds or removes lanes as the viewport height changes and preserves
+the responsive bar proportions and gaps. Autoplay runs at 80% of its
+previous speed. A short fade introduces the bars. The RCOS credit and logo
+markup remain in HTML comments. Space and the device’s reduced-motion
+setting still pause scrolling.
 
 ## December 8 Home hitboxes only
 

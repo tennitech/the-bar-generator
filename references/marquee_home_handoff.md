@@ -8,7 +8,7 @@ Data Graph and Truss are excluded. Repeating rows use SVG stills from
 use authored default controls, reduced motion, white source mode and the
 canonical initial packing seed 1. The Artemis still retains its supplied vector
 source. The splash uses exact black, without a radial gradient. The Home
-route and its marquee alias size the lane count to the visible viewport and
+route and its marquee alias fit horizontal lanes to the visible viewport and
 run automatic travel at 80% of the former pace. The clip applies at the
 viewport edge. The individual SVG design viewports and export timing are
 independent of lane placement and scroll speed.

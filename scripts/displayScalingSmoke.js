@@ -14,11 +14,9 @@ async function metrics(page) {
     const rows = [...document.querySelectorAll('.marquee_row')];
     const stage = document.querySelector('[data-marquee-stage]').getBoundingClientRect();
     const rowStep = parseFloat(rows[1].style.top) - parseFloat(rows[0].style.top);
-    const angle = parseFloat(getComputedStyle(rows[0]).getPropertyValue('--marquee-tilt')) * Math.PI / 180;
-    const span = innerHeight + innerWidth * Math.abs(Math.tan(angle));
     return { width:innerWidth, height:innerHeight, dpr:devicePixelRatio,
       scale:Number(document.documentElement.style.getPropertyValue('--composition-scale')),
-      rowHeight:rows[0].offsetHeight, rowStep, span, rowCount:rows.length, itemCount:document.images.length,
+      rowHeight:rows[0].offsetHeight, rowStep, rowCount:rows.length, itemCount:document.images.length,
       assetWidth:document.querySelector('.bar_asset_wrap').offsetWidth,
       stage:[stage.x, stage.y, stage.width, stage.height],
       overflow:document.documentElement.scrollWidth>innerWidth,
@@ -41,8 +39,8 @@ async function metrics(page) {
       const current=await metrics(page);
       assert.equal(current.overflow,false);
       assert.deepEqual(current.stage,[0,0,width,height]);
-      assert.ok(current.rowCount*current.rowStep>=current.span,'lanes cover both diagonal corners');
-      assert.ok((current.rowCount-1)*current.rowStep<current.span,'only the necessary lanes are created');
+      assert.ok(current.rowCount*current.rowStep>=current.height,'lanes cover the height of the viewport');
+      assert.ok((current.rowCount-1)*current.rowStep<current.height,'only the necessary lanes are created');
       assert.ok(current.rowStep/current.rowHeight>=0.95&&current.rowStep/current.rowHeight<=1.34,`row spacing ${width}×${height}`);
       assert.equal(current.loaded,true);
       assert.deepEqual(errors,[]);

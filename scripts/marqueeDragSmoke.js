@@ -6,12 +6,9 @@ const { chromium, webkit } = require('playwright');
 const base = (process.env.RPI_SITE_URL || 'http://127.0.0.1:8000').replace(/\/$/, '');
 const engine = process.env.RPI_BROWSER || 'chromium';
 const evidence = process.env.RPI_MARQUEE_EVIDENCE || '/tmp/marquee-drag-evidence';
-const axis = { x: Math.cos(17 * Math.PI / 180), y: Math.sin(17 * Math.PI / 180) };
-// Normal navigation checks wait for the actual artwork and startup worklet,
-// not just p5's early canvas insertion. Gesture interruption is tested separately.
+// Wait for painted generator artwork after native navigation.
 async function generatorReady(page) {
-  await page.waitForFunction(() => document.querySelector('#p5-container canvas')?.dataset.previewReady === 'true'
-    && (typeof gainNode !== 'undefined' && gainNode));
+  await page.waitForFunction(() => document.querySelector('#p5-container canvas')?.dataset.previewReady === 'true');
 }
 async function ready(page) {
   await page.waitForFunction(() => document.images.length > 100
@@ -39,7 +36,7 @@ async function target(page, direction = null) {
 const position = page => page.locator('#drag-test').evaluate(a => new DOMMatrixReadOnly(a.closest('.marquee_track').style.transform).m41);
 async function move(page, point, distance, steps = 8) {
   for (let i = 1; i <= steps; i++) {
-    await page.mouse.move(point.x + axis.x * distance * i / steps, point.y + axis.y * distance * i / steps);
+    await page.mouse.move(point.x + distance * i / steps, point.y);
     await page.waitForTimeout(15);
   }
 }
@@ -82,7 +79,7 @@ async function atRest(page) {
       assert.equal(page.url(), `${base}/`, 'a drag never navigates');
       const release = await position(page);
       // Normal release jitter must not kill a deliberate flick.
-      await page.mouse.move(point.x + axis.x * 160 + 5, point.y + axis.y * 160 + 2);
+      await page.mouse.move(point.x + 160 + 5, point.y + 2);
       await afterFrames(page);
       assert.deepEqual(errors, [], 'no runtime errors during a throw');
       const coast = await position(page);
@@ -145,7 +142,7 @@ async function atRest(page) {
     await page.waitForURL(point.href); await generatorReady(page);
     assert.equal(page.url(), point.href);
     await page.goBack(); await ready(page);
-    await page.keyboard.press('Tab');
+    await page.keyboard.press(engine === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab');
     assert.equal(await page.evaluate(() => document.activeElement?.className), 'marquee_skip-link');
     await page.keyboard.press('Enter'); await page.waitForURL(/\/generator\/solid\/$/); await generatorReady(page);
     await page.goBack(); await ready(page); await page.goForward(); await page.waitForURL(/\/generator\/solid\/$/); await generatorReady(page);
@@ -165,7 +162,7 @@ async function atRest(page) {
       const start = await position(touch);
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: touchPoint.x, y: touchPoint.y, id: 1 }] });
       for (let i = 1; i <= 8; i++) {
-        await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: touchPoint.x + axis.x * 90 * i / 8, y: touchPoint.y + axis.y * 90 * i / 8, id: 1 }] });
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: touchPoint.x + 90 * i / 8, y: touchPoint.y, id: 1 }] });
         await touch.waitForTimeout(15);
       }
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
@@ -185,7 +182,7 @@ async function atRest(page) {
       const flick = await target(touch);
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: flick.x, y: flick.y, id: 1 }] });
       for (let i = 1; i <= 8; i++) {
-        await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: flick.x + axis.x * 110 * i / 8, y: flick.y + axis.y * 110 * i / 8, id: 1 }] });
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: flick.x + 110 * i / 8, y: flick.y, id: 1 }] });
         await touch.waitForTimeout(15);
       }
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });

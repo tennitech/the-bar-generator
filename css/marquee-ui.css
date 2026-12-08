@@ -30,7 +30,6 @@
   --surface-shadow: rgba(213, 33, 41, 0.2);
   --content-width: 1400px;
   --page-padding: clamp(1.5rem, 2.8vw, 3rem);
-  --marquee-tilt: 17deg;
   --hero-scale: 1;
   --marquee-controls-reserve: 0px;
   --composition-scale: 1;
@@ -220,13 +219,10 @@ img {
 
 .marquee_row {
   position: absolute;
-  left: -60%;
-  width: 220%;
+  inset-inline: 0;
   height: var(--row-height, 3rem);
   overflow: visible;
   pointer-events: auto;
-  transform: rotate(var(--marquee-tilt));
-  transform-origin: center;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }

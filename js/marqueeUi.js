@@ -182,13 +182,12 @@ function clamp(value, min, max) {
   return Math.min(Math.max(value, min), max);
 }
 
-function getRowStepPx(stageHeight, rowHeight = resolveCssLengthToPx(ROW_HEIGHT), tiltRadians = 17 * Math.PI / 180) {
+function getRowStepPx(stageHeight, rowHeight = resolveCssLengthToPx(ROW_HEIGHT)) {
   const referenceRowStep = (ROW_STEP_PERCENT / 100) * ROW_REFERENCE_VIEWPORT_HEIGHT;
   const responsiveRowStep = (ROW_STEP_PERCENT / 100) * stageHeight;
   // Tall screens get more lanes, not ever-growing gaps between fixed-size bars.
-  // Keep the full native link targets separate after rotation. Extra height
-  // belongs to the hitbox, never the artwork. Two screen pixels remain clear.
-  return Math.max((rowHeight + 2) / Math.cos(tiltRadians),
+  // Keep space between the lanes for the expanded link targets.
+  return Math.max(rowHeight + 2,
     Math.min(rowHeight * 1.32, Math.max(referenceRowStep, responsiveRowStep)));
 }
 
@@ -376,11 +375,6 @@ function setPressedAsset(state, asset) {
   }
 }
 
-// Work in the lane's own coordinates, not screen x: each row is rotated.
-function projectLaneDelta(dx, dy, axis) {
-  return dx * axis.x + dy * axis.y;
-}
-
 function sampleDragVelocity(previous, distance, seconds, maximum) {
   if (!(seconds > 0)) return previous;
   const instant = clamp(distance / seconds, -maximum, maximum);
@@ -485,13 +479,10 @@ function bindAssetInteractions(asset, state) {
     setHoveredAsset(state, state.isHovered ? asset : null);
     setPressedAsset(state, asset);
     syncRowTargetFactor(state);
-    const matrix = new DOMMatrixReadOnly(getComputedStyle(state.element).transform);
-    const length = Math.hypot(matrix.a, matrix.b) || 1;
     state.drag = {
       asset, pointerId: event.pointerId, pointerType: event.pointerType,
       startX: event.clientX, startY: event.clientY,
       lastX: event.clientX, lastY: event.clientY, time: event.timeStamp,
-      axis: { x: matrix.a / length, y: matrix.b / length },
       velocity: 0, moved: false
     };
     asset.setPointerCapture(event.pointerId);
@@ -510,10 +501,8 @@ function bindAssetInteractions(asset, state) {
     const dx = event.clientX - drag.startX, dy = event.clientY - drag.startY;
     if (!drag.moved) {
       if (Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
-      const along = projectLaneDelta(dx, dy, drag.axis);
-      const across = projectLaneDelta(dx, dy, { x: -drag.axis.y, y: drag.axis.x });
       // Hand vertical touch gestures back to the browser, including pinch.
-      if (drag.pointerType === 'touch' && Math.abs(across) > Math.abs(along)) {
+      if (drag.pointerType === 'touch' && Math.abs(dy) > Math.abs(dx)) {
         state.suppressClick = true;
         resetRowInteraction(state);
         return;
@@ -522,9 +511,8 @@ function bindAssetInteractions(asset, state) {
       state.element.classList.add('is-dragging');
     }
     if (event.cancelable) event.preventDefault();
-    const stepX = event.clientX - drag.lastX, stepY = event.clientY - drag.lastY;
-    const delta = projectLaneDelta(stepX, stepY, drag.axis);
-    const across = projectLaneDelta(stepX, stepY, { x: -drag.axis.y, y: drag.axis.x });
+    const delta = event.clientX - drag.lastX;
+    const across = event.clientY - drag.lastY;
     const seconds = (event.timeStamp - drag.time) / 1000;
     // A hand leaving the lane sideways is still throwing it. Sampling those
     // near-zero along-lane deltas as braking erased the flick before release.
@@ -755,11 +743,8 @@ function syncRowMeasurements(rowStates) {
   });
 }
 
-function getMarqueeRowLayout({ width, height, rowHeight, rowStep, tiltRadians }) {
-  // Project the opposite viewport corners onto the vertical axis at the center
-  // of the rotated lanes. Each row covers one pitch, including its hit padding.
-  const span = height + width * Math.abs(Math.tan(tiltRadians));
-  const rowCount = Math.max(1, Math.ceil(span / rowStep));
+function getMarqueeRowLayout({ height, rowHeight, rowStep }) {
+  const rowCount = Math.max(1, Math.ceil(height / rowStep));
   const rowStart = (height - rowHeight - (rowCount - 1) * rowStep) / 2;
   return { rowCount, rowStart };
 }
@@ -769,11 +754,10 @@ function syncRowVerticalLayout(rowStates, stage, bindRowFocus) {
     return;
   }
 
-  const { width, height } = stage.getBoundingClientRect();
-  const tiltRadians = parseFloat(getComputedStyle(stage).getPropertyValue('--marquee-tilt')) * Math.PI / 180;
+  const { height } = stage.getBoundingClientRect();
   const rowHeight = rowStates[0].element.offsetHeight;
-  const rowStep = getRowStepPx(height, rowHeight, tiltRadians);
-  const { rowCount: neededRows, rowStart } = getMarqueeRowLayout({ width, height, rowHeight, rowStep, tiltRadians });
+  const rowStep = getRowStepPx(height, rowHeight);
+  const { rowCount: neededRows, rowStart } = getMarqueeRowLayout({ height, rowHeight, rowStep });
   while (rowStates.length < neededRows) {
     const state = createRow(rowStates.length);
     bindRowFocus(state);
@@ -794,9 +778,9 @@ function syncRowVerticalLayout(rowStates, stage, bindRowFocus) {
 
   rowStates.forEach((state, index) => {
     state.element.style.top = `${rowPositions[index]}px`;
-    // Adjacent rotated lanes meet halfway through their invisible spacing.
+    // Adjacent lanes meet halfway through their invisible spacing.
     state.element.style.setProperty('--marquee-hit-padding',
-      `${Math.max(0, (rowStep * Math.cos(tiltRadians) - state.element.offsetHeight) / 2) + 0.5}px`);
+      `${Math.max(0, (rowStep - rowHeight) / 2) + 0.5}px`);
   });
 }
 
@@ -976,7 +960,6 @@ if (typeof module !== 'undefined' && module.exports) {
     bindMarqueeMotionShortcut,
     updateRowLayout,
     advanceRowSpeed,
-    projectLaneDelta,
     sampleDragVelocity,
     getReleaseVelocity,
     advanceRowInertia,

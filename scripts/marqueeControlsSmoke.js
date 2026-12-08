@@ -20,12 +20,13 @@ async function assertFullViewport(page, width, height) {
     const yPoints = [1, innerHeight / 4, innerHeight / 2, innerHeight * 3 / 4, innerHeight - 2];
     return {
       bounds: [field.x, field.y, field.width, field.height],
+      horizontal: [...document.querySelectorAll('.marquee_row')].every(row => getComputedStyle(row).transform === 'none'),
       covered: xPoints.every(x => yPoints.every(y =>
         document.elementFromPoint(x, y)?.closest('.marquee_item:not(.is-measure) .bar_asset_wrap'))),
       overflow: document.documentElement.scrollWidth > innerWidth || document.documentElement.scrollHeight > innerHeight
     };
   });
-  assert.deepEqual(coverage, { bounds: [0, 0, width, height], covered: true, overflow: false });
+  assert.deepEqual(coverage, { bounds: [0, 0, width, height], horizontal: true, covered: true, overflow: false });
 }
 
 const rows = page => page.locator('.marquee_track').evaluateAll(nodes => nodes.map(n => n.style.transform));
