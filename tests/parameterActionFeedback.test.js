@@ -4,8 +4,7 @@ function fixture(reduce = false, random = () => 0.5) {
   const media = { matches: reduce, addEventListener: jest.fn() };
   const document = { hidden: false, addEventListener: jest.fn() };
   const frames = [];
-  const scope = { requestAnimationFrame: callback => frames.push(callback), matchMedia: () => media, addEventListener: jest.fn(),
-    getComputedStyle: jest.fn(target => ({ transform: target.liveTransform || 'none' })) };
+  const scope = { requestAnimationFrame: callback => frames.push(callback), matchMedia: () => media, addEventListener: jest.fn() };
   vm.runInNewContext(fs.readFileSync(require.resolve('../js/utils/parameterControls'), 'utf8'), { window: scope, document, Math: Object.assign(Object.create(Math), { random }) });
   const animations = [];
   function target(name) {
@@ -70,49 +69,67 @@ test('cube faces foreshorten continuously while the die is airborne', () => {
   expect(f.front.firstElementChild.dataset.dieValues).toBe('1 4 2');
 });
 
-test('each activation samples a fresh bounded response for each face', () => {
+async function finishAnimations(animations) {
+  animations.forEach(animation => animation.finish());
+  await new Promise(setImmediate);
+}
+
+test('a fresh throw samples new motion and reduced motion samples only new faces', async () => {
   let index = 0;
   const random = jest.fn(() => ((index++ * 7) % 19) / 19);
   const f = fixture(false, random);
-  f.api.feedback(f.button, 'randomize'); f.api.feedback(f.button, 'randomize');
+  f.api.feedback(f.button, 'randomize');
+  await finishAnimations(f.animations);
+  f.api.feedback(f.button, 'randomize');
   expect(f.animations[0].frames).not.toEqual(f.animations[2].frames);
   expect(f.animations[1].frames).not.toEqual(f.animations[3].frames);
-  expect(f.animations[0].options.duration).not.toBe(f.animations[2].options.duration);
   const before = random.mock.calls.length;
   f.media.matches = true; f.api.feedback(f.button, 'randomize');
   expect(random).toHaveBeenCalledTimes(before + 2);
 });
 
-test('rapid activations replace both face animations and continue from their individual displayed poses', () => {
-  const f = fixture(); f.api.feedback(f.button, 'randomize');
-  f.back.liveTransform = 'matrix(1, 0.1, -0.1, 1, 0, -0.4)';
-  f.front.liveTransform = 'matrix(1, -0.1, 0.1, 1, 0, 0.3)';
-  for (let i = 0; i < 9; i++) f.api.feedback(f.button, 'randomize');
-  expect(f.animations).toHaveLength(20);
-  for (const old of f.animations.slice(0, -2)) expect(old.cancel).toHaveBeenCalledTimes(1);
-  expect(f.animations[2].frames[0].transform).toBe(f.back.liveTransform);
-  expect(f.animations[3].frames[0].transform).toBe(f.front.liveTransform);
-  f.api.cancelFeedback();
-  for (const latest of f.animations.slice(-2)) expect(latest.cancel).toHaveBeenCalledTimes(1);
-  expect(f.media.addEventListener).toHaveBeenCalledTimes(1);
+test('rapid activations complete the active turn and play exactly one more', async () => {
+  const f = fixture();
+  f.api.feedback(f.button, 'randomize');
+  for (let i = 0; i < 12; i++) f.api.feedback(f.button, 'randomize');
+  expect(f.animations).toHaveLength(2);
+  expect(f.animations[0].cancel).not.toHaveBeenCalled();
+  expect(f.animations[1].cancel).not.toHaveBeenCalled();
+  await finishAnimations(f.animations.slice(0, 1));
+  expect(f.animations).toHaveLength(2);
+  await finishAnimations(f.animations.slice(1, 2));
+  expect(f.animations).toHaveLength(4);
+  expect(f.back.firstElementChild.dataset.dieValues).toBe('5 3 1');
+  expect(f.front.firstElementChild.dataset.dieValues).toBe('5 4 1');
+  await finishAnimations(f.animations.slice(2));
+  expect(f.animations).toHaveLength(4);
+  expect(f.front.firstElementChild.dataset.dieValues).not.toBe('5 4 1');
 });
 
-test('late completion of replaced animations cannot remove the currently active pair', async () => {
-  const f = fixture(); f.api.feedback(f.button, 'randomize');
-  const old = [...f.animations]; f.api.feedback(f.button, 'randomize');
-  old.forEach(animation => animation.finish()); await Promise.resolve();
+test('canceling a throw drops its queued turn and ignores late completion', async () => {
+  const f = fixture();
+  f.api.feedback(f.button, 'randomize');
+  f.api.feedback(f.button, 'randomize');
+  f.api.cancelFeedback();
+  const canceled = [...f.animations];
+  expect(canceled.every(animation => animation.cancel.mock.calls.length === 1)).toBe(true);
+  f.api.feedback(f.button, 'randomize');
+  await finishAnimations(canceled);
+  expect(f.animations).toHaveLength(4);
   expect(f.back.firstElementChild.dataset.dieValues).toBe('1 3 2');
   expect(f.front.firstElementChild.dataset.dieValues).toBe('1 4 2');
-  f.api.cancelFeedback();
-  f.animations.slice(-2).forEach(animation => expect(animation.cancel).toHaveBeenCalledTimes(1));
+  await finishAnimations(f.animations.slice(2));
+  expect(f.animations).toHaveLength(4);
 });
 
-test('naturally finished animations are released without retained transforms or stale cancellation', async () => {
-  const f = fixture(); f.api.feedback(f.button, 'randomize');
-  f.animations.forEach(animation => animation.finish()); await Promise.resolve();
+test('naturally finished animations are released without stale cancellation', async () => {
+  const f = fixture();
+  f.api.feedback(f.button, 'randomize');
+  await finishAnimations(f.animations);
   f.api.cancelFeedback();
   f.animations.forEach(animation => expect(animation.cancel).not.toHaveBeenCalled());
-  f.api.feedback(f.button, 'randomize'); expect(f.scope.getComputedStyle).not.toHaveBeenCalled();
+  f.api.feedback(f.button, 'randomize');
+  expect(f.animations).toHaveLength(4);
 });
 
 test.each([

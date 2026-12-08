@@ -84,3 +84,17 @@ test.each([0, 1])('native click activation (detail=%s) randomizes once and anima
   expect(randomize.mock.invocationCallOrder[0]).toBeLessThan(back.animate.mock.invocationCallOrder[0]);
   expect(button.attrs['aria-label']).toBe('Randomize ticker parameters');
 });
+
+
+test('every rapid native click applies Randomize even while the dice are in flight', () => {
+  const { button, api } = fixture('ticker');
+  const animate = () => jest.fn(() => ({ cancel: jest.fn(), finished: new Promise(() => {}) }));
+  const back = { animate: animate() }, front = { animate: animate() };
+  button.querySelector = selector => selector.includes('back') ? back : front;
+  const randomize = jest.fn();
+  api.bindActions({ randomize });
+  for (let click = 0; click < 12; click++) button.listeners.click({ preventDefault() {} });
+  expect(randomize).toHaveBeenCalledTimes(12);
+  expect(back.animate).toHaveBeenCalledTimes(1);
+  expect(front.animate).toHaveBeenCalledTimes(1);
+});

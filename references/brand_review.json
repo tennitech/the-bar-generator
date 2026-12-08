@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-08",
   "reviewer": "OpenAI GPT-6 via Codex desktop, implementation and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "2292aef4cbcd356f9f0827a023c3ed2c4bff178d059089893ee996ef04b3df19",
+  "changeFingerprint": "086ccb2d7536d9a2ba3d107d8880bd4ebc96ea0288bcc7448d748f6a74953406",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "The 21 px button glyph uses static theme ink and six projected square faces per die. Shallow hops and physically consistent quarter turns keep the original resting layout. Reduced motion applies the final faces immediately, with no intermediate movement.",
+      "rationale": "The 21 px cube turn uses the existing layout and theme. Rapid activations let the current motion land and queue one follow-up turn. Reduced motion changes the faces immediately.",
       "sources": [
         "design-principles",
         "color",
@@ -34,7 +34,7 @@
     },
     "bar-and-exports": {
       "status": "reviewed",
-      "rationale": "The 3D cube is decorative UI feedback. Actual Randomize action, rendering and exports use the prior paths. The browser checks exercised Randomize and Undo.",
+      "rationale": "The queue applies to decorative dice feedback. Each native click still invokes Randomize immediately. The generated bar, Undo and export systems keep their existing paths.",
       "sources": [
         "logo-system",
         "the-bar",
@@ -78,12 +78,12 @@
   "approvalStatus": "not-required-for-original-ui-icon",
   "approvalRationale": "The icon is original inline control geometry using existing button ink and surface tokens. It is outside the RPI logo and Bar systems and does not depend on a permission or approval exception.",
   "approvalEvidence": "No formal institutional approval claimed.",
-  "publicationScope": "Local preview for owner testing of a continuous projected quarter turn.",
+  "publicationScope": "Local preview for owner testing of a continuous cube turn during rapid activation.",
   "checks": [
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "All 1,286 Jest tests passed across 106 suites. Targeted tests cover changing projected matrices in flight, valid landing orientations, reduced motion and stale completion."
+      "evidence": "All 1,287 Jest tests passed across 106 suites. Tests cover an uninterrupted active turn, coalesced follow-up, cancellation, new faces, and immediate actions for every native click."
     },
     {
       "name": "brand-policy",
@@ -93,7 +93,7 @@
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Chromium and WebKit passed desktop keyboard on Ticker and 320 px touch with reduced motion on Neural Network. Checked three activations in each case, in-flight foreshortening and newly exposed faces before landing, stable landing positions, rendered pips and Undo. Inspected the native Chromium frame sequence."
+      "evidence": "Chromium and WebKit passed a 16-activation burst on Ticker, preserving the first turn and playing exactly one follow-up, then allowing a new keyboard activation. Rechecked desktop foreshortening and 320 px reduced-motion touch on Neural Network."
     },
     {
       "name": "preview-export-parity",
@@ -103,7 +103,7 @@
     {
       "name": "user acceptance",
       "result": "pending",
-      "evidence": "The owner rejected the instantaneous visual swap and requested realistic rotation. The continuous quarter-turn motion is available for evaluation."
+      "evidence": "The owner reported that rapid clicks held the dice mid-turn. The queue behavior is available for evaluation in the preview."
     }
   ]
 }

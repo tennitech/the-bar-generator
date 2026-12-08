@@ -21,7 +21,9 @@ bars that are too narrow to fit the full label.
 
 Each die hops and makes a continuous quarter turn after Randomize. Projecting
 all six faces through the turn lets the new pips come into view in the air.
-Opposite faces sum to seven. Reduced motion updates the orientation immediately. The 21 px composition and button position stay
+Opposite faces sum to seven. Rapid clicks finish the active turn and queue one
+follow-up while the controls respond immediately. Reduced motion updates the
+orientation immediately. The 21 px composition and button position stay
 fixed. User acceptance is pending.
 
 ## December 8 Randomize dice icon

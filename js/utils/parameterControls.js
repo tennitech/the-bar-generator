@@ -73,7 +73,7 @@
   function beginDieTurn(state) {
     if (state.turn) return;
     const choice = Math.floor(Math.random() * 4);
-    state.turn = { axis: choice < 2 ? 'x' : 'z', direction: choice % 2 ? -1 : 1, progress: 0 };
+    state.turn = { axis: choice < 2 ? 'x' : 'z', direction: choice % 2 ? -1 : 1 };
   }
   function settleDie(state) {
     const { axis, direction } = state.turn;
@@ -95,15 +95,13 @@
     const state = dieState(target);
     if (!state) return;
     beginDieTurn(state);
-    const start = state.turn.progress;
     const frame = () => {
       if (feedbackAnimations.get(target) !== animation || !state.turn) return;
       const elapsed = Math.min(1, (animation.currentTime ?? 0) / duration);
       // Ease the rotation with the lift and finish the quarter turn at contact.
       const travel = Math.min(1, elapsed / .92);
-      const progress = start + (1 - start) * travel * travel * (3 - 2 * travel);
+      const progress = travel * travel * (3 - 2 * travel);
       const { axis, direction } = state.turn;
-      state.turn.progress = progress;
       const angle = progress * direction * Math.PI / 2;
       paintDie(state, rotateDieFaces(state.faces, axis, Math.sin(angle), Math.cos(angle)));
       if (travel < 1) scope.requestAnimationFrame(frame);
@@ -138,6 +136,7 @@
     'fibonacci-sequence': null, union: null, runway: null, lunar: null
   });
   const feedbackAnimations = new Map();
+  const activeDiceThrows = new Map();
   let feedbackMotion;
   function cancelFeedback() {
     feedbackAnimations.forEach((animation, target) => {
@@ -149,6 +148,7 @@
       }
     });
     feedbackAnimations.clear();
+    activeDiceThrows.clear();
   }
   function feedback(button, action) {
     if (!button || !scope.matchMedia) return;
@@ -162,6 +162,13 @@
     if (feedbackMotion.matches) {
       cancelFeedback();
       if (action === 'randomize') button.querySelectorAll('[data-die-face]').forEach(turnDie);
+      return;
+    }
+    const isRoll = action === 'randomize';
+    const activeThrow = isRoll && activeDiceThrows.get(button);
+    if (activeThrow) {
+      // Bar parameters update on every click; only the decorative turns are grouped.
+      activeThrow.queued = true;
       return;
     }
     // A small hop carries the 3D turn. The last lift is a light rebound.
@@ -179,38 +186,46 @@
       ];
       return { target: button.querySelector(`[data-die-face="${face}"]`), duration, frames };
     };
-    const responses = action === 'randomize' ? [
+    const responses = isRoll ? [
       hop('back', 1), hop('front', -1)
     ] : [{ target: button.querySelector('.parameter_action-label'), duration: 160,
       frames: action === 'undo'
         ? [{ transform: 'translateX(-2px)', opacity: 0.7 }, { transform: 'translateX(0)', opacity: 1 }]
         : [{ opacity: 0.6 }, { opacity: 1 }] }];
+    const landings = [];
     for (const { target, duration, frames } of responses) {
       if (typeof target?.animate !== 'function') {
-        if (action === 'randomize') turnDie(target);
+        if (isRoll) turnDie(target);
         continue;
       }
-      const previous = feedbackAnimations.get(target);
-      // A repeated activation continues from each die's current displayed pose.
-      const current = action === 'randomize' && previous ? scope.getComputedStyle?.(target)?.transform : null;
-      previous?.cancel();
-      const poses = current && current !== 'none' ? [{ ...frames[0], transform: current }, ...frames.slice(1)] : frames;
-      const animation = target.animate(poses, { duration, easing: action === 'randomize' ? 'linear' : 'ease-out' });
+      feedbackAnimations.get(target)?.cancel();
+      const animation = target.animate(frames, { duration, easing: isRoll ? 'linear' : 'ease-out' });
       feedbackAnimations.set(target, animation);
-      if (action === 'randomize') followDieTurn(target, animation, duration);
+      if (isRoll) followDieTurn(target, animation, duration);
       const done = landed => {
-        if (feedbackAnimations.get(target) !== animation) return;
+        if (feedbackAnimations.get(target) !== animation) return false;
         feedbackAnimations.delete(target);
         const state = diceState.get(target);
-        if (!state?.turn) return;
-        if (landed) settleDie(state);
-        else {
-          state.turn = null;
-          paintDie(state, state.faces);
+        if (state?.turn) {
+          if (landed) settleDie(state);
+          else {
+            state.turn = null;
+            paintDie(state, state.faces);
+          }
         }
+        return landed;
       };
-      animation.finished.then(() => done(true), () => done(false));
+      const landing = animation.finished.then(() => done(true), () => done(false));
+      if (isRoll) landings.push(landing);
     }
+    if (!landings.length) return;
+    const roll = { queued: false };
+    activeDiceThrows.set(button, roll);
+    Promise.all(landings).then(results => {
+      if (activeDiceThrows.get(button) !== roll) return;
+      activeDiceThrows.delete(button);
+      if (roll.queued && results.every(Boolean)) feedback(button, 'randomize');
+    });
   }
 
   function supportsActions(style) {
