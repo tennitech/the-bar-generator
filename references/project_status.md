@@ -13,7 +13,9 @@ with Geist Mono after providing the label reference on December 8.
 
 The [release guide](frontify_integration.md) covers Pages, private Content Block
 publication, the RPI Account Admin’s Marketplace update, and live guideline
-checks. The [maintenance handoff](maintenance_handoff.md#rpi-brand-hub-access-and-source)
+checks. It also covers a student handing a reviewed release to Dakota and
+Dakota releasing his own changes from local or hosted development. The
+[maintenance handoff](maintenance_handoff.md#rpi-brand-hub-access-and-source)
 tracks successor access and custody of the wrapper source, which is outside
 this repository. The RPI-controlled source location, successor access, and
 current installed version still need confirmation.
