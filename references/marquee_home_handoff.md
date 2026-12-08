@@ -14,6 +14,14 @@ The ten speeds preserve the slower Home marquee’s mean pace. The clip
 applies at the viewport edge. The individual SVG design viewports and export timing are
 independent of lane placement and scroll speed.
 
+Hover a bar to show its name and a short description in the gap next to it.
+The card uses the visible width of the selected artwork and links to its
+existing generator URL. Mouse clicks on the bar still open the generator
+directly. Touch users tap to open the card and tap it to navigate. Keyboard
+users Tab to Browse bar designs, use the left and right arrow keys to choose
+a sample, then press Enter. Escape dismisses the card. Short descriptions
+come from the same information record used by the generator.
+
 The header mark is an ordinary `a href="./"` named `RPI — Home`; the routed base
 resolves the site root. There is no click/key interception. Artwork ink is
 separate from softer interface text neutrals, with exact black/white artwork.

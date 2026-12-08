@@ -3,11 +3,11 @@
   "reviewedOn": "2026-12-08",
   "reviewer": "OpenAI GPT-6 via Codex desktop; implementation and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "79069cc95fcc808baaee58e1aec7568c4440d01c501cfbde08cec7d833c18b0d",
+  "changeFingerprint": "88bc19dfed93b0500763f6e1139ecdac70a4d5e50d9e3a82972e4155ca2274fb",
   "areas": {
     "foundations": {
       "status": "reviewed",
-      "rationale": "Home presents the existing representative bar samples as a full-viewport pattern and retains the native links to explore their systems.",
+      "rationale": "The Home display connects each existing sample to a short explanation and its source configuration in the generator.",
       "sources": [
         "home",
         "about-our-brand",
@@ -16,7 +16,7 @@
     },
     "copy": {
       "status": "reviewed",
-      "rationale": "The visible Home title, prompt and byline are removed. The RCOS credit and logo markup remain in comments. Accessible route labels and pause instructions remain usable.",
+      "rationale": "The hover card uses the catalog names and brief explanations in the existing bar information record. Full generator descriptions and attribution are retained.",
       "sources": [
         "naming-conventions",
         "voice-tone"
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "Horizontal lanes run across the viewport with responsive sizing, native links and black and white presentation. A short fade introduces the bar artwork. Ten autoplay speeds from 14.4 to 29.6 CSS px/s at reference scale preserve the earlier reduced mean pace. Space and the reduced-motion setting pause scrolling.",
+      "rationale": "The card aligns with the visible artwork width and fits in the gap between rows. It reveals on hover and supports tap, keyboard selection, Escape, focus indication, and reduced motion.",
       "sources": [
         "design-principles",
         "color",
@@ -34,7 +34,7 @@
     },
     "bar-and-exports": {
       "status": "reviewed",
-      "rationale": "This change moves whole Home sample lanes and clips them at the viewport edge. The underlying captures, bar domain, renderer, generator preview, header and export paths remain the same.",
+      "rationale": "Only Home presentation and interaction change. The sample paths, proportions, scientific models, renderer, export behavior and generated marks stay the same.",
       "sources": [
         "logo-system",
         "the-bar",
@@ -44,17 +44,17 @@
     },
     "media": {
       "status": "not-applicable",
-      "rationale": "This change uses the existing Home sample SVGs and does not change photography, video, seals, spirit marks or other contextual media.",
+      "rationale": "Existing Home artwork is displayed without introducing or changing media.",
       "sources": []
     },
     "assets-and-approvals": {
       "status": "not-applicable",
-      "rationale": "The existing RCOS credit is dormant markup. No new logo placement, font, color, art file, license claim or asset distribution is proposed.",
+      "rationale": "The card names and describes the existing samples. It creates no new lockups, assets, font uses, or distribution terms.",
       "sources": []
     },
     "governance": {
       "status": "not-applicable",
-      "rationale": "Project documentation records the new layout and speed. Official captures, interpretation policy and brand checks are unchanged.",
+      "rationale": "Project status and the Home handoff describe the new behavior. Brand rules, source records and checks remain untouched.",
       "sources": []
     }
   },
@@ -72,38 +72,38 @@
       "B09",
       "B10"
     ],
-    "disposition": "Existing B01–B10 boundaries stay open. No disputed treatment or asset permission is expanded."
+    "disposition": "Existing B01\u2013B10 boundaries stay open. No disputed treatment or asset permission is expanded."
   },
   "requiresFormalApproval": false,
-  "approvalStatus": "not-required-for-home-layout-and-scroll",
-  "approvalRationale": "The change lays out and scrolls the existing Home samples. It adds no new artwork, institutional lockup, palette or scientific encoding.",
+  "approvalStatus": "not-required-for-home-hover-card",
+  "approvalRationale": "The card describes existing samples and opens their existing generator routes. It adds no new artwork, lockup or palette.",
   "approvalEvidence": "No formal institutional approval claimed.",
-  "publicationScope": "Owner authorized the live release from the final varied-speed local preview. The PR includes two cropped screenshots made from project-generated samples. No new source captures or runtime assets are distributed.",
+  "publicationScope": "Local preview for user review.",
   "checks": [
     {
       "name": "preview-export-parity",
       "result": "not-applicable",
-      "evidence": "Home placement and lane translation only. Source samples and generator preview, header and export code are unchanged. The unit suite includes sample parity."
+      "evidence": "The Home card reuses existing configured URLs and does not change generator preview, header or export code. Existing sample parity tests cover the stored stills."
     },
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Measured all ten autoplay speeds and alternating directions on both routes in Chromium and Playwright WebKit at 1440 × 900. Measured range was 14.4–29.6 CSS px/s. Space pause passed in both engines. After incorporating main 956c187, Chromium verified both phone layouts and keyboard navigation to a painted generator preview. Previous horizontal layout checks covered phone through 4K viewports, keyboard navigation, drag and reduced motion. White on black has 21:1 contrast. Physical-device and photosensitivity safety evaluation are outside this check. Reviewed desktop and phone screenshot crops for the PR."
+      "evidence": "Chromium and Playwright WebKit validated hover and touch, exact bar-width alignment within the viewport, no overlap with the adjacent artwork, placement below the top row, pointer travel between the bar and card, pinned lane, Escape, keyboard focus restoration and reduced motion. The native card link preserved the exact sample variant. Chromium covered touch drag and flick; both engines checked mouse drag and navigation. Desktop and phone captures were visually checked. White and brand gray text were checked against the black panel. Physical devices and screen readers were not tested."
     },
     {
       "name": "user acceptance",
-      "result": "passed",
-      "evidence": "The owner requested “make this live!” on December 8 after the varied-speed preview handoff for fcb5d32. This is owner acceptance and release authorization. Device-specific user test steps were not reported."
+      "result": "pending",
+      "evidence": "The updated between-row hover card is ready for local review."
     },
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "Jest passed 1276 tests in 106 suites, including horizontal lane coverage, drag momentum, resize focus ownership, motion preferences and bar-sample parity."
+      "evidence": "All 1277 Jest tests passed in 106 suites, including the catalog summaries, motion and focus behavior, and sample parity."
     },
     {
       "name": "brand-policy",
       "result": "passed",
-      "evidence": "Current changed-file input and snapshot hashes were validated using the brand source and fingerprint check."
+      "evidence": "The source integrity and changed-file fingerprint check passed."
     }
   ]
 }

@@ -1,4 +1,11 @@
 const { descriptions, sync } = require('../js/utils/barInformation');
+const { entries } = require('../js/utils/marqueeCatalog');
+
+test('every marquee bar has a concise summary for its details panel', () => {
+  for (const { value } of entries) {
+    expect(descriptions[value]?.summary).toMatch(/\S/);
+  }
+});
 
 test('the card can prepare a detached routed shell before insertion', () => {
   const elements = {

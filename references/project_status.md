@@ -1,3 +1,12 @@
+## December 8 marquee hover cards
+
+On both Home routes, hovering a bar reveals an aligned card in the gap
+between rows. The card follows the bar's visible width and uses the space
+below when there is insufficient room above. It shows the bar name and a
+short explanation. The selected row holds steady, and the card links to
+that sample in the generator. Touch and keyboard visitors can open the card
+without hovering. Reduced motion bypasses the reveal animation.
+
 ## December 8 full-screen Home marquee
 
 Both Home routes fill the visible viewport with horizontal bar lanes. The
