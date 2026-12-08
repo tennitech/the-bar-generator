@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-08",
   "reviewer": "OpenAI GPT-6 via Codex desktop; implementation and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "aa9027c8a9f29661467fab02c057cf1d60e49d8d039cc2f98f8a7f9040194481",
+  "changeFingerprint": "95e5059774ab073192d4e2869b501b8aedadb8b80b5f7690056639c5c7fb64a7",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -78,7 +78,7 @@
   "approvalStatus": "not-required-for-local-parameter-feedback-styling",
   "approvalRationale": "The local interface refinement uses existing accent and geometry tokens, with no new assets or institutional submission.",
   "approvalEvidence": "No formal institutional approval claimed.",
-  "publicationScope": "Local branch and preview for owner testing.",
+  "publicationScope": "Owner-authorized release to the public repository and GitHub Pages. The release record preserves the previewed 168fe19 stylesheet and route files.",
   "checks": [
     {
       "name": "preview-export-parity",
@@ -92,8 +92,8 @@
     },
     {
       "name": "user acceptance",
-      "result": "pending",
-      "evidence": "Local follow-up preview awaits owner testing."
+      "result": "passed",
+      "evidence": "After reviewing local revision 168fe19, the preview showed Top Ticks 1 and Bottom Span 1. The owner requested “make this live” on December 8. Individual manual steps were not itemized."
     },
     {
       "name": "unit-tests",

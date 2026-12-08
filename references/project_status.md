@@ -4,7 +4,8 @@ Changed fields use a short accent rule below their label. It sits outside
 the label’s line layout and the default-value description remains available
 to assistive technology. Editable and fixed slider values use the same
 height. In Ticker, lowering Top Ticks from 2 to 1 fixes Bottom Span at 1
-without shifting the slider or controls below it.
+without shifting the slider or controls below it. The owner requested
+“make this live” after the handoff of `168fe19` on December 8.
 
 ## December 8 Home hitboxes only
 
