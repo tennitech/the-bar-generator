@@ -77,6 +77,19 @@ async function atRest(page) {
       const label = page.getByRole('dialog').locator('.marquee_details-label');
       await label.waitFor();
       assert.equal(await label.evaluate(element => getComputedStyle(element).animationName), 'marquee-details-reveal');
+      await page.evaluate(() => document.fonts.ready);
+      const widths = await label.evaluate(element => {
+        const title = element.querySelector('.marquee_details-title');
+        const arrow = element.querySelector('[aria-hidden="true"]');
+        const gap = parseFloat(getComputedStyle(element).columnGap);
+        return {
+          text: title.scrollWidth,
+          available: title.clientWidth,
+          required: title.scrollWidth + arrow.getBoundingClientRect().width + gap,
+          bar: element.closest('.marquee_details').clientWidth
+        };
+      });
+      if (widths.required <= widths.bar) assert.ok(widths.text <= widths.available, JSON.stringify(widths));
       const before = await position(page);
       await page.mouse.down(); await move(page, point, 160);
       await page.mouse.up();

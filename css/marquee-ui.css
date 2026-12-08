@@ -611,8 +611,12 @@ img {
 }
 
 .marquee_details-title {
-  max-width: calc(100% - 1.125rem);
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.marquee_details-label > [aria-hidden="true"] {
+  flex: none;
 }

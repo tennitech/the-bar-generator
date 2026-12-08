@@ -3,6 +3,8 @@
 Hover reveals the label after 40 ms. The text slides away from the
 selected bar while fading in. The link target and bar stay in place,
 and reduced motion shows the label immediately after the hover delay.
+Bar names use the space beside the arrow and only truncate on clipped
+bars that are too narrow to fit the full label.
 
 ## December 8 marquee hover text and slower rows
 

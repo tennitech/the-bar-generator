@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-08",
   "reviewer": "OpenAI GPT-6 via Codex desktop; implementation and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "1bd9becd0209c65004155cbf38c176771295da30183aa02b8b698acbc152f990",
+  "changeFingerprint": "9d14c5783526cfd35d13f3b634f132902cefe134e63b9eccd2ad4c4cf053c2c8",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "The marquee label starts after a 40 ms hover dwell and slides away from the selected bar while fading in over 160 ms. The animation applies to the label only within its existing clipped bounds. Its link target and keyboard focus remain in place. Reduced motion skips the animation.",
+      "rationale": "The marquee label starts after a 40 ms hover dwell and slides away from the selected bar while fading in over 160 ms. The animation applies to the label only within its existing clipped bounds. Its link target and keyboard focus remain in place. Reduced motion skips the animation. The title now uses the space beside the arrow without a second width deduction inside the animation wrapper.",
       "sources": [
         "design-principles",
         "color",
@@ -88,17 +88,17 @@
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Chromium and Playwright WebKit on both routes measured reveal start at 40 to 49 ms after hover and sampled intermediate positions and opacity in both above-bar and below-bar placement. The label settled at full opacity. Reduced motion produced no animation and keyboard focus retained its underline. Existing white-on-black text contrast remains. Physical devices were not tested."
+      "evidence": "Chromium and Playwright WebKit on both routes measured reveal start at 40 to 49 ms after hover and sampled intermediate positions and opacity in both above-bar and below-bar placement. The label settled at full opacity. Reduced motion produced no animation and keyboard focus retained its underline. Existing white-on-black text contrast remains. Physical devices were not tested. Reproduced a truncated Triangles label on a full-width bar before the fix. Both routes in Chromium and Playwright WebKit then fit the full title with the arrow."
     },
     {
       "name": "user acceptance",
       "result": "pending",
-      "evidence": "Local reveal timing and animation are ready for owner review."
+      "evidence": "The quicker reveal and title width repair are ready for local review."
     },
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "All 1277 Jest tests passed in 106 suites. Chromium’s drag suite also passed the animation assertion, touch, keyboard, and native navigation checks."
+      "evidence": "All 1277 Jest tests passed in 106 suites. Chromium\u2019s drag suite also passed the animation assertion, touch, keyboard, and native navigation checks."
     },
     {
       "name": "brand-policy",
