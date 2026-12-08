@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "reviewedOn": "2026-12-08",
-  "reviewer": "Codex self-review",
+  "reviewer": "OpenAI GPT-6 via Codex desktop; implementation and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "46c3aaaaa482aea92f86b68b59f9c4600d0dd4df1ff29fa4b5ddb57eb9e5c7ff",
+  "changeFingerprint": "64500715f629e56cc5ee640d0d9fbd50c362d0682cc17b3b5888cd0444418f3a",
   "areas": {
     "foundations": {
       "status": "reviewed",
-      "rationale": "The Reference rows preset anchors all row and column adjustments to its documented geometry.",
+      "rationale": "The handoff assigns release responsibilities and lets the next RPI maintainer verify the actual Brand Hub change.",
       "sources": [
         "home",
         "about-our-brand",
@@ -16,45 +16,35 @@
     },
     "copy": {
       "status": "reviewed",
-      "rationale": "The model and status notes describe the actual sizing rule and limitations.",
+      "rationale": "The guide uses RPI naming and gives student developers and release owners short, concrete actions.",
       "sources": [
         "naming-conventions",
         "voice-tone"
       ]
     },
     "interface": {
-      "status": "reviewed",
-      "rationale": "Existing labeled controls retain their ranges, keyboard operation and accessible theme. The visual change is confined to the static dots.",
-      "sources": [
-        "design-principles",
-        "color",
-        "typography",
-        "pattern"
-      ]
+      "status": "not-applicable",
+      "rationale": "Release handoff documentation only. No generator runtime, source archive, brand policy, or asset changes.",
+      "sources": []
     },
     "bar-and-exports": {
-      "status": "reviewed",
-      "rationale": "Only existing Reference rows geometry changes. Circle radii respect the 250 × 18 viewport and center-to-center clearances. Header and static exports share the model.",
-      "sources": [
-        "logo-system",
-        "the-bar",
-        "color",
-        "pattern"
-      ]
+      "status": "not-applicable",
+      "rationale": "Release handoff documentation only. No generator runtime, source archive, brand policy, or asset changes.",
+      "sources": []
     },
     "media": {
       "status": "not-applicable",
-      "rationale": "Review evidence shows only generated circles and setting labels.",
+      "rationale": "Release handoff documentation only. No generator runtime, source archive, brand policy, or asset changes.",
       "sources": []
     },
     "assets-and-approvals": {
       "status": "not-applicable",
-      "rationale": "No new institutional asset or lockup. The supplied reference and previous B01 scope are retained.",
+      "rationale": "Release handoff documentation only. No generator runtime, source archive, brand policy, or asset changes.",
       "sources": []
     },
     "governance": {
       "status": "not-applicable",
-      "rationale": "Brand sources, policies and automated gates are unchanged.",
+      "rationale": "Release handoff documentation only. No generator runtime, source archive, brand policy, or asset changes.",
       "sources": []
     }
   },
@@ -72,33 +62,28 @@
       "B09",
       "B10"
     ],
-    "disposition": "Existing B01–B10 boundaries stay open. No disputed treatment or asset permission is expanded."
+    "disposition": "Existing B01\u2013B10 boundaries stay open. No disputed treatment or asset permission is expanded."
   },
   "requiresFormalApproval": false,
-  "approvalStatus": "not-required-for-existing-geometry-repair",
-  "approvalRationale": "This corrects sizing and intersection in an existing single-ink circle system. B01 remains open for the underlying style. No institutional approval claimed.",
+  "approvalStatus": "not-required-for-contributor-documentation",
+  "approvalRationale": "The guide describes a maintainer handoff and does not change institutional artwork or publish a Content Block.",
   "approvalEvidence": "No formal institutional approval claimed.",
-  "publicationScope": "Owner authorized publication of issue #211 after the handoff of revision 86e9d3f.",
+  "publicationScope": "Owner-authorized publication of the student and Dakota handoff documentation in the generator repository.",
   "checks": [
     {
       "name": "brand-policy",
       "result": "passed",
-      "evidence": "Verified pinned sources, required review areas and the current change fingerprint."
+      "evidence": "The brand guard verifies source records and the final changed-file fingerprint."
     },
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "1,279 Jest tests passed across 106 suites. Pairwise intersection coverage spans every column and row count at three contrasts and offsets."
+      "evidence": "All 1,279 Jest tests passed across 106 suites after integrating main at 9e21b0a."
     },
     {
       "name": "rendered-ui",
-      "result": "passed",
-      "evidence": "Inspected Gray on Black examples in the review image. Chromium and WebKit exercised desktop/mobile controls, keyboard input, restored links, Randomize, Undo and Reset under reduced motion. The editor type and colors are unchanged."
-    },
-    {
-      "name": "preview-export-parity",
-      "result": "passed",
-      "evidence": "Both engines verified header and SVG agreement and decoded 4752px-wide PNGs for four Reference rows configurations, including 29 columns aligned and staggered and 48 columns in five rows."
+      "result": "not-applicable",
+      "evidence": "No site or runtime changes."
     }
   ]
 }
