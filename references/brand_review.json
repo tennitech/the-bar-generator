@@ -3,11 +3,11 @@
   "reviewedOn": "2026-12-08",
   "reviewer": "OpenAI GPT-6 via Codex desktop; implementation and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "c9bd92972ddb705754e98876790802ca3730b1d13b63c00236d843e15b875a75",
+  "changeFingerprint": "aa9027c8a9f29661467fab02c057cf1d60e49d8d039cc2f98f8a7f9040194481",
   "areas": {
     "foundations": {
       "status": "reviewed",
-      "rationale": "Repairs Home pointer continuity without new brand claims or artwork.",
+      "rationale": "Stable controls show which settings differ from their defaults as users explore the generator.",
       "sources": [
         "home",
         "about-our-brand",
@@ -16,7 +16,7 @@
     },
     "copy": {
       "status": "reviewed",
-      "rationale": "Status documentation describes the hit-area repair and pending user acceptance.",
+      "rationale": "Project status documents the marker and the Ticker layout correction. Existing control labels and accessible descriptions convey the same meaning.",
       "sources": [
         "naming-conventions",
         "voice-tone"
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "Restores original 1.45rem responsive visible spacing; invisible pseudo-element hitboxes extend halfway across horizontal gaps and meet across lanes. Chromium tested 24 horizontal-gap points, all hit native links. Artwork geometry, typography and colors unchanged.",
+      "rationale": "An accent-colored rule outside the label line box marks custom values. Editable and fixed slider values share the same box height. Keyboard focus and default text remain available.",
       "sources": [
         "design-principles",
         "color",
@@ -34,7 +34,7 @@
     },
     "bar-and-exports": {
       "status": "reviewed",
-      "rationale": "Only Home link hit areas and row overflow change. Scientific models, bar artwork, generator preview and SVG/PNG/GIF output paths are untouched; export tests are not applicable.",
+      "rationale": "Generator HTML updates only the sidebar stylesheet version. Bar geometry, pattern values, motion, and export rendering are outside the change.",
       "sources": [
         "logo-system",
         "the-bar",
@@ -72,43 +72,38 @@
       "B09",
       "B10"
     ],
-    "disposition": "Existing B01\u2013B10 boundaries stay open. No disputed treatment or asset permission is expanded."
+    "disposition": "Existing B01–B10 boundaries stay open. No disputed treatment or asset permission is expanded."
   },
   "requiresFormalApproval": false,
-  "approvalStatus": "not-required-for-home-hit-area-repair",
-  "approvalRationale": "Invisible interaction geometry repair; no new artwork, palette, font, asset or scientific encoding.",
+  "approvalStatus": "not-required-for-local-parameter-feedback-styling",
+  "approvalRationale": "The local interface refinement uses existing accent and geometry tokens, with no new assets or institutional submission.",
   "approvalEvidence": "No formal institutional approval claimed.",
-  "publicationScope": "Owner-authorized public PR and release to GitHub Pages after current-main validation.",
+  "publicationScope": "Local branch and preview for owner testing.",
   "checks": [
     {
       "name": "preview-export-parity",
       "result": "not-applicable",
-      "evidence": "Home hit areas only. Bar image dimensions/margins, source assets, generator and export code unchanged."
+      "evidence": "CSS and stylesheet version changes are limited to sidebar labels and fixed value boxes. Renderers and export paths are unchanged."
     },
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Chromium reduced-motion context: restored computed gap 1.45rem; all 24 sampled points across horizontal gaps hit native bar links. Screenshot captured at /tmp/home-hitboxes-restored.png. Prior desktop/mobile and keyboard checks remain relevant to unchanged layout; no formal approval claimed."
+      "evidence": "Rendered screenshots checked. Chromium and WebKit keyboard checks at 1569 px and 390 px with reduced motion covered 2 to 1 and 2 to 3 in light and dark UI. Measured Top Ticks, Bottom Span and Loop positions and summary height matched before, after and on return to default. The marker used the existing red accent and the accessible default and changed descriptions remained present. The marker measured 4.97:1 contrast on the light sidebar and 3.34:1 on the dark sidebar."
     },
     {
       "name": "user acceptance",
-      "result": "passed",
-      "evidence": "December 8: owner said \"perfect. open a pr and make this live\" after testing 4115027 with restored visible spacing and connected hitboxes."
+      "result": "pending",
+      "evidence": "Local follow-up preview awaits owner testing."
     },
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "Integrated current main f46e634: all 1288 tests in 106 suites passed using Node 22.23.0."
+      "evidence": "The full Jest suite was run for the validated change."
     },
     {
       "name": "brand-policy",
       "result": "passed",
-      "evidence": "Review refreshed against current origin/main f46e634. Source integrity and changed-state fingerprint validated. No new assets or formal approval claimed."
-    },
-    {
-      "name": "integration-browser",
-      "result": "passed",
-      "evidence": "Current-main Chromium Home: 1.45rem visible spacing preserved, all 20 sampled horizontal-gap points hit links, all images loaded. Newer main catalog cache key retained."
+      "evidence": "The dated full sources were reviewed for the changed sidebar and the fingerprint and source integrity were checked by the guard."
     }
   ]
 }
