@@ -1,3 +1,15 @@
+## December 8 contributor quick start
+
+The README links directly to feedback and contribution instructions. The local
+preview starts with Python. Install Node dependencies when you need to run tests.
+The contribution guide gives first-time contributors an entry point for feedback
+or a code change, including a sample request for coding agents. Status squares
+appear only in final agent updates.
+Self-contained changes can go straight to a PR. Work that needs separate
+tracking gets an issue, or uses an existing one.
+Final release handoffs link each related issue and give its verified status
+alongside the PR, checks, and deployment result.
+
 # December 8 parameter change feedback
 
 Changed fields use a short accent rule below their label. It sits outside
