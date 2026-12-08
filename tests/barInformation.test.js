@@ -30,7 +30,11 @@ test('Artemis details follow the selected bar and close when leaving it', () => 
 test.each([false, true])('style changes preserve the native About disclosure state (%s)', open => {
   const elements = {
     '#style-select': { value: 'solid' }, '#bar-information': { open },
-    '#bar-information-title': {}, '#bar-information-description': {},
+    '#bar-information-title': {},
+    '#bar-information-description': {
+      ownerDocument: { createElement: tagName => ({ tagName }) },
+      replaceChildren: jest.fn()
+    },
     '#artemis-information': { hidden: true, open: false }
   };
   const root = { querySelector: selector => elements[selector] };
@@ -41,6 +45,11 @@ test.each([false, true])('style changes preserve the native About disclosure sta
     expect(elements['#bar-information-title'].textContent).toBe((descriptions[style] || descriptions.solid).title);
     expect(elements['#bar-information-description'].textContent).toBe((descriptions[style] || descriptions.solid).text);
   }
+  expect(elements['#bar-information-description'].replaceChildren).toHaveBeenCalledWith(
+    'Inspired by the painted markings on an airport runway, this bar brings a piece of the airfield into the ',
+    { tagName: 'a', href: 'https://fly.union.rpi.edu/', textContent: 'RPI Flying Club' },
+    ' identity.'
+  );
 });
 
 
@@ -81,7 +90,7 @@ test('concise explanations retain scientific and approval qualifications', () =>
     numeric: [/approximation/, /dots per column/, /decimal point/],
     'neural-network': [/untrained/, /weighted sums/, /negative weights/],
     'wave-quantum': [/normalized/, /ideal periodic ring/, /−4, 3 and 7/, /0°, 60° and 120°/, /scrolling coordinate/, /4.28 seconds at 1×/, /not particle paths, probability density or measured data/],
-    runway: [/not a navigation aid/, /does not establish an approved/],
+    runway: [/painted markings on an airport runway/, /RPI Flying Club identity/],
     lunar: [/April 10, 2026/, /8:07 p.m. EDT/, /BOROMIR/, /Maeve Marshall/]
   };
   for (const [style, qualifications] of Object.entries(essentialMeaning)) {

@@ -91,7 +91,8 @@
   },
   "runway": {
     "title": "Runway",
-    "text": "Supplied runway artwork for the RPI Flying Club. This geometric motif is not a navigation aid; inclusion here does not establish an approved organizational lockup."
+    "text": "Inspired by the painted markings on an airport runway, this bar brings a piece of the airfield into the RPI Flying Club identity.",
+    "link": { "label": "RPI Flying Club", "href": "https://fly.union.rpi.edu/" }
   },
   "lunar": {
     "title": "Artemis II",
@@ -105,7 +106,18 @@
     if (!style || !card) return;
     const description = descriptions[style.value] || descriptions.solid;
     root.querySelector('#bar-information-title').textContent = description.title;
-    root.querySelector('#bar-information-description').textContent = description.text;
+    const paragraph = root.querySelector('#bar-information-description');
+    if (paragraph.textContent !== description.text) {
+      paragraph.textContent = description.text;
+      if (description.link) {
+        const { label, href } = description.link;
+        const [before, after] = description.text.split(label);
+        const anchor = paragraph.ownerDocument.createElement('a');
+        anchor.href = href;
+        anchor.textContent = label;
+        paragraph.replaceChildren(before, anchor, after);
+      }
+    }
     const content = root.querySelector('#bar-information-content');
     if (content && content.dataset.style !== style.value) {
       content.scrollTop = 0;
