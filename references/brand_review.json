@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "reviewedOn": "2026-12-08",
-  "reviewer": "OpenAI GPT-6 via Codex desktop, implementation and self-review",
+  "reviewer": "OpenAI GPT-6 via Codex; documentation and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "b2e60e1ecc9f1629719c84217b579a278ba7705e74898be5c908f89d283894c8",
+  "changeFingerprint": "504762f445be8daebe9bf758222068e10d3005e58276e2ddd48fa37424652c7d",
   "areas": {
     "foundations": {
       "status": "reviewed",
-      "rationale": "The dice are a visible cue for an implemented randomization action.",
+      "rationale": "The handoff helps maintainers reproduce the real release setup and confirm the file before installation.",
       "sources": [
         "home",
         "about-our-brand",
@@ -16,45 +16,35 @@
     },
     "copy": {
       "status": "reviewed",
-      "rationale": "The Randomize label and accessible action names stay intact. The project notes describe the observed dice behavior.",
+      "rationale": "Short instructions tell the recipient where to start, what to paste, and which result to expect.",
       "sources": [
         "naming-conventions",
         "voice-tone"
       ]
     },
     "interface": {
-      "status": "reviewed",
-      "rationale": "The 21 px cube turn uses the existing layout and theme. Rapid activations let the current motion land and queue one follow-up turn. Reduced motion changes the faces immediately.",
-      "sources": [
-        "design-principles",
-        "color",
-        "typography",
-        "pattern"
-      ]
+      "status": "not-applicable",
+      "rationale": "Maintainer documentation. No runtime, brand policy, source archive, or asset changes.",
+      "sources": []
     },
     "bar-and-exports": {
-      "status": "reviewed",
-      "rationale": "The queue applies to decorative dice feedback. Each native click still invokes Randomize immediately. The generated bar, Undo and export systems keep their existing paths.",
-      "sources": [
-        "logo-system",
-        "the-bar",
-        "color",
-        "pattern"
-      ]
+      "status": "not-applicable",
+      "rationale": "Maintainer documentation. No runtime, brand policy, source archive, or asset changes.",
+      "sources": []
     },
     "media": {
       "status": "not-applicable",
-      "rationale": "No photos, recordings, video, seals or spirit marks are involved.",
+      "rationale": "Maintainer documentation. No runtime, brand policy, source archive, or asset changes.",
       "sources": []
     },
     "assets-and-approvals": {
       "status": "not-applicable",
-      "rationale": "All pip layouts are original vector geometry painted with the existing theme. No source images or third-party artwork are added. The review captures show only the generator’s existing button and original dice.",
+      "rationale": "Maintainer documentation. No runtime, brand policy, source archive, or asset changes.",
       "sources": []
     },
     "governance": {
       "status": "not-applicable",
-      "rationale": "No source capture, policy, registry or review tooling changes.",
+      "rationale": "Maintainer documentation. No runtime, brand policy, source archive, or asset changes.",
       "sources": []
     }
   },
@@ -72,38 +62,33 @@
       "B09",
       "B10"
     ],
-    "disposition": "The decorative UI icon does not rely on any interpretation currently open in B01–B10."
+    "disposition": "The decorative UI icon does not rely on any interpretation currently open in B01\u2013B10."
   },
   "requiresFormalApproval": false,
-  "approvalStatus": "not-required-for-original-ui-icon",
-  "approvalRationale": "The icon is original inline control geometry using existing button ink and surface tokens. It is outside the RPI logo and Bar systems and does not depend on a permission or approval exception.",
+  "approvalStatus": "not-required-for-contributor-documentation",
+  "approvalRationale": "The release handoff explains an existing process. It changes no product code or artwork.",
   "approvalEvidence": "No formal institutional approval claimed.",
-  "publicationScope": "Public GitHub Pages release of the Randomize dice orientation and rapid-click behavior. The owner confirmed the preview and requested publication.",
+  "publicationScope": "Owner-authorized publication of the first-time Frontify release instructions in the generator repository.",
   "checks": [
-    {
-      "name": "unit-tests",
-      "result": "passed",
-      "evidence": "All 1,287 Jest tests passed across 106 suites. Tests cover an uninterrupted active turn, coalesced follow-up, cancellation, new faces, and immediate actions for every native click."
-    },
     {
       "name": "brand-policy",
       "result": "passed",
-      "evidence": "The source coverage and changed-file fingerprint are exercised by the brand guard."
+      "evidence": "Verified source records and final changed-file fingerprint."
+    },
+    {
+      "name": "unit-tests",
+      "result": "passed",
+      "evidence": "All 1,287 Jest tests passed across 106 suites on Node.js 22.23.0."
+    },
+    {
+      "name": "release-instructions",
+      "result": "passed",
+      "evidence": "Checked shell syntax, single-command blocks and anchors. Rehearsed the ZIP setup with a copy of the report-fix archive and confirmed that a mismatched ZIP fails checksum verification."
     },
     {
       "name": "rendered-ui",
-      "result": "passed",
-      "evidence": "Chromium and WebKit passed a 16-activation burst on Ticker, preserving the first turn and playing exactly one follow-up, then allowing a new keyboard activation. Rechecked desktop foreshortening and 320 px reduced-motion touch on Neural Network."
-    },
-    {
-      "name": "preview-export-parity",
       "result": "not-applicable",
-      "evidence": "The per-die pose and projections only update the decorative SVG within the Randomize button. No asset or parameter is added to export or generated-bar state."
-    },
-    {
-      "name": "user acceptance",
-      "result": "passed",
-      "evidence": "The owner tested the rapid-click preview at revision 69df01f and confirmed “yeah that feels better, make it live” on December 8."
+      "evidence": "Maintainer documentation only."
     }
   ]
 }
