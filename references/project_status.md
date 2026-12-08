@@ -1,3 +1,11 @@
+## December 8 Circles Gradient reference spacing
+
+Issue #211 uses the 29-column Reference rows as the dot-size target throughout
+the existing column and row ranges. A spacing check reduces radii proportionally
+when shifted rows would intersect. The original 86-dot preset stays intact.
+[Rendered examples](review-images/circle-gradient-density/reference-rows.png)
+show the reference, aligned rows, and two custom densities.
+
 ## December 8 RPI Brand Hub release handoff
 
 The [release guide](frontify_integration.md) covers Pages, private Content Block
