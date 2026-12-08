@@ -1,16 +1,7 @@
-const { projectLaneDelta, sampleDragVelocity, getReleaseVelocity, advanceRowInertia,
+const { sampleDragVelocity, getReleaseVelocity, advanceRowInertia,
   bindAssetInteractions, bindStageFocus, resetRowInteraction } = require('../js/marqueeUi');
 
-const angle = 17 * Math.PI / 180;
-const axis = { x: Math.cos(angle), y: Math.sin(angle) };
-
 describe('lane drag physics', () => {
-  test('projects screen movement onto the rotated lane without a vertical jump', () => {
-    expect(projectLaneDelta(100 * axis.x, 100 * axis.y, axis)).toBeCloseTo(100);
-    expect(projectLaneDelta(-100 * axis.y, 100 * axis.x, axis)).toBeCloseTo(0);
-    expect(projectLaneDelta(100, 0, axis)).toBeCloseTo(95.6305);
-  });
-
   test('bounds fling speed, filters event noise, and ignores invalid time samples', () => {
     expect(sampleDragVelocity(0, 100000, 0.1, 1800)).toBeLessThanOrEqual(1800);
     expect(sampleDragVelocity(0, -100000, 0.1, 1800)).toBeGreaterThanOrEqual(-1800);
@@ -84,8 +75,6 @@ function fixture(direction = -1) {
     inertiaVelocity: 0, drag: null, suppressClick: false };
   global.window = { matchMedia: () => ({ matches: false }) };
   global.document = { elementFromPoint: () => asset };
-  global.getComputedStyle = () => ({ transform: 'test matrix' });
-  global.DOMMatrixReadOnly = class { constructor() { this.a = axis.x; this.b = axis.y; } };
   bindAssetInteractions(asset, state);
   const send = (type, params = {}) => {
     const event = { type, pointerId: 1, pointerType: 'mouse', button: 0, isPrimary: true,
@@ -97,20 +86,19 @@ function fixture(direction = -1) {
 }
 
 afterEach(() => {
-  delete global.window; delete global.document; delete global.getComputedStyle; delete global.DOMMatrixReadOnly;
+  delete global.window; delete global.document;
 });
 
 describe('native-link and gesture lifecycle', () => {
   test.each([-1, 1])('leaving row %i perpendicular to a captured flick preserves release momentum', direction => {
     const { state, asset, send } = fixture(direction);
     send('pointerdown');
-    send('pointermove', { clientX: 100 + 120 * axis.x, clientY: 100 + 120 * axis.y, timeStamp: 70 });
+    send('pointermove', { clientX: 220, timeStamp: 70 });
     const velocity = state.drag.velocity;
     send('pointerleave');
     expect(asset.hasPointerCapture(1)).toBe(true);
     for (let i = 1; i <= 8; i++) {
-      send('pointermove', { clientX: 100 + 120 * axis.x - 12 * i * axis.y,
-        clientY: 100 + 120 * axis.y + 12 * i * axis.x, timeStamp: 70 + i * 15 });
+      send('pointermove', { clientX: 220, clientY: 100 + 12 * i, timeStamp: 70 + i * 15 });
     }
     expect(state.travel).toBeCloseTo(400 + 120 * direction);
     document.elementFromPoint = () => null;
@@ -127,7 +115,7 @@ describe('native-link and gesture lifecycle', () => {
       const { state, send } = fixture();
       send('pointerdown');
       send('pointermove', { clientX: 200, timeStamp: 50 });
-      send('pointermove', { clientX: 200 - 60 * axis.y, clientY: 100 + 60 * axis.x, timeStamp: 90 });
+      send('pointermove', { clientX: 200, clientY: 160, timeStamp: 90 });
       send(type, { timeStamp: 300 });
       expect(state.inertiaVelocity).toBe(0);
     expect(state.inertiaOffset || 0).toBe(0);
@@ -203,7 +191,7 @@ describe('native-link and gesture lifecycle', () => {
   test.each([-1, 1])('a meaningful drag follows the lane in either direction (%i)', direction => {
     const { state, asset, send } = fixture(direction);
     send('pointerdown');
-    send('pointermove', { clientX: 100 + 120 * axis.x, clientY: 100 + 120 * axis.y, timeStamp: 70 });
+    send('pointermove', { clientX: 220, timeStamp: 70 });
     expect(state.travel).toBeCloseTo(400 + 120 * direction);
     expect(state.element.classList.contains('is-dragging')).toBe(true);
     send('pointerup', { timeStamp: 80 });

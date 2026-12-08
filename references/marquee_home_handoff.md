@@ -3,11 +3,16 @@
 ## Runtime behavior
 
 `js/utils/marqueeCatalog.js` lists all 21 implemented families; unfinished Music,
-Data Graph and Truss are excluded. Ten short repeating rows use SVG stills from
+Data Graph and Truss are excluded. Repeating rows use SVG stills from
 `buildCurrentBarOnlySVG()`, the actual shared preview/export geometry. Samples
 use authored default controls, reduced motion, white source mode and the
 canonical initial packing seed 1. The Artemis still retains its supplied vector
-source. The splash uses exact black, without a radial gradient.
+source. The splash uses exact black, without a radial gradient. The Home
+route and its marquee alias fit horizontal lanes to the visible viewport and
+vary autoplay speed from 14.4 to 29.6 CSS px/s at the reference scale.
+The ten speeds preserve the slower Home marquee’s mean pace. The clip
+applies at the viewport edge. The individual SVG design viewports and export timing are
+independent of lane placement and scroll speed.
 
 The header mark is an ordinary `a href="./"` named `RPI — Home`; the routed base
 resolves the site root. There is no click/key interception. Artwork ink is
@@ -37,6 +42,13 @@ RPI_SITE_URL=http://127.0.0.1:8000 RPI_MARQUEE_CHECK=1 node scripts/generateMarq
 RPI_SITE_URL=http://127.0.0.1:8000 RPI_BROWSER=chromium node scripts/marqueeHomeSmoke.js
 RPI_SITE_URL=http://127.0.0.1:8000 RPI_BROWSER=webkit node scripts/marqueeHomeSmoke.js
 ```
+
+The [desktop crop](review-images/horizontal-marquee/desktop.png) and
+[phone crop](review-images/horizontal-marquee/phone.png) show the
+December 8 horizontal layout at 1200 × 720 and 390 × 844 in Chromium.
+Both capture the live preview with reduced motion. The selected crops
+contain project-generated samples. See the recorded browser checks for
+full-viewport coverage and speed measurements.
 
 Omit `RPI_MARQUEE_CHECK` only when intentionally refreshing representative product
 samples after reviewed default/geometry changes. Verification requires identical

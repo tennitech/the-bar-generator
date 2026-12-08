@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "reviewedOn": "2026-12-08",
-  "reviewer": "Codex self-review",
+  "reviewer": "OpenAI GPT-6 via Codex desktop; implementation and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "20acd447c9a2982f748514b81af6f0dde6cc8bc58420a292027dfa63d0e5eda1",
+  "changeFingerprint": "79069cc95fcc808baaee58e1aec7568c4440d01c501cfbde08cec7d833c18b0d",
   "areas": {
     "foundations": {
       "status": "reviewed",
-      "rationale": "The contributor guide makes it easier to start with feedback or a small change.",
+      "rationale": "Home presents the existing representative bar samples as a full-viewport pattern and retains the native links to explore their systems.",
       "sources": [
         "home",
         "about-our-brand",
@@ -16,54 +16,46 @@
     },
     "copy": {
       "status": "reviewed",
-      "rationale": "The README and guide use direct action labels and short instructions. Final agent status retains a text label.",
+      "rationale": "The visible Home title, prompt and byline are removed. The RCOS credit and logo markup remain in comments. Accessible route labels and pause instructions remain usable.",
       "sources": [
         "naming-conventions",
         "voice-tone"
       ]
     },
     "interface": {
-      "status": "not-applicable",
-      "rationale": "Contributor documentation and agent reporting guidance only.",
-      "sources": []
+      "status": "reviewed",
+      "rationale": "Horizontal lanes run across the viewport with responsive sizing, native links and black and white presentation. A short fade introduces the bar artwork. Ten autoplay speeds from 14.4 to 29.6 CSS px/s at reference scale preserve the earlier reduced mean pace. Space and the reduced-motion setting pause scrolling.",
+      "sources": [
+        "design-principles",
+        "color",
+        "typography",
+        "pattern"
+      ]
     },
     "bar-and-exports": {
-      "status": "not-applicable",
-      "rationale": "Contributor documentation and agent reporting guidance only.",
-      "sources": []
+      "status": "reviewed",
+      "rationale": "This change moves whole Home sample lanes and clips them at the viewport edge. The underlying captures, bar domain, renderer, generator preview, header and export paths remain the same.",
+      "sources": [
+        "logo-system",
+        "the-bar",
+        "color",
+        "pattern"
+      ]
     },
     "media": {
       "status": "not-applicable",
-      "rationale": "Contributor documentation and agent reporting guidance only.",
+      "rationale": "This change uses the existing Home sample SVGs and does not change photography, video, seals, spirit marks or other contextual media.",
       "sources": []
     },
     "assets-and-approvals": {
       "status": "not-applicable",
-      "rationale": "Contributor documentation and agent reporting guidance only.",
+      "rationale": "The existing RCOS credit is dormant markup. No new logo placement, font, color, art file, license claim or asset distribution is proposed.",
       "sources": []
     },
     "governance": {
-      "status": "reviewed",
-      "rationale": "Clarifies setup, issue tracking, and release reporting while retaining source review and CI requirements.",
-      "sources": [
-        "home",
-        "about-our-brand",
-        "who-we-are",
-        "naming-conventions",
-        "voice-tone",
-        "design-principles",
-        "logo-system",
-        "the-bar",
-        "seal",
-        "color",
-        "typography",
-        "pattern",
-        "video",
-        "photography",
-        "spirit-marks",
-        "inspiration-gallery-1",
-        "email-signature"
-      ]
+      "status": "not-applicable",
+      "rationale": "Project documentation records the new layout and speed. Official captures, interpretation policy and brand checks are unchanged.",
+      "sources": []
     }
   },
   "blockingConflicts": [],
@@ -80,43 +72,38 @@
       "B09",
       "B10"
     ],
-    "disposition": "Existing B01\u2013B10 boundaries stay open. No disputed treatment or asset permission is expanded."
+    "disposition": "Existing B01–B10 boundaries stay open. No disputed treatment or asset permission is expanded."
   },
   "requiresFormalApproval": false,
-  "approvalStatus": "not-required-for-contributor-documentation",
-  "approvalRationale": "Contributor onboarding and agent reporting guidance introduce no generator output or institutional artwork.",
+  "approvalStatus": "not-required-for-home-layout-and-scroll",
+  "approvalRationale": "The change lays out and scrolls the existing Home samples. It adds no new artwork, institutional lockup, palette or scientific encoding.",
   "approvalEvidence": "No formal institutional approval claimed.",
-  "publicationScope": "Owner-authorized PR and merge for onboarding and final release handoff guidance.",
+  "publicationScope": "Owner authorized the live release from the final varied-speed local preview. The PR includes two cropped screenshots made from project-generated samples. No new source captures or runtime assets are distributed.",
   "checks": [
     {
-      "name": "brand-policy",
+      "name": "preview-export-parity",
+      "result": "not-applicable",
+      "evidence": "Home placement and lane translation only. Source samples and generator preview, header and export code are unchanged. The unit suite includes sample parity."
+    },
+    {
+      "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Brand guard validates source coverage and the current fingerprint."
+      "evidence": "Measured all ten autoplay speeds and alternating directions on both routes in Chromium and Playwright WebKit at 1440 × 900. Measured range was 14.4–29.6 CSS px/s. Space pause passed in both engines. After incorporating main 956c187, Chromium verified both phone layouts and keyboard navigation to a painted generator preview. Previous horizontal layout checks covered phone through 4K viewports, keyboard navigation, drag and reduced motion. White on black has 21:1 contrast. Physical-device and photosensitivity safety evaluation are outside this check. Reviewed desktop and phone screenshot crops for the PR."
+    },
+    {
+      "name": "user acceptance",
+      "result": "passed",
+      "evidence": "The owner requested “make this live!” on December 8 after the varied-speed preview handoff for fcb5d32. This is owner acceptance and release authorization. Device-specific user test steps were not reported."
     },
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "All 1,288 tests passed in 106 suites on Node 22.23.0."
+      "evidence": "Jest passed 1276 tests in 106 suites, including horizontal lane coverage, drag momentum, resize focus ownership, motion preferences and bar-sample parity."
     },
     {
-      "name": "contributor-quick-start",
+      "name": "brand-policy",
       "result": "passed",
-      "evidence": "Checked documentation links and verified the Python preview serves home, Solid generator and animation routes over HTTP."
-    },
-    {
-      "name": "rendered-ui",
-      "result": "not-applicable",
-      "evidence": "No generator runtime or visual change."
-    },
-    {
-      "name": "issue-guidance-link",
-      "result": "passed",
-      "evidence": "Verified the AGENTS.md link points to the contribution guide section that covers direct PRs, existing issues, and partial fixes."
-    },
-    {
-      "name": "release-handoff-guidance",
-      "result": "passed",
-      "evidence": "Checked that canonical instructions and the contributor checklist cover verified PR, issue, and deployment status."
+      "evidence": "Current changed-file input and snapshot hashes were validated using the brand source and fingerprint check."
     }
   ]
 }

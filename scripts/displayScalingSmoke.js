@@ -12,19 +12,13 @@ const cases = [[320,568,1], [390,844,3], [844,390,2], [1024,768,2],
 async function metrics(page) {
   return page.evaluate(() => {
     const rows = [...document.querySelectorAll('.marquee_row')];
-    const box = selector => document.querySelector(selector).getBoundingClientRect().toJSON();
-    const last=rows.at(-1).getBoundingClientRect(),brand=box('.hero_brand');
-    const angle=parseFloat(getComputedStyle(rows[0]).getPropertyValue('--marquee-tilt'))*Math.PI/180;
-    const fieldGap=brand.top-last.top-(brand.left-last.left)*Math.tan(angle)
-      -rows.at(-1).offsetHeight*Math.cos(angle);
+    const stage = document.querySelector('[data-marquee-stage]').getBoundingClientRect();
+    const rowStep = parseFloat(rows[1].style.top) - parseFloat(rows[0].style.top);
     return { width:innerWidth, height:innerHeight, dpr:devicePixelRatio,
-      scale:Number(document.documentElement.style.getPropertyValue('--hero-scale')),
-      rowHeight:rows[0].offsetHeight,
-      rowStep:parseFloat(rows[1].style.top)-parseFloat(rows[0].style.top),
-      fieldGap, rowCount:rows.length, itemCount:document.images.length,
+      scale:Number(document.documentElement.style.getPropertyValue('--composition-scale')),
+      rowHeight:rows[0].offsetHeight, rowStep, rowCount:rows.length, itemCount:document.images.length,
       assetWidth:document.querySelector('.bar_asset_wrap').offsetWidth,
-      title:box('.hero_title'), brand:box('.hero_brand'), prompt:box('.startup_prompt'),
-      promptText:box('.startup_prompt_text'),
+      stage:[stage.x, stage.y, stage.width, stage.height],
       overflow:document.documentElement.scrollWidth>innerWidth,
       loaded:[...document.images].every(image=>image.complete&&image.naturalWidth>0) };
   });
@@ -41,18 +35,14 @@ async function metrics(page) {
       await page.goto(base);
       await page.waitForFunction(()=>[...document.images].every(image=>image.complete&&image.naturalWidth>0));
       await page.evaluate(()=>document.fonts.ready);
-      await page.evaluate(()=>document.querySelector('.startup_prompt').classList.add('is-visible'));
       await page.waitForTimeout(60);
       const current=await metrics(page);
       assert.equal(current.overflow,false);
-      if(width>=550&&height>width*1.4) assert.ok(current.fieldGap>=current.rowStep*0.95
-        &&current.fieldGap<=current.rowStep*2.05,'portrait field keeps bounded heading clearance');
+      assert.deepEqual(current.stage,[0,0,width,height]);
+      assert.ok(current.rowCount*current.rowStep>=current.height,'lanes cover the height of the viewport');
+      assert.ok((current.rowCount-1)*current.rowStep<current.height,'only the necessary lanes are created');
       assert.ok(current.rowStep/current.rowHeight>=0.95&&current.rowStep/current.rowHeight<=1.34,`row spacing ${width}×${height}`);
-      assert.ok(current.title.x>=0&&current.title.right<=width+1,`title width ${width}×${height}`);
-      assert.ok(current.title.bottom<=height+1&&current.brand.top>=0,`hero height ${width}×${height}`);
-      assert.ok(current.prompt.x>=8&&current.prompt.right<=width-8,`prompt width ${width}×${height}`);
-      assert.ok(current.prompt.height<=60,`prompt height ${width}×${height}`);
-      assert.ok(current.promptText.width<=current.prompt.width);
+      assert.equal(current.loaded,true);
       assert.deepEqual(errors,[]);
       await page.screenshot({path:path.join(evidence,`${engine}-${width}x${height}-dpr${deviceScaleFactor}.png`),scale:'css'});
       results.push(current);
@@ -65,17 +55,8 @@ async function metrics(page) {
       await context.close();
     }
     const layouts=results.filter(r=>r.width===1440&&r.height===900);
-    for(const key of ['scale','rowHeight','rowStep','assetWidth','title','brand','prompt']) {
-      if (key === 'prompt') {
-        // WebKit may snap a centered transform to different device pixels at
-        // DPR1/2. Size must stay exact; origin may differ by half a CSS pixel.
-        for (const property of Object.keys(layouts[0][key])) {
-          if (['x', 'left', 'right'].includes(property)) {
-            assert.ok(Math.abs(layouts[0][key][property] - layouts[1][key][property]) <= 0.5,
-              `DPR prompt ${property} exceeds device-pixel snapping`);
-          } else assert.equal(layouts[0][key][property], layouts[1][key][property], `DPR prompt ${property}`);
-        }
-      } else assert.deepEqual(layouts[0][key],layouts[1][key],`DPR must not double-scale ${key}`);
+    for(const key of ['scale','rowHeight','rowStep','assetWidth','stage']) {
+      assert.deepEqual(layouts[0][key],layouts[1][key],`DPR must not double-scale ${key}`);
     }
     const motion=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'no-preference'});
     await motion.goto(base); await motion.waitForFunction(()=>!PageEntrance.isActive()&&document.images.length>100);
@@ -90,7 +71,7 @@ async function metrics(page) {
     const pos=()=>motion.locator('#hover-test').evaluate(e=>e.closest('.marquee_track').style.transform);
     await motion.waitForTimeout(250);
     const stopped=await pos(); await motion.waitForTimeout(450);
-    assert.notEqual(await pos(),stopped,'hover must retain a slow crawl');
+    assert.equal(await pos(),stopped,'hover holds the lane still');
     await motion.mouse.move(20,880); await motion.waitForTimeout(450);
     assert.notEqual(await pos(),stopped,'pointer leave resumes the lane');
     await motion.emulateMedia({reducedMotion:'reduce'}); const reduced=await pos();

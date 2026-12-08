@@ -30,7 +30,6 @@
   --surface-shadow: rgba(213, 33, 41, 0.2);
   --content-width: 1400px;
   --page-padding: clamp(1.5rem, 2.8vw, 3rem);
-  --marquee-tilt: 17deg;
   --hero-scale: 1;
   --marquee-controls-reserve: 0px;
   --composition-scale: 1;
@@ -41,8 +40,6 @@
   --hero-copy-pad-x: clamp(1.1rem, 2vw, 1.75rem);
   --hero-copy-pad-top: clamp(0.85rem, 1.6vw, 1.35rem);
   --hero-copy-pad-bottom: clamp(0.7rem, 1.5vw, 1.2rem);
-  --hero-credit-pad-x: clamp(0.8rem, 1.4vw, 1.1rem);
-  --hero-credit-pad-y: clamp(0.55rem, 1vw, 0.9rem);
 }
 
 *,
@@ -119,7 +116,7 @@ img {
 
 .marquee_scene {
   position: absolute;
-  inset: -12vh -24vw;
+  inset: 0;
   pointer-events: auto;
   z-index: 0;
 }
@@ -129,6 +126,7 @@ img {
   inset: 0;
 }
 
+/* Shared with the rerouting page. */
 .startup_prompt {
   position: absolute;
   top: clamp(0.75rem, 2vh, 1.5rem);
@@ -221,13 +219,10 @@ img {
 
 .marquee_row {
   position: absolute;
-  left: -44vw;
-  width: 220vw;
+  inset-inline: 0;
   height: var(--row-height, 3rem);
   overflow: visible;
   pointer-events: auto;
-  transform: rotate(var(--marquee-tilt));
-  transform-origin: center;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
@@ -383,15 +378,6 @@ img {
   border-radius: 1.4rem 1.4rem 1.75rem 0;
 }
 
-.hero_brand {
-  width: 88px;
-  min-width: 88px;
-  aspect-ratio: 500 / 302;
-  background-color: var(--rpi-red);
-  -webkit-mask: url('../assets/images/RPI Logo.svg') center / contain no-repeat;
-  mask: url('../assets/images/RPI Logo.svg') center / contain no-repeat;
-}
-
 .hero_title {
   margin: 0;
   max-width: none;
@@ -418,10 +404,11 @@ img {
   font-size: 124px;
 }
 
+/* Styling kept with the RCOS credit commented out in both Home pages. */
 .hero_credit {
   position: absolute;
-  left: 650px;
-  bottom: 58px;
+  right: max(1.5rem, env(safe-area-inset-right));
+  bottom: max(1.5rem, env(safe-area-inset-bottom));
   isolation: isolate;
   z-index: 1;
   display: flex;
@@ -434,42 +421,11 @@ img {
   white-space: nowrap;
 }
 
-.hero_credit::before {
-  content: '';
-  position: absolute;
-  inset: calc(-1 * var(--hero-credit-pad-y)) calc(-1 * var(--hero-credit-pad-x));
-  z-index: -1;
-  pointer-events: none;
-  background: transparent;
-  border-radius: 0.8rem;
-}
-
-[data-hero-credit-layout='compact'] .hero_credit {
-  left: auto;
-  right: 0;
-  bottom: 58px;
-  gap: 0.25rem;
-  align-items: flex-end;
-  font-size: 14px;
-  line-height: 1.25;
-  text-align: right;
-  white-space: nowrap;
-}
-
 .credit_line {
   margin: 0;
   display: flex;
   align-items: center;
   gap: 0.65rem;
-}
-
-[data-hero-credit-layout='compact'] .credit_line {
-  justify-content: flex-end;
-  gap: 0.5rem;
-}
-
-[data-hero-credit-layout='compact'] .credit_line:first-child {
-  margin-bottom: 0.45rem;
 }
 
 .credit_logo {
@@ -506,10 +462,6 @@ img {
     min-height: var(--viewport-height);
   }
 
-  .marquee_scene {
-    inset: -16vh -52vw;
-  }
-
   .hero_layout {
     padding-block: 1.5rem 2.25rem;
   }
@@ -529,12 +481,6 @@ img {
     padding: 0.625rem 1.25rem;
     font-size: 0.75rem;
     white-space: normal;
-  }
-}
-
-@media (max-width: 549px) {
-  .hero_credit {
-    display: none;
   }
 }
 

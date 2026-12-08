@@ -6,9 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="Experimental next-gen marquee interface for the RPI Bar Generator.">
   <title>RPI Bar Generator Marquee Experiment</title>
-  <link href="css/marquee-ui.css?v=20261208-hitboxes-only" rel="stylesheet" type="text/css">
+  <link href="css/marquee-ui.css?v=20261208-horizontal-marquee" rel="stylesheet" type="text/css">
   <link href="css/page-entrance.css?v=20261104-letter-resolve" rel="stylesheet" type="text/css">
-  <script src="js/utils/asciiEntrance.js?v=20261110-combined-brand-refinement"></script>
   <script src="js/utils/pageEntrance.js?v=20261111-marquee-fade-recovery" data-entry-kind="selector"></script>
   <script src="js/utils/generatorRoutes.js?v=20261118-retire-gradient"></script>
   <script>
@@ -32,40 +31,20 @@
           <div class="marquee_stage" id="marquee-stage" data-marquee-stage></div>
         </div>
 
-        <div id="startup-style-prompt" class="startup_prompt" aria-hidden="true" role="status" aria-live="polite"
-          aria-atomic="true">
-          <div class="startup_prompt_inner">
-            <p class="startup_prompt_text">Choose a bar design</p>
-          </div>
+        <!--
+        <div class="hero_credit">
+          <p class="credit_line">
+            <span>Made in RCOS</span>
+            <span class="credit_logo" aria-hidden="true"></span>
+          </p>
         </div>
-
-        <div class="padding-global hero_shell">
-          <div class="container-large hero_layout">
-            <div class="hero_cluster" data-page-entrance>
-              <div class="hero_copy">
-                <div class="hero_brand" role="img" aria-label="RPI logo"></div>
-                <h1 class="hero_title">
-                  <span class="hero_title-line is-top">The Bar</span>
-                  <span class="hero_title-line is-bottom">Generator</span>
-                </h1>
-              </div>
-
-              <div class="hero_credit" aria-label="Made in RCOS by Kaden Tennent and Dakota Pace">
-                <p class="credit_line">
-                  <span>Made in RCOS</span>
-                  <span class="credit_logo" aria-hidden="true"></span>
-                </p>
-                <p class="credit_line">By Kaden Tennent &amp; Dakota Pace</p>
-              </div>
-            </div>
-          </div>
-        </div>
+        -->
       </section>
     </main>
   </div>
 
   <script src="js/utils/marqueeCatalog.js?v=20261118-retire-gradient"></script>
-  <script src="js/marqueeUi.js?v=20261208-hitboxes-only"></script>
+  <script src="js/marqueeUi.js?v=20261208-varied-marquee-speed"></script>
   <script src="js/utils/mobileBrowser.js?v=20261118-frontify-surface-sync"></script>
 </body>
 

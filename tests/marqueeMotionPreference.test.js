@@ -135,8 +135,6 @@ test.each([false, true])('saved scrolling pause holds lanes without cancelling e
     bindStageFocus = () => () => {};
     syncViewportHeightVar = () => {};
     syncMarqueeSizing = () => ({});
-    syncHeroScale = () => {};
-    syncRowMeasurements = () => {};
     syncRowVerticalLayout = () => {};
     initMarqueeScene();
   `, Object.assign(context, { stage }));
