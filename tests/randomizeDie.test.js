@@ -38,7 +38,8 @@ test.each(styles)('%s Randomize uses the decorative dimensional dice with its ac
   for (const [, , markup] of dice) {
     const shades = [...markup.matchAll(/<rect [^>]*fill="currentColor" fill-opacity="([^"]+)"/g)];
     const [top, left, right] = shades.map(([, shade]) => Number(shade));
-    expect(shades).toHaveLength(3);
+    expect(shades).toHaveLength(6);
+    expect((markup.match(/display="none"/g) || []).length).toBe(3);
     expect(top).toBeLessThan(1);
     expect(top).toBeGreaterThan(.85);
     expect(left).toBe(top);
@@ -49,27 +50,26 @@ test.each(styles)('%s Randomize uses the decorative dimensional dice with its ac
 });
 
 
-test('the front die sits upright on the left of a turned rear die with the same cube geometry', () => {
+test('the upright front die and turned rear die share exact isometric face geometry', () => {
   const svg = fixture('ticker').button.children[0].innerHTML;
-  const dice = [...svg.matchAll(/data-die-face="(?:back|front)">\s*<g transform="translate\(([\d.]+) ([\d.]+)\)([^"]*)">\s*<path d="([^"]+)"/g)];
+  const dice = [...svg.matchAll(/data-die-face="(?:back|front)">\s*<g transform="translate\(([\d.]+) ([\d.]+)\)([^"]*)" data-die-values="[^"]+">([\s\S]*?)(?=<g data-die-face=|<\/svg>)/g)];
   expect(dice).toHaveLength(2);
-  const [[, rearX, rearY, rearTurn, rearOutline], [, frontX, frontY, frontTurn, frontOutline]] = dice;
+  const [[, rearX, rearY, rearTurn, rearMarkup], [, frontX, frontY, frontTurn, frontMarkup]] = dice;
   expect(Number(frontX)).toBeLessThan(Number(rearX));
   expect(Number(frontY)).toBeGreaterThan(Number(rearY));
   expect(rearTurn).toMatch(/^ rotate\(-?[1-9]\d*\)$/);
   expect(frontTurn).toBe('');
-  expect(rearOutline).toBe(frontOutline);
 
-  const corners = [...frontOutline.matchAll(/[ML](-?[\d.]+) (-?[\d.]+)/g)]
-    .map(([, x, y]) => [Number(x), Number(y)]);
-  expect(corners).toHaveLength(6);
-  const edge = Math.hypot(...corners[0]);
-  const directions = corners.map(([x, y], index) => {
-    const [nextX, nextY] = corners[(index + 1) % corners.length];
-    expect(Math.hypot(nextX - x, nextY - y)).toBeCloseTo(edge, 9);
-    return Math.round(Math.atan2(nextY - y, nextX - x) * 180 / Math.PI);
-  });
-  expect(directions).toEqual([30, 90, 150, -150, -90, -30]);
+  const getVisiblePlanes = markup => [...markup.matchAll(/data-die-plane="\d" transform="matrix\(([^)]+)\)"/g)]
+    .map(([, transform]) => transform.split(' ').map(Number));
+  const planes = getVisiblePlanes(frontMarkup);
+  expect(planes).toHaveLength(3);
+  expect(getVisiblePlanes(rearMarkup)).toEqual(planes);
+  const edge = Math.hypot(...planes[0].slice(0, 2));
+  for (const [ux, uy, vx, vy] of planes) {
+    expect(Math.hypot(ux, uy)).toBeCloseTo(edge, 9);
+    expect(Math.hypot(vx, vy)).toBeCloseTo(edge, 9);
+  }
 });
 
 test.each([0, 1])('native click activation (detail=%s) randomizes once and animates both faces without delaying the action', detail => {
@@ -83,4 +83,18 @@ test.each([0, 1])('native click activation (detail=%s) randomizes once and anima
   expect(back.animate).toHaveBeenCalledTimes(1); expect(front.animate).toHaveBeenCalledTimes(1);
   expect(randomize.mock.invocationCallOrder[0]).toBeLessThan(back.animate.mock.invocationCallOrder[0]);
   expect(button.attrs['aria-label']).toBe('Randomize ticker parameters');
+});
+
+
+test('every rapid native click applies Randomize even while the dice are in flight', () => {
+  const { button, api } = fixture('ticker');
+  const animate = () => jest.fn(() => ({ cancel: jest.fn(), finished: new Promise(() => {}) }));
+  const back = { animate: animate() }, front = { animate: animate() };
+  button.querySelector = selector => selector.includes('back') ? back : front;
+  const randomize = jest.fn();
+  api.bindActions({ randomize });
+  for (let click = 0; click < 12; click++) button.listeners.click({ preventDefault() {} });
+  expect(randomize).toHaveBeenCalledTimes(12);
+  expect(back.animate).toHaveBeenCalledTimes(1);
+  expect(front.animate).toHaveBeenCalledTimes(1);
 });

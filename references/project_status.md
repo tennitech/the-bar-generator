@@ -17,6 +17,16 @@ open the interactive link. Reduced motion shows the label immediately.
 Bar names use the space beside the arrow and only truncate on clipped
 bars that are too narrow to fit the full label.
 
+## December 8 Randomize dice landing orientation
+
+Each die hops and makes a continuous quarter turn after Randomize. Projecting
+all six faces through the turn lets the new pips come into view in the air.
+Opposite faces sum to seven. Rapid clicks finish the active turn and queue one
+follow-up while the controls respond immediately. Reduced motion updates the
+orientation immediately. The 21 px composition and button position stay
+fixed. The owner tested the rapid-click behavior and authorized release of
+preview revision `69df01f` on December 8.
+
 ## December 8 Randomize dice icon
 
 Randomize uses two overlapping isometric dice in a 21 px slot. The faces use
