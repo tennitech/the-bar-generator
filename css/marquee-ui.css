@@ -565,6 +565,11 @@ img {
   color: var(--rpi-white);
 }
 
+/* Leave the bar's full pointer hitbox available under the hover label. */
+.marquee_details[data-hover-preview] {
+  pointer-events: none;
+}
+
 .marquee_details-link {
   position: absolute;
   inset: 0;
@@ -588,17 +593,14 @@ img {
 }
 
 .marquee_details:popover-open .marquee_details-label {
-  --details-reveal-offset: 0.4375rem;
-  animation: marquee-details-reveal 160ms cubic-bezier(0.2, 0.65, 0.3, 1) both;
-}
-
-.marquee_details[data-placement="below"] .marquee_details-label {
-  --details-reveal-offset: -0.4375rem;
+  animation: marquee-details-reveal 240ms cubic-bezier(0.24, 0, 0.16, 1) both;
+  /* Sample the bar highlight's damped opacity response over the first 240 ms. */
+  animation-timing-function: linear(0, 0.13, 0.36, 0.57, 0.72, 0.83, 0.90, 0.95, 0.97, 0.99, 1);
 }
 
 @keyframes marquee-details-reveal {
-  from { opacity: 0; translate: 0 var(--details-reveal-offset); }
-  to { opacity: 1; translate: 0 0; }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 .marquee_details-link:focus-visible {

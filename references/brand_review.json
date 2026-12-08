@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-08",
   "reviewer": "OpenAI GPT-6 via Codex desktop; implementation and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "9d14c5783526cfd35d13f3b634f132902cefe134e63b9eccd2ad4c4cf053c2c8",
+  "changeFingerprint": "73bfd9910db79b9ad8bce51a60324402579637fc0854acc273e5b9299b104193",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -16,7 +16,7 @@
     },
     "copy": {
       "status": "reviewed",
-      "rationale": "Local documentation records the timing. The visible bar name and arrow use the existing catalog and font.",
+      "rationale": "Project documentation records the interaction and timing. The visible labels and arrow use the existing catalog and font.",
       "sources": [
         "naming-conventions",
         "voice-tone"
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "The marquee label starts after a 40 ms hover dwell and slides away from the selected bar while fading in over 160 ms. The animation applies to the label only within its existing clipped bounds. Its link target and keyboard focus remain in place. Reduced motion skips the animation. The title now uses the space beside the arrow without a second width deduction inside the animation wrapper.",
+      "rationale": "The hover label shares the native bar hitbox and starts its stationary 240 ms opacity reveal with the highlight. The curve samples the highlight response. The hover label passes pointer input through to the hitbox. Keyboard and touch can open the interactive link. Reduced motion skips the fade. Width still follows the visible bar, with the arrow taking its own space.",
       "sources": [
         "design-principles",
         "color",
@@ -34,7 +34,7 @@
     },
     "bar-and-exports": {
       "status": "reviewed",
-      "rationale": "Only Home hover dwell and label animation change. The bar samples, geometry, scrolling speeds and generator exports are independent of the label.",
+      "rationale": "The Home interaction changes label reveal and hit testing. Artwork, fixed geometry, scrolling speeds and generator previews and exports use their existing paths.",
       "sources": [
         "logo-system",
         "the-bar",
@@ -54,7 +54,7 @@
     },
     "governance": {
       "status": "not-applicable",
-      "rationale": "Project status and the Home handoff describe the new behavior. Brand rules, source records and checks remain untouched.",
+      "rationale": "Project status describes the interaction. The brand rules, source records and guard are unchanged.",
       "sources": []
     }
   },
@@ -88,22 +88,22 @@
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Chromium and Playwright WebKit on both routes measured reveal start at 40 to 49 ms after hover and sampled intermediate positions and opacity in both above-bar and below-bar placement. The label settled at full opacity. Reduced motion produced no animation and keyboard focus retained its underline. Existing white-on-black text contrast remains. Physical devices were not tested. Reproduced a truncated Triangles label on a full-width bar before the fix. Both routes in Chromium and Playwright WebKit then fit the full title with the arrow."
+      "evidence": "Chromium and Playwright WebKit verified vertical and horizontal hitbox padding on both routes at 1440 and 390 CSS px. The label and highlight were present from the same input and reduced motion showed the label immediately. Both engines confirmed opacity-only 240 ms keyframes, keyboard open and Escape, native navigation, drag and touch tap. Chromium also checked touch drag and vertical cancel. The white-on-black typography and label fit are preserved. Physical devices were not tested."
     },
     {
       "name": "user acceptance",
       "result": "pending",
-      "evidence": "The quicker reveal and title width repair are ready for local review."
+      "evidence": "The stationary fade and full-hitbox reveal await local acceptance."
     },
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "All 1277 Jest tests passed in 106 suites. Chromium\u2019s drag suite also passed the animation assertion, touch, keyboard, and native navigation checks."
+      "evidence": "All 1277 Jest tests passed in 106 suites. Native marquee smoke checks passed in Chromium and Playwright WebKit."
     },
     {
       "name": "brand-policy",
       "result": "passed",
-      "evidence": "Current diff and source-manifest integrity verified."
+      "evidence": "Source-manifest integrity and current changes verified against the preview branch merge base 068af0a."
     }
   ]
 }

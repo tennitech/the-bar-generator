@@ -21,7 +21,6 @@ const RELEASE_SPRING_DAMPING = 0.6;
 const RELEASE_STOP_DISTANCE = 0.5;
 const BASE_SPEEDS = [10, 32, 22, 37, 13, 25, 30, 16, 35, 26];
 const AUTOPLAY_SPEED_FACTOR = 0.8;
-const HOVER_LABEL_DELAY_MS = 40;
 // CSS-pixel viewport dimensions already incorporate browser/OS display scaling.
 // DPR affects raster sharpness, never the composition's physical size twice.
 const COMPOSITION_REFERENCE_WIDTH = 1440;
@@ -825,7 +824,8 @@ function bindMarqueeDetails(stage, rowStates) {
   if (typeof panel?.showPopover !== 'function') return () => {};
   const title = document.getElementById('marquee-details-title');
   const link = panel.querySelector('[data-marquee-details-link]');
-  let selection = null, hoverAsset = null, hoverTimer = 0, dismissTimer = 0;
+  const fineHover = window.matchMedia?.('(hover: hover) and (pointer: fine)');
+  let selection = null;
   let pressedAsset = null, pressType = '';
 
   stage.tabIndex = 0;
@@ -882,8 +882,7 @@ function bindMarqueeDetails(stage, rowStates) {
       if (selection) panel.hidePopover();
       selection = { asset, state, focus };
       state.detailsAsset = asset;
-      state.inertiaVelocity = 0;
-      state.inertiaOffset = 0;
+      panel.toggleAttribute('data-hover-preview', !focus);
       syncRowTargetFactor(state);
       asset.setAttribute('aria-expanded', 'true');
       stage.dispatchEvent(new Event('marquee-details-change'));
@@ -895,22 +894,15 @@ function bindMarqueeDetails(stage, rowStates) {
     }
     if (focus && selection) {
       selection.focus = true;
+      state.inertiaVelocity = 0;
+      state.inertiaOffset = 0;
       link.focus({ preventScroll: true });
     }
     return Boolean(selection);
   }
 
-  function clearTimers() {
-    window.clearTimeout(hoverTimer);
-    window.clearTimeout(dismissTimer);
-    hoverAsset = null;
-  }
-
   function dismissHover() {
-    clearTimers();
-    if (selection && !selection.focus) {
-      dismissTimer = window.setTimeout(() => panel.hidePopover(), 130);
-    }
+    if (selection && !selection.focus) panel.hidePopover();
   }
 
   panel.addEventListener('beforetoggle', event => {
@@ -925,53 +917,36 @@ function bindMarqueeDetails(stage, rowStates) {
   document.addEventListener('keydown', event => {
     if (event.key !== 'Escape' || !selection) return;
     event.preventDefault();
-    clearTimers();
     const { asset, focus } = selection;
     panel.hidePopover();
     if (focus) (asset.isConnected ? asset : stage).focus({ preventScroll: true });
   });
   document.addEventListener('pointerdown', event => {
-    clearTimers();
     pressedAsset = event.target.closest('.bar_asset_wrap');
     pressType = event.pointerType;
     if (!panel.contains(event.target) && (pressType === 'mouse' || !pressedAsset)) panel.hidePopover();
   });
   window.addEventListener('pagehide', () => {
-    clearTimers();
     panel.hidePopover();
   });
 
-  function scheduleHover(event) {
+  function showHoveredAsset(event) {
+    if (event.pointerType === 'touch' || fineHover?.matches === false || event.buttons || selection?.focus) return;
     const asset = event.target.closest('.bar_asset_wrap');
-    if (!asset || event.pointerType !== 'mouse' || event.buttons || selection?.focus) return;
-    if (selection?.asset === asset) {
-      clearTimers();
-      return;
-    }
-    // The larger invisible link target is useful for clicks. Opening a card
-    // there could put it under the pointer and intercept that same click.
-    const { left, right, top, bottom } = getMarqueeArtworkBounds(asset);
-    if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) {
-      if (hoverAsset === asset) dismissHover();
-      return;
-    }
-    if (hoverAsset === asset) return;
-    clearTimers();
-    hoverAsset = asset;
-    hoverTimer = window.setTimeout(() => open(asset), HOVER_LABEL_DELAY_MS);
+    if (asset && asset !== selection?.asset) open(asset);
   }
-  stage.addEventListener('pointerover', scheduleHover);
-  stage.addEventListener('pointermove', scheduleHover);
+  stage.addEventListener('pointerover', showHoveredAsset);
+  stage.addEventListener('pointermove', showHoveredAsset);
   stage.addEventListener('pointerout', event => {
-    const asset = event.target.closest('.bar_asset_wrap');
-    if (asset && event.pointerType === 'mouse' && !asset.contains(event.relatedTarget)) dismissHover();
+    const asset = selection?.asset;
+    if (asset && asset === event.target.closest('.bar_asset_wrap') && !asset.contains(event.relatedTarget)) dismissHover();
   });
+  window.addEventListener('blur', dismissHover);
+  fineHover?.addEventListener?.('change', dismissHover);
   panel.addEventListener('focusin', () => {
     if (selection) selection.focus = true;
-    clearTimers();
+    panel.removeAttribute('data-hover-preview');
   });
-  panel.addEventListener('pointerenter', clearTimers);
-  panel.addEventListener('pointerleave', dismissHover);
 
   stage.addEventListener('click', event => {
     const asset = event.target.closest('.bar_asset_wrap');
@@ -1093,7 +1068,8 @@ function initMarqueeScene() {
       }
 
       if (state.drag) return;
-      if (state.inertiaVelocity || state.inertiaOffset) {
+      const coasting = state.inertiaVelocity || state.inertiaOffset;
+      if (coasting) {
         const inertia = advanceRowInertia(state.inertiaVelocity, dt, state.inertiaOffset);
         state.inertiaOffset = inertia.offset;
         state.inertiaVelocity = inertia.velocity;
@@ -1103,6 +1079,8 @@ function initMarqueeScene() {
         state.travel += state.baseSpeed * state.currentFactor * dt * speedScale;
       }
       updateRowLayout(state);
+      // Keep a hover label aligned as a deliberate drag release continues to coast.
+      if (coasting && state.detailsAsset) positionDetails();
     });
 
     animationFrame = window.requestAnimationFrame(animateRows);

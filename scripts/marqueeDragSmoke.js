@@ -76,7 +76,15 @@ async function atRest(page) {
       await page.mouse.move(point.x, point.y); await atRest(page);
       const label = page.getByRole('dialog').locator('.marquee_details-label');
       await label.waitFor();
-      assert.equal(await label.evaluate(element => getComputedStyle(element).animationName), 'marquee-details-reveal');
+      const reveal = await label.evaluate(element => {
+        const animation = element.getAnimations().find(item => item.animationName === 'marquee-details-reveal');
+        return {
+          duration: animation?.effect.getTiming().duration,
+          opacity: animation?.effect.getKeyframes().map(frame => frame.opacity),
+          translates: animation?.effect.getKeyframes().some(frame => 'translate' in frame)
+        };
+      });
+      assert.deepEqual(reveal, { duration: 240, opacity: ['0', '1'], translates: false });
       await page.evaluate(() => document.fonts.ready);
       const widths = await label.evaluate(element => {
         const title = element.querySelector('.marquee_details-title');
@@ -154,6 +162,31 @@ async function atRest(page) {
     assert.ok(Math.abs(await position(page) - reducedBefore + 70) < 1);
     await atRest(page); assert.equal(page.url(), `${base}/`);
     results.push({ reducedMotion: 'direct drag with no coast' });
+
+    // The same native target owns the highlight and label outside the artwork.
+    point = await target(page);
+    const padding = await page.locator('#drag-test').evaluate((asset, x) => {
+      const img = asset.firstElementChild;
+      const bounds = img.getBoundingClientRect();
+      const barHeight = Math.min(bounds.height, bounds.width * img.naturalHeight / img.naturalWidth);
+      const top = bounds.top + (bounds.height - barHeight) / 2;
+      return [top - 5, top + barHeight + 5].find(y => document.elementFromPoint(x, y)?.closest('.bar_asset_wrap') === asset);
+    }, point.x);
+    assert.ok(padding, 'artwork has a reachable padded hitbox');
+    await page.mouse.move(point.x, padding);
+    const hoverDetails = await page.locator('#drag-test').evaluate((asset, {x, y}) => {
+      const panel = document.querySelector('#marquee-details');
+      return {
+        highlighted: asset.classList.contains('is-hovered'),
+        labelOpen: panel.matches(':popover-open'),
+        label: panel.querySelector('#marquee-details-title').textContent,
+        expected: asset.dataset.barLabel,
+        stillHitsBar: document.elementFromPoint(x, y)?.closest('.bar_asset_wrap') === asset
+      };
+    }, {x: point.x, y: padding});
+    assert.ok(hoverDetails.highlighted && hoverDetails.labelOpen && hoverDetails.stillHitsBar);
+    assert.equal(hoverDetails.label, hoverDetails.expected);
+    results.push({ paddedHitboxAndLabel: 'passed' });
 
     // Hover reveals the same configured sample that the native bar click opens.
     point = await target(page); await page.mouse.move(point.x, point.y);

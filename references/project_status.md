@@ -1,8 +1,10 @@
 ## December 8 marquee label reveal
 
-Hover reveals the label after 40 ms. The text slides away from the
-selected bar while fading in. The link target and bar stay in place,
-and reduced motion shows the label immediately after the hover delay.
+The full marquee hitbox reveals the label and starts the highlight together.
+The stationary text fades in over 240 ms, following the bar highlight's
+opacity response. The hover label passes pointer input through to the bar,
+and keyboard or touch can open the interactive link. Reduced motion shows
+the label immediately.
 Bar names use the space beside the arrow and only truncate on clipped
 bars that are too narrow to fit the full label.
 
