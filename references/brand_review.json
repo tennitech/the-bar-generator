@@ -3,11 +3,11 @@
   "reviewedOn": "2026-12-08",
   "reviewer": "Codex self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "e7b25540a7dae5c683460d5e851de012b1495999c295acd46349db63e5d6ba77",
+  "changeFingerprint": "ebc29d0e4f093eb495da61512fecfc77da49bd37a3d612b1e5cd2810e2d6f19e",
   "areas": {
     "foundations": {
       "status": "reviewed",
-      "rationale": "Clear preview status supports contributor testing.",
+      "rationale": "The handoff links the actual RPI Brand Hub and describes the release stages supported by the project records.",
       "sources": [
         "home",
         "about-our-brand",
@@ -16,7 +16,7 @@
     },
     "copy": {
       "status": "reviewed",
-      "rationale": "Plain language identifies the preview URL, expiration time, and reason for closure.",
+      "rationale": "The guide uses RPI naming, short steps, and concrete access and verification requirements.",
       "sources": [
         "naming-conventions",
         "voice-tone"
@@ -24,46 +24,28 @@
     },
     "interface": {
       "status": "not-applicable",
-      "rationale": "Contributor documentation and agent reporting guidance only.",
+      "rationale": "Maintainer release instructions. No runtime, brand policy, source archive, or asset changes.",
       "sources": []
     },
     "bar-and-exports": {
       "status": "not-applicable",
-      "rationale": "Contributor documentation and agent reporting guidance only.",
+      "rationale": "Maintainer release instructions. No runtime, brand policy, source archive, or asset changes.",
       "sources": []
     },
     "media": {
       "status": "not-applicable",
-      "rationale": "Contributor documentation and agent reporting guidance only.",
+      "rationale": "Maintainer release instructions. No runtime, brand policy, source archive, or asset changes.",
       "sources": []
     },
     "assets-and-approvals": {
       "status": "not-applicable",
-      "rationale": "Contributor documentation and agent reporting guidance only.",
+      "rationale": "Maintainer release instructions. No runtime, brand policy, source archive, or asset changes.",
       "sources": []
     },
     "governance": {
-      "status": "reviewed",
-      "rationale": "Agent instructions and preview documentation agree on when to report status.",
-      "sources": [
-        "home",
-        "about-our-brand",
-        "who-we-are",
-        "naming-conventions",
-        "voice-tone",
-        "design-principles",
-        "logo-system",
-        "the-bar",
-        "seal",
-        "color",
-        "typography",
-        "pattern",
-        "video",
-        "photography",
-        "spirit-marks",
-        "inspiration-gallery-1",
-        "email-signature"
-      ]
+      "status": "not-applicable",
+      "rationale": "Maintainer release instructions. No runtime, brand policy, source archive, or asset changes.",
+      "sources": []
     }
   },
   "blockingConflicts": [],
@@ -84,14 +66,14 @@
   },
   "requiresFormalApproval": false,
   "approvalStatus": "not-required-for-contributor-documentation",
-  "approvalRationale": "Contributor onboarding and agent reporting guidance introduce no generator output or institutional artwork.",
+  "approvalRationale": "The maintainer guide documents a release procedure without carrying out a release or changing institutional artwork.",
   "approvalEvidence": "No formal institutional approval claimed.",
-  "publicationScope": "Owner-authorized PR and merge for preview reporting instructions.",
+  "publicationScope": "Owner-authorized publication of the RPI Brand Hub maintainer documentation in the generator repository.",
   "checks": [
     {
       "name": "brand-policy",
       "result": "passed",
-      "evidence": "Verified source coverage and the changed-file fingerprint."
+      "evidence": "Validated required source coverage and the final changed-file fingerprint."
     },
     {
       "name": "unit-tests",
@@ -101,7 +83,7 @@
     {
       "name": "rendered-ui",
       "result": "not-applicable",
-      "evidence": "Documentation only."
+      "evidence": "Maintainer documentation only."
     }
   ]
 }

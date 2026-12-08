@@ -11,6 +11,27 @@ GitHub Pages currently publishes the root of `main`. Merging a change to `main` 
 Use the [merge and release checklist](../contributing.md#merge-and-verify-the-release)
 to record acceptance, verify CI and issue closures, and confirm the public deployment.
 
+## RPI Brand Hub access and source
+
+Use the [RPI Brand Hub release guide](frontify_integration.md) to decide when
+a Pages deployment is enough and when the private Content Block needs a
+separate release and Marketplace update.
+
+Before transfer, ask the RPI sponsor to name the wrapper maintainer, an RPI
+Frontify Account Admin who can apply updates, and a backup. Record those roles
+and their RPI contact details in the team's internal handoff. Have the
+successors verify access with their own accounts. Brand Hub sign-in alone
+does not grant release access.
+
+Put the wrapper source, manifest, lockfile, tests, and last known working
+release in a versioned location controlled by RPI. Add the source location
+and current installed version to the internal handoff. The generator repo
+does not contain the wrapper source. Past release archives on personal
+machines are transfer copies. Have a successor run the release checks from
+the shared source and verify the live guideline with the Account Admin.
+If there is an approved wrapper release before transfer, have them apply and
+verify it together.
+
 ## Tests and cost controls
 
 Checks runs the brand-review guard and fast unit suite only on ready pull requests opened, reopened, updated, or marked ready against `main`. Draft pull requests skip the job; converting a ready pull request to draft cancels its older run. Feature branch pushes without a ready pull request and pushes to main do not run the suite. Main remains protected by the required passing check and up-to-date branch rule. There is no schedule. Browser installation, browser smoke tests, and motion tests are manual local tools, not automated merge requirements. Contributors and reviewers are responsible for the relevant rendered-state, keyboard, accessibility, motion, and export checks.
@@ -30,7 +51,7 @@ On October 27, 2026, GitHub billing showed no valid payment method and rejected 
 5. Transfer the repo to the agreed RPI organization. Confirm that the organization permits public repositories and the required settings. Update local remotes, README links, issue contact links, and integrations. Git repo links redirect after transfer; GitHub Pages URLs do not automatically redirect.
 6. Create a maintainers team. Give active maintainers write access and staff owners administrative control. Set organization default access to read. Require one approval from another maintainer on `main`. Add .github/CODEOWNERS using the real team name, including ownership of workflow and policy files. Do not make Kaden a required owner.
 7. Check that rules, required tests, private vulnerability reports, Pages deployment, Actions permissions, and $0 billing controls work under the new owner. Limit any emergency ruleset bypass to continuing staff owners and document its use.
-8. Inventory domain/DNS, hosting, Frontify embedding, secrets, accounts, and deployment credentials with the sponsor. Transfer project access, replace personal credentials, and test the live URL and embeds. Do not share a personal login.
+8. Inventory DNS, hosting, accounts, and deployment credentials with the sponsor. Complete the [RPI Brand Hub handoff](#rpi-brand-hub-access-and-source). Transfer project access, replace personal credentials, and test the Pages URL and Brand Hub embed. Keep personal logins private.
 9. Name a private conduct-report contact and a security-report owner. Record how students join, leave, and hand over maintenance each term.
 10. Remove Kaden from required approvals, billing contacts, and administrative duties after the successors confirm the handoff. A repo transfer can retain the previous owner as a collaborator; remove or reduce that access if desired. Unwatch the repo if ongoing notifications are not wanted.
 
