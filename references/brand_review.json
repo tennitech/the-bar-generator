@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "reviewedOn": "2026-12-08",
-  "reviewer": "OpenAI GPT-6 via Codex; documentation and self-review",
+  "reviewer": "OpenAI GPT-6 via Codex; implementation, testing and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "504762f445be8daebe9bf758222068e10d3005e58276e2ddd48fa37424652c7d",
+  "changeFingerprint": "9b77bccc57b662ba356890ec3fee7a5824a10a6016031bc54a6a1b29f666b5d4",
   "areas": {
     "foundations": {
       "status": "reviewed",
-      "rationale": "The handoff helps maintainers reproduce the real release setup and confirm the file before installation.",
+      "rationale": "Runway explains the concrete inspiration for the supplied bar.",
       "sources": [
         "home",
         "about-our-brand",
@@ -16,35 +16,45 @@
     },
     "copy": {
       "status": "reviewed",
-      "rationale": "Short instructions tell the recipient where to start, what to paste, and which result to expect.",
+      "rationale": "The owner-supplied sentence credits the RPI Flying Club by name and links to its website.",
       "sources": [
         "naming-conventions",
         "voice-tone"
       ]
     },
     "interface": {
-      "status": "not-applicable",
-      "rationale": "Maintainer documentation. No runtime, brand policy, source archive, or asset changes.",
-      "sources": []
+      "status": "reviewed",
+      "rationale": "Both closed dropdowns inherit the shared arrow inset. The About link uses the existing underlined link and visible focus treatment.",
+      "sources": [
+        "design-principles",
+        "color",
+        "typography",
+        "pattern"
+      ]
     },
     "bar-and-exports": {
-      "status": "not-applicable",
-      "rationale": "Maintainer documentation. No runtime, brand policy, source archive, or asset changes.",
-      "sources": []
+      "status": "reviewed",
+      "rationale": "Reviewed the club-bar context and existing fixed artwork. The changes affect the control inset and description DOM only, with no drawing or export code changes.",
+      "sources": [
+        "logo-system",
+        "the-bar",
+        "color",
+        "pattern"
+      ]
     },
     "media": {
       "status": "not-applicable",
-      "rationale": "Maintainer documentation. No runtime, brand policy, source archive, or asset changes.",
+      "rationale": "No media changes.",
       "sources": []
     },
     "assets-and-approvals": {
       "status": "not-applicable",
-      "rationale": "Maintainer documentation. No runtime, brand policy, source archive, or asset changes.",
+      "rationale": "No artwork, fonts, or license changes. The link credits the club and conveys no approval or redistribution rights.",
       "sources": []
     },
     "governance": {
       "status": "not-applicable",
-      "rationale": "Maintainer documentation. No runtime, brand policy, source archive, or asset changes.",
+      "rationale": "No brand policy, archived evidence, or validation rules changed.",
       "sources": []
     }
   },
@@ -62,33 +72,33 @@
       "B09",
       "B10"
     ],
-    "disposition": "The decorative UI icon does not rely on any interpretation currently open in B01\u2013B10."
+    "disposition": "Existing conflicts remain open, including B10 on club and institutional approvals. The copy credits the club and makes no approval claim."
   },
   "requiresFormalApproval": false,
-  "approvalStatus": "not-required-for-contributor-documentation",
-  "approvalRationale": "The release handoff explains an existing process. It changes no product code or artwork.",
+  "approvalStatus": "not-required-for-description-and-control-alignment",
+  "approvalRationale": "The owner supplied the description and website. No new club identity or artwork is introduced.",
   "approvalEvidence": "No formal institutional approval claimed.",
-  "publicationScope": "Owner-authorized publication of the first-time Frontify release instructions in the generator repository.",
+  "publicationScope": "Generator dropdown alignment and Runway About copy and club website link.",
   "checks": [
     {
       "name": "brand-policy",
       "result": "passed",
-      "evidence": "Verified source records and final changed-file fingerprint."
+      "evidence": "Source integrity and final changed-file fingerprint verified with npm run check:brand."
     },
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "All 1,287 Jest tests passed across 106 suites on Node.js 22.23.0."
-    },
-    {
-      "name": "release-instructions",
-      "result": "passed",
-      "evidence": "Checked shell syntax, single-command blocks and anchors. Rehearsed the ZIP setup with a copy of the report-fix archive and confirmed that a mismatched ZIP fails checksum verification."
+      "evidence": "1,287 tests passed across 106 suites on Node.js 22.23.0."
     },
     {
       "name": "rendered-ui",
+      "result": "passed",
+      "evidence": "Chromium and WebKit at desktop and emulated iPhone widths confirmed matching dropdown insets, the Runway text, and link activation with Enter. Chromium verified Tab focus and the desktop Gray on Black screenshot was visually inspected."
+    },
+    {
+      "name": "preview-export-parity",
       "result": "not-applicable",
-      "evidence": "Maintainer documentation only."
+      "evidence": "Only the control inset and About DOM changed. The renderer, geometry, artwork, and export paths are unchanged."
     }
   ]
 }

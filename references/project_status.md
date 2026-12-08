@@ -1,3 +1,9 @@
+## December 8 dropdown alignment and Runway About
+
+Color Theme uses the shared dropdown arrow inset. Runway's About text
+describes its painted-marking inspiration and links to the RPI Flying Club.
+See [issue #224](https://github.com/tennitech/the-bar-generator/issues/224).
+
 ## December 8 Ruler marquee samples
 
 Thin Ruler ticks changed apparent brightness during fractional-pixel
