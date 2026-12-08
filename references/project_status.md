@@ -1,8 +1,8 @@
 ## December 8 marquee hover text and slower rows
 
-On both Home routes, hovering a bar reveals text aligned with its
-visible width and next to its artwork. The name stays on one line with
-the description when there is room. When the space above is too small,
+On both Home routes, hovering a bar reveals text centered over its
+visible width, with a small arrow pointing to the artwork. The name
+stays on one line with the description when there is room. When the space above is too small,
 the text appears just below the bar. The selected row holds steady, and
 the text links to that sample in the generator. Touch and keyboard
 visitors can reveal the same details. Reduced motion bypasses the reveal

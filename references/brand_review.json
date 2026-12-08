@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-08",
   "reviewer": "OpenAI GPT-6 via Codex desktop; implementation and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "8e8f1930015d3945df0f59f0b6e63f6640f788f0b321dabacc9027073ce99c00",
+  "changeFingerprint": "ac335361eb048f9501cdacc20a5b5e73a276244f5a130626ad462625a35e6a3d",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "Plain text rises into the gap next to the selected artwork. It aligns to the edge facing the artwork and uses the visible artwork width. The text retains an underlined keyboard focus indicator and honors reduced motion. Autoplay runs at 8 to 29.6 CSS px/s at reference scale.",
+      "rationale": "Plain text and a small pointer rise into the gap beside the selected artwork. The text centers over the visible bar and the pointer faces the artwork. Underlined keyboard focus and reduced motion are preserved. Autoplay runs at 8 to 29.6 CSS px/s at reference scale.",
       "sources": [
         "design-principles",
         "color",
@@ -72,7 +72,7 @@
       "B09",
       "B10"
     ],
-    "disposition": "Existing B01–B10 boundaries stay open. No disputed treatment or asset permission is expanded."
+    "disposition": "Existing B01\u2013B10 boundaries stay open. No disputed treatment or asset permission is expanded."
   },
   "requiresFormalApproval": false,
   "approvalStatus": "not-required-for-home-hover-card",
@@ -88,12 +88,12 @@
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Chromium and Playwright WebKit verified both routes with pointer and touch, exact visible-width alignment, no artwork overlap, a transparent borderless reveal, pointer travel into the details area, top-edge placement, pinned lane, Escape, underlined keyboard focus and reduced motion. A desktop screenshot was visually inspected. Chromium measured autoplay at 8 to 29.6 CSS px/s on both routes and verified viewport fit at 1440×900 and 390×844. White and brand gray text retain high contrast on black. Physical devices and screen readers were not tested. The final artwork-facing alignment was verified in both engines without overlapping the neighboring row."
+      "evidence": "Chromium and Playwright WebKit verified both routes with pointer and touch, exact visible-width alignment, no artwork overlap, a transparent borderless reveal, pointer travel into the details area, top-edge placement, pinned lane, Escape, underlined keyboard focus and reduced motion. A desktop screenshot was visually inspected. Chromium measured autoplay at 8 to 29.6 CSS px/s on both routes and verified viewport fit at 1440\u00d7900 and 390\u00d7844. White and brand gray text retain high contrast on black. Physical devices and screen readers were not tested. The final Chromium and WebKit checks verified that the label is centered and that its arrow points to the bar in both placements without overlapping artwork. The updated desktop crop was visually inspected."
     },
     {
       "name": "user acceptance",
       "result": "pending",
-      "evidence": "The text-only reveal and slower row presets are ready for local review."
+      "evidence": "The centered label, arrow and slower row presets are ready for local review."
     },
     {
       "name": "unit-tests",
