@@ -172,6 +172,7 @@
     const requestedStyle = relativeParts[1] || params.get('style') || 'solid';
     const style = normalizeStyleValue(requestedStyle);
     params.delete('style');
+    params.delete('trussDepth');
 
     const path = buildPathFromSegments([
       ...basePath.split('/').filter(Boolean),

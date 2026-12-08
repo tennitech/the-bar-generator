@@ -7,7 +7,7 @@
   },
   "truss": {
     "title": "Truss",
-    "text": "Compare four bracing patterns across a fixed span. Warren zigzag alternates diagonals; Pratt slopes down toward the center, Howe slopes up, and X-braced crosses each bay. Adjust panel count, depth and drawing weight. These are schematic connections, not a structural analysis: no loads, supports, materials or member forces are modeled."
+    "text": "Compare four bracing patterns across a fixed span. Warren zigzag alternates diagonals; Pratt slopes down toward the center, Howe slopes up, and X-braced crosses each bay. Adjust panel count and stroke weight. Each truss spans the full width and height of the bar. These are schematic connections, not a structural analysis: no loads, supports, materials or member forces are modeled."
   },
   "nucleotide": {
     "title": "Nucleotide",

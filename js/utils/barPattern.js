@@ -1020,7 +1020,6 @@ function normalizeTrussSettings(options = {}) {
   return {
     family: normalizeTrussFamily(options.family),
     segments: bounded('segments', 16, 4, 32, 2),
-    depth: bounded('depth', 100, 50, 100, 5),
     thickness: bounded('thickness', 1.25, 0.5, 2, 0.25)
   };
 }
@@ -1032,14 +1031,13 @@ function createTrussPatternGeometry(options = {}) {
   const exactBarWidth = Math.max(1, finite(options.exactBarWidth, 250));
   const barHeight = Math.max(1, finite(options.barHeight, 18));
   const settings = normalizeTrussSettings(options);
-  const { family, segments, depth } = settings;
-  const height = barHeight * depth / 100;
+  const { family, segments } = settings;
   // Weight is measured in the canonical 250-unit vector frame and scales with it.
-  const thickness = Math.min(settings.thickness * exactBarWidth / 250, height, exactBarWidth);
+  const thickness = Math.min(settings.thickness * exactBarWidth / 250, barHeight, exactBarWidth);
   const half = thickness / 2;
   const left = barStartX + half, right = barStartX + exactBarWidth - half;
-  const top = barY + (barHeight - height) / 2 + half;
-  const bottom = barY + (barHeight + height) / 2 - half;
+  const top = barY + half;
+  const bottom = barY + barHeight - half;
   const x = i => left + (right - left) * i / segments;
   const lines = [];
   const add = (x1, y1, x2, y2, role) => lines.push({ x1, y1, x2, y2, role });
@@ -1063,7 +1061,7 @@ function createTrussPatternGeometry(options = {}) {
       add(x(i), descends ? top : bottom, x(i + 1), descends ? bottom : top, 'diagonal');
     }
   }
-  return { family, segments, depth, thickness, lines };
+  return { family, segments, thickness, lines };
 }
 
 const RUNWAY_BAR_REFERENCE_WIDTH = 500;
@@ -1550,7 +1548,6 @@ function createBarPatternSVG(config) {
       segments: values.trussSegments,
       thickness: values.trussThickness,
       family: values.trussFamily,
-      depth: values.trussDepth
     });
 
     let pathData = '';

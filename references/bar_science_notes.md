@@ -625,9 +625,10 @@ to that new view, while phase-zero still images are unchanged. See
 
 The live Under Construction Truss replaces thirteen dormant roof silhouettes
 with Warren zigzag, Pratt, Howe and X-braced parallel-chord geometry. Every
-family responds to even panel count (4–32), centered depth (50–100%) and drawing
+family responds to even panel count (4–32) and drawing
 weight (0.5–2 vector units). Shared finite normalization, radius-aware round caps
-and fixed endpoints preserve the full span and official viewport. There is no
+and fixed endpoints preserve the full span and official viewport. As of December 8,
+the top and bottom chords always occupy the full bar height, including old saves. There is no
 load, material, support, force or safety analysis. Preview/header/SVG/PNG use the
 same geometry; no new animation or GIF is added. Valid historical dormant share
 fields migrate without breaking unrelated saved styles. Category promotion and

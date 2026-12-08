@@ -17,7 +17,7 @@ function createRuntime(overrides = {}) {
       waveformFrequency: 17, waveformSpeed: 0.3, waveformPoints: 750,
       tickerRepeats: 17, tickerRatio: 3, tickerWidthRatio: 2, tickerSpeed: 0.4,
       trianglesDirection: 'up-left', trianglesCount: 23, gradientVariant: 2, gradientSpeed: 0.1,
-      trussFamily: 'howe', trussSegments: 12, trussDepth: 65, trussThickness: 1.75,
+      trussFamily: 'howe', trussSegments: 12, trussThickness: 1.75,
       circlesGradientVariant: 3, gridVariant: 2, linesVariant: 2, triangleGridVariant: 2,
       nucleotideSequence: 'ATGGTGATGGTGATGGTGATGGTGATGGTG', nucleotideVariant: 'backbone',
       neuralNetworkSeed: 7, neuralNetworkUnits: 9, neuralNetworkHiddenLayers: 2 } };

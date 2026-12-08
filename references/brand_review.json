@@ -3,11 +3,11 @@
   "reviewedOn": "2026-12-08",
   "reviewer": "Codex self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "d3b0c1638d71de67d6c0dd04f4bd30e5622cd0fbf3cdc99c9fe310ef48b37247",
+  "changeFingerprint": "62b741d693f0e7425085a94cd99be8e1f8a4931b9f3bf7df8b90759ff95d3f30",
   "areas": {
     "foundations": {
       "status": "reviewed",
-      "rationale": "Controls expose the implemented circle geometry and secondary-color guidance. Truss verification covers the reported depth.",
+      "rationale": "Controls expose the implemented circle geometry and secondary-color guidance. Truss has three controls and consistently spans the bar.",
       "sources": [
         "home",
         "about-our-brand",
@@ -34,7 +34,7 @@
     },
     "bar-and-exports": {
       "status": "reviewed",
-      "rationale": "Packed circles retain natural margins. Reference rows preserve the supplied 86-dot preset and apply half-cell offsets to complete dots. Header and exports share the geometry.",
+      "rationale": "Packed circles retain natural margins. Reference rows preserve the supplied 86-dot preset and apply half-cell offsets to complete dots. Header and exports share the geometry. Truss chords are inset by half the stroke to keep the outer painted height at 100%.",
       "sources": [
         "logo-system",
         "the-bar",
@@ -78,7 +78,7 @@
   "approvalStatus": "not-required-for-generator-repairs",
   "approvalRationale": "Existing controls and single-ink primitives only. No addition to the official library or extension of B01.",
   "approvalEvidence": "No formal institutional approval claimed.",
-  "publicationScope": "Generator fixes and QA evidence for project review. Owner testing and the Truss depth decision are pending.",
+  "publicationScope": "Generator fixes and QA evidence for project review. The owner requested full-height Truss. User testing remains pending.",
   "checks": [
     {
       "name": "brand-policy",
@@ -88,7 +88,7 @@
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "Full Jest suite, including the 60% depth sweep, sparse packing, offset omission and dice response."
+      "evidence": "1,277 Jest tests passed, including all 420 combinations of Truss bracing, panel count and stroke weight, plus restore and query coverage."
     },
     {
       "name": "rendered-ui",
@@ -98,7 +98,7 @@
     {
       "name": "preview-export-parity",
       "result": "passed",
-      "evidence": "Chromium checked Circles, custom and preset Circles Gradient, header markup and decoded PNG. Chromium and WebKit checked the Howe 60% example, header, export and decoded PNG."
+      "evidence": "Chromium checked Circles, custom and preset Circles Gradient, header markup and decoded PNG. Chromium and WebKit opened the old Howe 60% link and restored a 50% save at 1440px and 390px. Height measured 18 units, header and SVG agreed, and decoded PNG pixels reached both chord edges."
     },
     {
       "name": "geometry",
