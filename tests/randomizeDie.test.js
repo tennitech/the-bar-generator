@@ -31,14 +31,13 @@ test.each(styles)('%s Randomize uses the decorative dimensional dice with its ac
   expect(glyph.attrs['aria-hidden']).toBe('true');
   expect(glyph.innerHTML).toContain('data-control-icon="dice"');
   expect(glyph.innerHTML).toContain('class="parameter_action-icon"');
-  expect(glyph.innerHTML).toContain('stroke="currentColor"');
   expect(glyph.innerHTML).toContain('aria-hidden="true" focusable="false"');
   expect(glyph.innerHTML).toContain('fill="var(--dice-surface, var(--surface-subtle))"');
   const dice = [...glyph.innerHTML.matchAll(/<g data-die-face="(back|front)">([\s\S]*?)(?=<g data-die-face=|<\/svg>)/g)];
   expect(dice.map(([, face]) => face)).toEqual(['back', 'front']);
   for (const [, , markup] of dice) {
-    expect(markup.match(/<path /g)).toHaveLength(3);
-    expect(markup).toMatch(/<path [^>]*fill="currentColor"/);
+    const shades = [...markup.matchAll(/<rect [^>]*fill="currentColor" fill-opacity="([^"]+)"/g)];
+    expect(new Set(shades.map(([, shade]) => shade)).size).toBe(3);
     expect(markup).toContain('<circle ');
   }
 });

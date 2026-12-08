@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-08",
   "reviewer": "OpenAI GPT-6 via Codex desktop, implementation and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "2a11aa7670c165b3d219ecb42f021a8884e606cc376a06f54c3bbb400edc19c2",
+  "changeFingerprint": "cffe450e3d5cb7e3548d1e83781196299ac65d6954f1ce4a299bc9fcd23d4d7d",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "The same isometric cube is used for both dice. The left die stays upright in front, and the rear die turns rigidly at rest. Both overlap in the existing 18 px slot. The SVG stroke and face shading use currentColor, and the opaque faces track existing control surfaces.",
+      "rationale": "The solid isometric dice overlap in the 18 px slot. Three face shades use existing button ink over the existing button surface. The opaque silhouettes hide geometry behind them while projected pips and face seams show the surface color.",
       "sources": [
         "design-principles",
         "color",
@@ -49,7 +49,7 @@
     },
     "assets-and-approvals": {
       "status": "not-applicable",
-      "rationale": "The icon uses original inline paths and circles derived from an isometric cube. No photo, icon, font or institution mark is imported.",
+      "rationale": "The user-supplied image guided the overlapping arrangement and solid face treatment. Paths and affine face projections are original geometry. The supplied image is neither embedded nor distributed.",
       "sources": []
     },
     "governance": {
@@ -83,7 +83,7 @@
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "All 1,276 Jest tests passed across 106 suites. The geometry regression checks equal projected edges and the upright front-left and turned rear-right placement."
+      "evidence": "All 1,276 Jest tests passed across 106 suites. The geometry regression checks equal projected edges and pose, and the icon test checks three distinct filled face shades."
     },
     {
       "name": "brand-policy",
@@ -93,7 +93,7 @@
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Chromium and WebKit rendered the ticker route at 1440 px light and 390 px dark. Inspected 18 px captures, confirmed SVG silhouette intersection and measured 16.28:1 and 15.33:1 resting ink-to-face contrast. Verified hover and focus surfaces, keyboard Enter, two independent animations, touch, disabled dice animation under reduced motion, and Undo. Chromium forced-color ink-to-face contrast also passed."
+      "evidence": "Chromium and WebKit rendered the Ticker route at 1440 px light and 390 px dark. Inspected native 18 px button captures, confirmed silhouette intersection, and checked generated CSS colors with a minimum calculated resting pip-to-face contrast of 8.14:1 in light mode and 9.45:1 in dark mode. Verified hover, keyboard focus and Enter, two independent rolls, touch, reduced motion, and Undo. Chromium forced-color pip contrast also passed."
     },
     {
       "name": "preview-export-parity",
@@ -103,7 +103,7 @@
     {
       "name": "user acceptance",
       "result": "pending",
-      "evidence": "The owner requested one turned die and an upright front die on the left. The revised pose is available for testing."
+      "evidence": "The owner supplied a filled-dice reference and requested different coloring or shading. The revised pose and three theme-derived face shades are available for testing."
     }
   ]
 }

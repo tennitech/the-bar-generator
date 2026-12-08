@@ -1,36 +1,33 @@
 /* Prepare stable parameter chrome before renderer setup; bind runtime actions once. */
 (function (scope) {
-  // Both dice use the same equal-edged isometric cube. A static inner
-  // transform tips the rear die separately from the animated outer group.
-  const dieEdge = 7.7;
+  const dieEdge = 7.8;
   const dieHalfHeight = dieEdge / 2;
   const dieHalfWidth = dieHalfHeight * Math.sqrt(3);
-  const die = `
-    <path d="M0 -${dieEdge} L${dieHalfWidth} -${dieHalfHeight} L${dieHalfWidth} ${dieHalfHeight} L0 ${dieEdge} L-${dieHalfWidth} ${dieHalfHeight} L-${dieHalfWidth} -${dieHalfHeight} Z"/>
-    <path d="M-${dieHalfWidth} -${dieHalfHeight} L0 0 L0 ${dieEdge} L-${dieHalfWidth} ${dieHalfHeight} Z" fill="currentColor" fill-opacity=".2" stroke="none"/>
-    <path d="M-${dieHalfWidth} -${dieHalfHeight} L0 0 L${dieHalfWidth} -${dieHalfHeight} M0 0 L0 ${dieEdge}" fill="none" stroke-width=".9"/>`;
-  const randomizeIcon = `<svg class="parameter_action-icon" data-control-icon="dice" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="var(--dice-surface, var(--surface-subtle))" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+  const dieOutline = `M0 -${dieEdge} L${dieHalfWidth} -${dieHalfHeight} L${dieHalfWidth} ${dieHalfHeight} L0 ${dieEdge} L-${dieHalfWidth} ${dieHalfHeight} L-${dieHalfWidth} -${dieHalfHeight} Z`;
+
+  // Project square faces and circular pips together onto the isometric axes.
+  // The inset plane edges reveal the opaque button surface between the faces.
+  function dieFace(matrix, shade, pips) {
+    return `<g transform="matrix(${matrix})">
+      <rect x=".055" y=".055" width=".89" height=".89" rx=".11" fill="currentColor" fill-opacity="${shade}"/>
+      ${pips.map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".135"/>`).join('')}
+    </g>`;
+  }
+  function filledDie(leftPips) {
+    return `<path d="${dieOutline}"/>
+      ${dieFace(`-${dieHalfWidth} ${dieHalfHeight} ${dieHalfWidth} ${dieHalfHeight} 0 -${dieEdge}`, '.76', [[.5, .5]])}
+      ${dieFace(`${dieHalfWidth} ${dieHalfHeight} 0 ${dieEdge} -${dieHalfWidth} -${dieHalfHeight}`, '1', leftPips)}
+      ${dieFace(`${dieHalfWidth} -${dieHalfHeight} 0 ${dieEdge} 0 0`, '.89', [[.3, .72], [.7, .28]])}`;
+  }
+  const randomizeIcon = `<svg class="parameter_action-icon" data-control-icon="dice" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="var(--dice-surface, var(--surface-subtle))" aria-hidden="true" focusable="false">
     <g data-die-face="back">
-      <g transform="translate(15.85 8.7) rotate(-15)">
-        ${die}
-        <g fill="currentColor" stroke="none">
-          <circle cx="0" cy="-5.35" r=".9"/>
-          <circle cx="-2.55" cy="-3.85" r=".9"/>
-          <circle cx="2.55" cy="-3.85" r=".9"/>
-          <circle cx="0" cy="-2.35" r=".9"/>
-          <circle cx="3.33" cy="1.93" r="1.08"/>
-        </g>
+      <g transform="translate(15.65 9.1) rotate(41)">
+        ${filledDie([[.3, .28], [.5, .5], [.7, .72]])}
       </g>
     </g>
     <g data-die-face="front">
-      <g transform="translate(7.9 14.8)">
-        ${die}
-        <g fill="currentColor" stroke="none">
-          <circle cx="0" cy="-3.85" r="1.1"/>
-          <circle cx="-1.87" cy="4.47" r=".98"/>
-          <circle cx="-3.33" cy="1.93" r=".98"/>
-          <circle cx="-4.8" cy="-.62" r=".98"/>
-        </g>
+      <g transform="translate(8.05 14.85)">
+        ${filledDie([[.3, .28], [.7, .28], [.3, .72], [.7, .72]])}
       </g>
     </g>
   </svg>`;

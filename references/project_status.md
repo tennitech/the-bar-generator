@@ -1,10 +1,11 @@
 ## December 8 Randomize dice icon
 
-Randomize shows two overlapping dice built from the same isometric cube.
-The upright die sits in front on the left, and the rear die turns by 15
-degrees. They show different pip faces inside the existing 18 px slot.
-Each die keeps its independent activation roll, and reduced motion keeps
-the dice still. User acceptance is pending.
+Randomize shows two overlapping isometric dice. The upright front die sits
+on the left, with a more sharply turned rear die on the right. Filled faces
+use three shades of the current theme ink, with button-surface seams and
+pips. The 18 px slot and independent activation rolls are retained. Reduced
+motion keeps the dice still. The supplied reference guided the composition,
+and the rendered icon uses original vector geometry. User acceptance is pending.
 
 ## December 8 full-screen Home marquee
 
