@@ -58,6 +58,11 @@ and point `RPI_SITE_URL` at that port for browser scripts.
 For concurrent threads, `--port 0` selects a free port. Share the branch and exact
 URL so reviewers open the correct worktree. See [parallel work](contributing.md#parallel-work).
 
+Tell the user when their preview starts or stops. Share the verified URL and
+expiration time when it starts, and update them if either changes. If it stops
+during the session, report the reason once confirmed. Include the latest
+preview status in the final handoff.
+
 Start the server early when reproducing a bug or checking a baseline. Before
 handoff, exercise the changed route and interactions in a browser. Confirm the
 final route is reachable, keep the preview server running for human review,

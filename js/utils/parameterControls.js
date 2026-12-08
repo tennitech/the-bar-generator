@@ -9,15 +9,15 @@
   // The inset plane edges reveal the opaque button surface between the faces.
   function dieFace(matrix, shade, pips) {
     return `<g transform="matrix(${matrix})">
-      <rect x=".055" y=".055" width=".89" height=".89" rx=".11" fill="currentColor" fill-opacity="${shade}"/>
-      ${pips.map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".135"/>`).join('')}
+      <rect x=".065" y=".065" width=".87" height=".87" rx=".11" fill="currentColor" fill-opacity="${shade}"/>
+      ${pips.map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".146"/>`).join('')}
     </g>`;
   }
   function filledDie(leftPips) {
     return `<path d="${dieOutline}"/>
-      ${dieFace(`-${dieHalfWidth} ${dieHalfHeight} ${dieHalfWidth} ${dieHalfHeight} 0 -${dieEdge}`, '1', [[.5, .5]])}
-      ${dieFace(`${dieHalfWidth} ${dieHalfHeight} 0 ${dieEdge} -${dieHalfWidth} -${dieHalfHeight}`, '1', leftPips)}
-      ${dieFace(`${dieHalfWidth} -${dieHalfHeight} 0 ${dieEdge} 0 0`, '.93', [[.3, .72], [.7, .28]])}`;
+      ${dieFace(`-${dieHalfWidth} ${dieHalfHeight} ${dieHalfWidth} ${dieHalfHeight} 0 -${dieEdge}`, '.9', [[.5, .5]])}
+      ${dieFace(`${dieHalfWidth} ${dieHalfHeight} 0 ${dieEdge} -${dieHalfWidth} -${dieHalfHeight}`, '.9', leftPips)}
+      ${dieFace(`${dieHalfWidth} -${dieHalfHeight} 0 ${dieEdge} 0 0`, '.83', [[.3, .72], [.7, .28]])}`;
   }
   const randomizeIcon = `<svg class="parameter_action-icon" data-control-icon="dice" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="var(--dice-surface, var(--surface-subtle))" aria-hidden="true" focusable="false">
     <g data-die-face="back">
@@ -61,21 +61,28 @@
       document.addEventListener('visibilitychange', () => { if (document.hidden) cancelFeedback(); });
     }
     if (feedbackMotion.matches || document.hidden) { cancelFeedback(); return; }
-    // A short rock keeps the pips readable throughout the response.
-    const roll = face => {
-      const direction = Math.random() < 0.5 ? -1 : 1;
-      const tilt = 12 + Math.random() * 8;
-      const duration = (face === 'back' ? 240 : 270) + Math.random() * 40;
+    // The dice lift, shake in opposite directions, and return to their resting poses.
+    const shake = (face, side) => {
+      const jump = 2.6 + Math.random() * 0.6;
+      const tilt = 12 + Math.random() * 4;
+      const duration = (face === 'back' ? 360 : 390) + Math.random() * 35;
+      const pose = (offset, x, y, angle, easing) => ({
+        offset,
+        transform: `translate(${x}px, ${y}px) rotate(${side * angle}deg)`,
+        easing
+      });
       const frames = [
-        { offset: 0, transform: 'translateY(0) rotate(0deg)' },
-        { offset: 0.36, transform: `translateY(-1px) rotate(${direction * tilt}deg)` },
-        { offset: 0.72, transform: `translateY(0) rotate(${-direction * 4}deg)` },
-        { offset: 1, transform: 'translateY(0) rotate(0deg)' }
+        pose(0, 0, 0, 0, 'ease-out'),
+        pose(.25, side, -jump, tilt, 'ease-in-out'),
+        pose(.53, -side * .75, -jump * .55, -tilt * .65, 'ease-in-out'),
+        pose(.76, side * .4, -.55, tilt * .35, 'ease-out'),
+        pose(.9, -side * .15, 0, -tilt * .15, 'ease-out'),
+        pose(1, 0, 0, 0, 'linear')
       ];
       return { target: button.querySelector(`[data-die-face="${face}"]`), duration, frames };
     };
     const responses = action === 'randomize' ? [
-      roll('back'), roll('front')
+      shake('back', 1), shake('front', -1)
     ] : [{ target: button.querySelector('.parameter_action-label'), duration: 160,
       frames: action === 'undo'
         ? [{ transform: 'translateX(-2px)', opacity: 0.7 }, { transform: 'translateX(0)', opacity: 1 }]
@@ -87,7 +94,7 @@
       const current = action === 'randomize' && previous ? scope.getComputedStyle?.(target)?.transform : null;
       previous?.cancel();
       const poses = current && current !== 'none' ? [{ ...frames[0], transform: current }, ...frames.slice(1)] : frames;
-      const animation = target.animate(poses, { duration, easing: 'ease-out' });
+      const animation = target.animate(poses, { duration, easing: action === 'randomize' ? 'linear' : 'ease-out' });
       feedbackAnimations.set(target, animation);
       const done = () => { if (feedbackAnimations.get(target) === animation) feedbackAnimations.delete(target); };
       animation.finished.then(done, done);

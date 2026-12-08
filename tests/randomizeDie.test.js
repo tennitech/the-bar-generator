@@ -39,10 +39,11 @@ test.each(styles)('%s Randomize uses the decorative dimensional dice with its ac
     const shades = [...markup.matchAll(/<rect [^>]*fill="currentColor" fill-opacity="([^"]+)"/g)];
     const [top, left, right] = shades.map(([, shade]) => Number(shade));
     expect(shades).toHaveLength(3);
-    expect(top).toBe(1);
+    expect(top).toBeLessThan(1);
+    expect(top).toBeGreaterThan(.85);
     expect(left).toBe(top);
     expect(right).toBeLessThan(top);
-    expect(right).toBeGreaterThan(.9);
+    expect(right).toBeGreaterThan(.8);
     expect(markup).toContain('<circle ');
   }
 });

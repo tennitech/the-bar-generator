@@ -4542,7 +4542,7 @@ body:is(.theme-white, .theme-silver, .theme-gray, .theme-lunar) { --color-ready:
 .control-surprise-btn:focus-visible { --dice-surface: var(--surface-subtle-hover); }
 .control-surprise-btn:hover { --dice-surface: var(--control-surface-hover); }
 .control-surprise-btn:active { --dice-surface: var(--control-surface-active, var(--neutral-300)); }
-.parameter_action-glyph { display: inline-flex; width: 1.125rem; height: 1.125rem; }
+.parameter_action-glyph { display: inline-flex; flex: none; width: 1.3125rem; height: 1.3125rem; }
 .parameter_action-icon { width: 100%; height: 100%; overflow: visible; transform-origin: center; }
 .parameter_action-icon[data-control-icon="dice"] { transition: fill var(--duration-fast) ease; }
 @media (forced-colors: active) {

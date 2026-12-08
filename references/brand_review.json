@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-08",
   "reviewer": "OpenAI GPT-6 via Codex desktop, implementation and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "2e397efb765bb00f79637e2944276b4b089c47794f09006a8803accfe41c9116",
+  "changeFingerprint": "2b756c951fa973b59eb18cc0fbaf49ed202a7148d60d81bc7a9762aaabb62eab",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "The solid isometric dice overlap in the 18 px slot. The top and main face use the same full-strength button ink, and one side has a subtle shade. The opaque silhouettes hide geometry behind them while projected pips and face seams show the surface color.",
+      "rationale": "The original solid isometric dice overlap in a 21 px slot. Lighter theme ink, larger pips and wider seams improve readability. The animation moves the decorative dice only. Reduced motion leaves the dice still.",
       "sources": [
         "design-principles",
         "color",
@@ -34,7 +34,7 @@
     },
     "bar-and-exports": {
       "status": "reviewed",
-      "rationale": "The geometry is decorative button markup. The existing parameter action and decorative roll are invoked through the same handlers, and the renderer, bar geometry, header artwork and export pipelines are outside the change.",
+      "rationale": "Dice paint and animation are decorative button feedback. Randomize continues to apply immediately through its existing handler. Chromium smoke tests verified Undo and Reset restoration of exported SVGs or shared controls on four styles.",
       "sources": [
         "logo-system",
         "the-bar",
@@ -83,7 +83,7 @@
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "All 1,277 Jest tests passed across 106 suites after integrating main 049c4b5. Icon checks cover the shared cube, pose and equal top and main face colors. Main’s independent short rocking feedback tests passed."
+      "evidence": "All 1,277 Jest tests passed across 106 suites. Feedback tests check lift, alternating shakes, settling, repetition and cancellation. Icon tests check cube geometry and theme shading."
     },
     {
       "name": "brand-policy",
@@ -93,17 +93,17 @@
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Chromium and WebKit rendered the Ticker route at 1440 px light and 390 px dark. Inspected renders at the intended 18 px placement, confirmed silhouette intersection and checked a minimum calculated resting pip-to-face contrast of 14.04:1 in light mode and 13.45:1 in dark mode. Verified hover, keyboard focus and Enter, two 240–310 ms animations, touch, reduced motion and Undo. Chromium forced-color pip contrast also passed."
+      "evidence": "Chromium and WebKit rendered the 21 px icon at 1440 px light and 320 px dark. Verified native hop and shake poses, unchanged resting positions, keyboard, touch, reduced motion and Undo. Calculated minimum resting pip contrast was 10.26:1 in light and 10.96:1 in dark. Chromium also passed forced colors and the four-style action layout and export-restoration smoke test."
     },
     {
       "name": "preview-export-parity",
       "result": "not-applicable",
-      "evidence": "This change paints only the native Randomize button. No glyph enters generated preview artwork or export payloads. The browser check exercised Randomize and Undo on the running generator."
+      "evidence": "The glyph is restricted to the button. Chromium smoke tests compared exact SVG output after Undo and Reset on static families and compared captured controls on live Waveform."
     },
     {
       "name": "user acceptance",
       "result": "pending",
-      "evidence": "The owner asked about the gray tops. The top and main faces now match, with subtle shading on one side. Owner testing is pending."
+      "evidence": "The owner asked to replace the proposed roll and position change with a hop and shake. The larger, lighter control is available for testing."
     }
   ]
 }

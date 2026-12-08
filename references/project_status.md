@@ -1,11 +1,15 @@
 ## December 8 Randomize dice icon
 
-Randomize shows two overlapping isometric dice. The upright front die sits
-on the left, with a more sharply turned rear die on the right. Filled faces
-use the current theme ink, with subtle shading on one side and button-surface
-seams and pips. The 18 px slot and independent activation rocks are retained. Reduced
-motion keeps the dice still. The supplied reference guided the composition,
-and the rendered icon uses original vector geometry. User acceptance is pending.
+Randomize uses two overlapping isometric dice in a 21 px slot. The faces use
+lighter theme ink and the pips and seams have more room. On activation, both
+dice hop, shake and land back in place. Reduced motion keeps the dice
+still. The supplied reference guided the composition, and the icon uses
+original vector geometry. User acceptance is pending.
+
+## December 8 local preview status updates
+
+Agents report when a shared preview starts, changes URL or expiration, or
+stops. The final handoff records its latest verified status.
 
 ## December 8 generator issue review
 
