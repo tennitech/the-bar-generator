@@ -822,13 +822,14 @@ function commitSliderValueEditor(config) {
 }
 
 function activateSliderValueEditor(config) {
-  if (!config || !config.display || !config.slider || config.editorInput) return;
+  if (!config || !config.display || !config.slider || config.slider.disabled || config.editorInput) return;
 
   const valueGroup = config.display.parentElement;
   if (!valueGroup) return;
 
   const input = document.createElement('input');
   input.type = 'text';
+  input.maxLength = 32;
   input.className = 'slider_value-input';
   input.autocomplete = 'off';
   input.spellcheck = false;
@@ -880,10 +881,11 @@ function registerSliderValueEditor(config) {
   if (!config || !config.display || !config.slider) return;
 
   window.ParameterControls.prepareSliderValueLabel(config.display);
-  config.display.classList.add('slider_value-display');
-  config.display.tabIndex = 0;
+  config.display.classList.add(config.slider.disabled ? 'slider_value-text' : 'slider_value-display');
+  config.display.tabIndex = config.slider.disabled ? -1 : 0;
   config.display.setAttribute('role', 'button');
-  config.display.setAttribute('title', 'Click to enter a value');
+  if (config.slider.disabled) config.display.setAttribute('aria-disabled', 'true');
+  config.display.setAttribute('title', config.slider.disabled ? 'This value is fixed' : 'Click to enter a value');
   if (config.ariaLabel) {
     config.display.setAttribute('aria-label', config.ariaLabel);
   }
@@ -1246,6 +1248,7 @@ function resetStyleParameters(style) {
     case 'ticker':
       if (tickerSlider) tickerSlider.value = 34;
       if (tickerRatioSlider) tickerRatioSlider.value = 2;
+      applyTickerWidthRatioBounds(tickerRatioSlider, tickerWidthRatioSlider);
       if (tickerWidthRatioSlider) tickerWidthRatioSlider.value = 2;
       if (tickerSpeedSlider) tickerSpeedSlider.value = getDefaultLoopSpeed('ticker');
       if (tickerReverseToggle) tickerReverseToggle.checked = false;
@@ -2897,7 +2900,7 @@ function setup() {
         const numericValue = parseSliderNumericInput(value, { token: 'first' });
         return numericValue === null ? null : normalizeSliderValue(tickerRatioSlider, numericValue);
       },
-      ariaLabel: 'Set ticker count ratio',
+      ariaLabel: 'Set top ticks per repeat',
       getEditorValue: () => tickerRatioDisplay ? tickerRatioDisplay.textContent.trim() : ''
     },
     {
@@ -2906,11 +2909,13 @@ function setup() {
       refreshDisplay: updateTickerWidthRatioDisplay,
       commit: () => { updateTickerWidthRatioDisplay(); updateUrlParameters(); requestUpdate(); },
       parseValue: (value) => {
-        const numericValue = parseSliderNumericInput(value, { token: 'last' });
-        return numericValue === null ? null : normalizeSliderValue(tickerWidthRatioSlider, numericValue);
+        const span = parseSliderNumericInput(value);
+        return span === null ? null : normalizeSliderValue(tickerWidthRatioSlider, 2 * span - 1);
       },
-      limitToken: 'last',
-      ariaLabel: 'Set ticker width ratio',
+      limitMessage: value => window.InputLimitFeedback.rangeMessage(
+        parseSliderNumericInput(value) ?? NaN, 1, getTickerBottomSpan(tickerWidthRatioSlider.max)
+      ),
+      ariaLabel: 'Set bottom span',
       getEditorValue: () => tickerWidthRatioDisplay ? tickerWidthRatioDisplay.textContent.trim() : ''
     },
     {
@@ -3228,7 +3233,7 @@ function updateTickerDisplay() {
 function updateTickerRatioDisplay() {
   // Display the current ticker ratio slider value as ratio
   const sliderValue = parseInt(tickerRatioSlider.value);
-  tickerRatioDisplay.textContent = sliderValue + ':1';
+  tickerRatioDisplay.textContent = String(sliderValue);
   applyTickerWidthRatioBounds(tickerRatioSlider, tickerWidthRatioSlider);
   setTickerWidthRatioDisplayValue(tickerWidthRatioSlider, tickerWidthRatioDisplay);
 }
@@ -5770,6 +5775,7 @@ function applyUrlParameters() {
   if (tickerRatioSlider) {
     tickerRatioSlider.value = params.tickerRatio;
   }
+  applyTickerWidthRatioBounds(tickerRatioSlider, tickerWidthRatioSlider);
   if (tickerWidthRatioSlider) {
     tickerWidthRatioSlider.value = params.tickerWidthRatio;
   }

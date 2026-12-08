@@ -106,8 +106,9 @@ describe('loopingGif utils', () => {
 
     expect(plan.style).toBe('ticker');
     expect(plan.periodSeconds).toBeCloseTo(2);
-    expect(plan.repeatWidth).toBeCloseTo(10);
-    expect(plan.getLoopOffsetX(0.25)).toBeCloseTo(-2.5);
+    // 50 ticks and 49 gaps fill the rest frame. One full repeat is four units.
+    expect(plan.repeatWidth).toBeCloseTo(250 * 4 / 99);
+    expect(plan.getLoopOffsetX(0.25)).toBeCloseTo(-250 / 99);
   });
 
   test('flips ticker loop offsets when reverse is enabled', () => {
@@ -119,7 +120,7 @@ describe('loopingGif utils', () => {
       barWidth: 250
     });
 
-    expect(plan.getLoopOffsetX(0.25)).toBeCloseTo(2.5);
+    expect(plan.getLoopOffsetX(0.25)).toBeCloseTo(250 / 99);
   });
 
   test('builds a waveform loop plan from waveform speed', () => {
@@ -166,7 +167,7 @@ describe('loopingGif utils', () => {
 
     expect(state.periodSeconds).toBeCloseTo(0.625);
     expect(state.progress).toBeCloseTo(0.2);
-    expect(state.loopOffsetX).toBeCloseTo(-2);
+    expect(state.loopOffsetX).toBeCloseTo(-200 * 4 / 79 * 0.2);
   });
 });
 

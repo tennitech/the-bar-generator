@@ -102,11 +102,11 @@ function getTickerRectBoundsViolations(rects, barStartX = 0, barY = 0, exactBarW
 
 function getAllowedTickerWidthRatioMax(countRatio) {
   return {
-    1: 2,
+    1: 1,
     2: 3,
     3: 5,
     4: 7,
-    5: 10
+    5: 9
   }[countRatio];
 }
 
@@ -283,7 +283,7 @@ describe('createBarPatternSVG', () => {
     expect(numeric).toContain('<path');
   });
 
-  test('clips ticker SVG rectangles to the visible ticker pattern bounds for wide bottom ticks', () => {
+  test('caps oversized bottom ticks in Ticker geometry and SVG', () => {
     const geometry = createTickerPatternGeometry({
       exactBarWidth: 500,
       barHeight: 36,
@@ -311,8 +311,55 @@ describe('createBarPatternSVG', () => {
     }));
 
     expectTickerRectsInsideBar(rects);
+    expect(geometry.bottomTickWidth).toBeCloseTo(geometry.topTickWidth);
+    const bottom = rects.filter(rect => rect.y === 18);
+    expect(bottom).toHaveLength(34);
+    expect(bottom[0].width).toBeCloseTo(geometry.topTickWidth);
     expect(Math.max(...rects.map((rect) => rect.x + rect.width))).toBeCloseTo(geometry.patternEndX);
     expect(geometry.patternEndX).toBe(500);
+  });
+
+  test.each([1, 2, 3, 4, 5])('keeps the %i:1 ticker repeat left-aligned and touching', ratio => {
+    const options = { barY: 4, barHeight: 36, exactBarWidth: 500, tickerRepeats: 14, tickerRatio: ratio };
+    for (const loopOffsetX of [undefined, 0, 1.25]) {
+      // A legacy or direct input above the new limit still leaves a full tick-width gap.
+      const geometry = createTickerPatternGeometry({ ...options, tickerWidthRatio: 2 * ratio, loopOffsetX });
+      expect(geometry.repeatWidth - geometry.bottomTickWidth).toBeCloseTo(geometry.topTickWidth);
+      const top = geometry.rects.filter(rect => rect.row === 'top');
+      const bottom = geometry.rects.filter(rect => rect.row === 'bottom');
+
+      if (!loopOffsetX) {
+        expect(top).toHaveLength(options.tickerRepeats * ratio);
+        expect(bottom).toHaveLength(options.tickerRepeats);
+        expect(top[0].x).toBe(0);
+        expect(bottom[0].x).toBe(0);
+      }
+
+      if (!loopOffsetX) {
+        const last = top.at(-1);
+        expect(last.x + last.width).toBeCloseTo(options.exactBarWidth, 10);
+      }
+
+      // Compare ticks in an interior repeat, away from viewport clipping.
+      const lowerTick = bottom[1];
+      const repeatEnd = lowerTick.x + geometry.repeatWidth;
+      const upperTicks = top.filter(rect => rect.x >= lowerTick.x - 1e-6 && rect.x < repeatEnd - 1e-6);
+      expect(upperTicks).toHaveLength(ratio);
+      const upperTick = upperTicks[0];
+      expect(upperTick.y + upperTick.height).toBe(lowerTick.y);
+      expect(upperTick.x).toBeCloseTo(lowerTick.x, 10);
+      expect(lowerTick.x + lowerTick.width).toBeGreaterThan(upperTick.x);
+    }
+  });
+
+  test('uses the same resting frame at either end of a full Ticker loop', () => {
+    const options = { exactBarWidth: 250, tickerRepeats: 5, tickerRatio: 4, tickerWidthRatio: 1 };
+    const rest = createTickerPatternGeometry(options);
+    expect(createTickerPatternGeometry({ ...options, loopOffsetX: 0 })).toEqual(rest);
+    for (const direction of [-1, 1]) {
+      expect(createTickerPatternGeometry({ ...options, loopOffsetX: direction * rest.repeatWidth })).toEqual(rest);
+    }
+    expect(createTickerPatternGeometry({ ...options, loopOffsetX: rest.topTickWidth }).repeatWidth).toBe(rest.repeatWidth);
   });
 
   test('keeps all allowed ticker parameter combinations inside the bar and repeat bounds', () => {

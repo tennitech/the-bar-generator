@@ -240,8 +240,10 @@
     if (normalizedStyle === 'ticker') {
       const speed = getLoopSpeed(normalizedStyle, values);
       const direction = getLoopReverse(normalizedStyle, values) ? -1 : 1;
-      const repeats = Math.max(1, Math.round(toPositiveNumber(values.tickerRepeats, 34)));
-      const repeatWidth = barWidth / repeats;
+      // Use the same repeat pitch as the preview. Resolve it after the model loads.
+      const tickerPitch = typeof getTickerRepeatWidth === 'function'
+        ? getTickerRepeatWidth : require('./barPattern').getTickerRepeatWidth;
+      const repeatWidth = tickerPitch(barWidth, values.tickerRepeats, values.tickerRatio);
       const periodSeconds = 1 / speed;
       const frameCount = getFrameCountForPeriod(periodSeconds, fps);
 

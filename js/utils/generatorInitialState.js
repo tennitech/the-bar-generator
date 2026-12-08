@@ -166,8 +166,10 @@
       }
       else if (display.id === 'lines-variant-display') value = Number(value) === 1 ? 'LG' : 'MD';
       else if (display.id === 'neural-network-input-display') value += '%';
-      else if (display.id === 'ticker-ratio-display') value += ':1';
-      else if (display.id === 'ticker-width-ratio-display') value = `1:${value}`;
+      else if (display.id === 'ticker-width-ratio-display') {
+        scope.setTickerWidthRatioDisplayValue(field, display);
+        return;
+      }
       else if (/^(ruler|ticker|waveform)-speed-display$/.test(display.id)) value = Number(value).toFixed(1);
       display.textContent = value;
     });

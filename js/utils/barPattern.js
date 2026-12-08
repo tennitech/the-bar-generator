@@ -57,7 +57,7 @@ function createNumericHeightPolygons({ digits, barStartX, barY, exactBarWidth, b
 function getTickerHeaderSampling(options = {}) {
   const repeats = normalizeTickerWholeNumber(options.tickerRepeats, 34);
   const ratio = normalizeTickerWholeNumber(options.tickerRatio, 2);
-  const widthRatio = normalizeTickerWholeNumber(options.tickerWidthRatio, 2);
+  const widthRatio = normalizeTickerWidthRatio(options.tickerWidthRatio, ratio);
   const pixelWidth = Math.max(0, Number(options.pixelWidth) || 0);
   return {
     top: { resolved: pixelWidth / (repeats * ratio) >= 3, coverage: 0.5 },
@@ -340,8 +340,25 @@ function normalizeTickerWholeNumber(value, fallback, min = 1) {
   return Math.max(min, parsed);
 }
 
-function clipTickerRectToBar(rect, barStartX, barY, exactBarWidth, barHeight, maxX) {
-  const barEndX = Number.isFinite(maxX) ? Math.min(barStartX + exactBarWidth, maxX) : barStartX + exactBarWidth;
+function getTickerWidthRatioMax(countRatio) {
+  // One repeat is N tick widths plus N equally wide spaces. Reserve one space.
+  return 2 * normalizeTickerWholeNumber(countRatio, 2) - 1;
+}
+
+function normalizeTickerWidthRatio(widthRatio, countRatio) {
+  return Math.min(normalizeTickerWholeNumber(widthRatio, 2), getTickerWidthRatioMax(countRatio));
+}
+
+function getTickerRepeatWidth(barWidth, repeats, countRatio) {
+  const repeatCount = normalizeTickerWholeNumber(repeats, 34);
+  const topTicksPerRepeat = normalizeTickerWholeNumber(countRatio, 2);
+  // Count the interior spaces. At rest there is no space after the last top tick.
+  const topTickWidth = barWidth / (2 * repeatCount * topTicksPerRepeat - 1);
+  return topTickWidth * 2 * topTicksPerRepeat;
+}
+
+function clipTickerRectToBar(rect, barStartX, barY, exactBarWidth, barHeight) {
+  const barEndX = barStartX + exactBarWidth;
   const barEndY = barY + barHeight;
   const rectEndX = rect.x + rect.width;
   const rectEndY = rect.y + rect.height;
@@ -409,95 +426,37 @@ function createTickerPatternGeometry(options = {}) {
   const barHeight = Math.max(1, Number(options.barHeight || 18));
   const tickerRepeats = normalizeTickerWholeNumber(options.tickerRepeats, 34);
   const tickerRatio = normalizeTickerWholeNumber(options.tickerRatio, 2);
-  const tickerWidthRatio = normalizeTickerWholeNumber(options.tickerWidthRatio, 2);
+  const tickerWidthRatio = normalizeTickerWidthRatio(options.tickerWidthRatio, tickerRatio);
   const halfHeight = barHeight / 2;
+  const repeatWidth = getTickerRepeatWidth(exactBarWidth, tickerRepeats, tickerRatio);
+  const topTickSpacing = repeatWidth / tickerRatio;
+  const topTickWidth = topTickSpacing / 2;
+  const bottomTickWidth = topTickWidth * tickerWidthRatio;
+  const offset = Number.isFinite(options.loopOffsetX) ? options.loopOffsetX % repeatWidth : 0;
+  const wrappedOffset = offset < 0 ? offset + repeatWidth : offset;
+  const drawBaseX = barStartX - wrappedOffset;
   const rects = [];
-  const addRect = (rect, maxX) => {
-    const clippedRect = clipTickerRectToBar(rect, barStartX, barY, exactBarWidth, barHeight, maxX);
-    if (clippedRect) {
-      rects.push(clippedRect);
-    }
+  const addRect = rect => {
+    const clippedRect = clipTickerRectToBar(rect, barStartX, barY, exactBarWidth, barHeight);
+    if (clippedRect) rects.push(clippedRect);
   };
 
-  if (Number.isFinite(options.loopOffsetX)) {
-    const repeatWidth = exactBarWidth / tickerRepeats;
-    const topTickSpacing = repeatWidth / tickerRatio;
-    const topTickWidth = topTickSpacing / 2;
-    const bottomTickWidth = Math.min(topTickWidth * tickerWidthRatio, repeatWidth);
-    const wrappedOffset = ((options.loopOffsetX % repeatWidth) + repeatWidth) % repeatWidth;
-    const drawBaseX = barStartX - wrappedOffset;
-    const drawEndX = barStartX + exactBarWidth;
-    const maxTickWidth = Math.max(topTickWidth, bottomTickWidth);
-    const startPaddingRepeats = Math.ceil(maxTickWidth / repeatWidth) + 1;
-
-    for (
-      let repeatX = drawBaseX - startPaddingRepeats * repeatWidth;
-      repeatX <= drawEndX + repeatWidth;
-      repeatX += repeatWidth
-    ) {
-      for (let tickIndex = 0; tickIndex < tickerRatio; tickIndex++) {
-        const topTickX = repeatX + tickIndex * topTickSpacing;
-        addRect({
-          x: topTickX,
-          y: barY,
-          width: topTickWidth,
-          height: halfHeight,
-          row: 'top'
-        });
-      }
-
+  // Include one extra repeat to cover the right edge when the pattern moves.
+  for (let repeat = 0; repeat <= tickerRepeats; repeat++) {
+    const repeatX = drawBaseX + repeat * repeatWidth;
+    for (let tick = 0; tick < tickerRatio; tick++) {
       addRect({
-        x: repeatX,
-        y: barY + halfHeight,
-        width: bottomTickWidth,
-        height: halfHeight,
-        row: 'bottom'
+        x: repeatX + tick * topTickSpacing, y: barY,
+        width: topTickWidth, height: halfHeight, row: 'top'
       });
     }
-
-    return {
-      rects,
-      repeatWidth,
-      topTickWidth,
-      bottomTickWidth,
-      patternEndX: barStartX + exactBarWidth
-    };
-  }
-
-  const topTicks = tickerRepeats * tickerRatio;
-  const topTickWidth = exactBarWidth / ((topTicks * 2) - 1);
-  const tickerSpacing = topTickWidth * 2;
-  const repeatWidth = tickerSpacing * tickerRatio;
-  const bottomTickWidth = Math.min(topTickWidth * tickerWidthRatio, repeatWidth);
-  const patternEndX = barStartX + exactBarWidth;
-
-  for (let i = 0; i < topTicks; i++) {
     addRect({
-      x: barStartX + i * tickerSpacing,
-      y: barY,
-      width: topTickWidth,
-      height: halfHeight,
-      row: 'top'
+      x: repeatX, y: barY + halfHeight,
+      width: bottomTickWidth, height: halfHeight, row: 'bottom'
     });
   }
 
-  for (let i = 0; i < tickerRepeats; i++) {
-    addRect({
-      x: barStartX + i * tickerRatio * tickerSpacing,
-      y: barY + halfHeight,
-      width: bottomTickWidth,
-      height: halfHeight,
-      row: 'bottom'
-    }, patternEndX);
-  }
-
-  return {
-    rects,
-    repeatWidth,
-    topTickWidth,
-    bottomTickWidth,
-    patternEndX
-  };
+  return { rects, repeatWidth, topTickWidth, bottomTickWidth, patternEndX: barStartX + exactBarWidth };
 }
 
 function createPointConnectPatternGeometry(options = {}) {
@@ -1948,6 +1907,8 @@ if (typeof window !== 'undefined') {
   window.createPointConnectPatternGeometry = createPointConnectPatternGeometry;
   window.createRulerPatternGeometry = createRulerPatternGeometry;
   window.createTickerPatternGeometry = createTickerPatternGeometry;
+  window.getTickerWidthRatioMax = getTickerWidthRatioMax;
+  window.getTickerRepeatWidth = getTickerRepeatWidth;
   window.normalizeTriangleGridSettings = normalizeTriangleGridSettings;
   window.createTriangleGridPatternGeometry = createTriangleGridPatternGeometry;
   window.createTrussPatternGeometry = createTrussPatternGeometry;
@@ -1973,6 +1934,8 @@ if (typeof module !== 'undefined' && module.exports) {
     applyWaveformEnvelope,
     generateWaveValue,
     getTickerHeaderSampling,
+    getTickerWidthRatioMax,
+    getTickerRepeatWidth,
     createBarPatternSVG,
     createNumericHeightPolygons,
     createBinaryPatternGeometry,

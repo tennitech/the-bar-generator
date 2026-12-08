@@ -48,6 +48,16 @@ test('native length controls cover Numeric and report fields without changing th
   expect(state.input.value).toHaveLength(100);
   expect(state.attrs['aria-invalid']).toBeUndefined();
 });
+test('every editable text field in the generator shell declares a native limit', () => {
+  const html = fs.readFileSync(require.resolve('../generator/index.html'), 'utf8');
+  const textTypes = ['text', 'search', 'email', 'tel', 'url', 'password'];
+  const fields = [...html.matchAll(/<(input|textarea)\b[^>]*>/g)]
+    .filter(([tag]) => !/\sreadonly(?=\s|=|\/?>)/.test(tag))
+    .filter(([tag, element]) => element === 'textarea' || textTypes.includes(tag.match(/\stype="([^"]+)"/)?.[1] ?? 'text'));
+
+  expect(fields.length).toBeGreaterThan(0);
+  for (const [tag] of fields) expect(tag).toMatch(/\smaxlength="[1-9]\d*"/);
+});
 test('repeated attempts renew visual feedback, reuse the notice and expire without focus changes', () => {
   const state = field();
   state.handlers.keydown({ key: 'x' });

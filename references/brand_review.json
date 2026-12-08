@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-08",
   "reviewer": "OpenAI GPT-6 via Codex desktop; implementation and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "4e221735197887bbcc836bf7ae58a689bb9bf8eff4953882594faf4ed66a30fb",
+  "changeFingerprint": "c9bd92972ddb705754e98876790802ca3730b1d13b63c00236d843e15b875a75",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -78,7 +78,7 @@
   "approvalStatus": "not-required-for-home-hit-area-repair",
   "approvalRationale": "Invisible interaction geometry repair; no new artwork, palette, font, asset or scientific encoding.",
   "approvalEvidence": "No formal institutional approval claimed.",
-  "publicationScope": "Local fix/home-hover-gaps continuation; user testing pending.",
+  "publicationScope": "Owner-authorized public PR and release to GitHub Pages after current-main validation.",
   "checks": [
     {
       "name": "preview-export-parity",
@@ -86,24 +86,29 @@
       "evidence": "Home hit areas only. Bar image dimensions/margins, source assets, generator and export code unchanged."
     },
     {
-      "name": "user acceptance",
-      "result": "pending",
-      "evidence": "Local preview provided for testing."
-    },
-    {
       "name": "rendered-ui",
       "result": "passed",
       "evidence": "Chromium reduced-motion context: restored computed gap 1.45rem; all 24 sampled points across horizontal gaps hit native bar links. Screenshot captured at /tmp/home-hitboxes-restored.png. Prior desktop/mobile and keyboard checks remain relevant to unchanged layout; no formal approval claimed."
     },
     {
+      "name": "user acceptance",
+      "result": "passed",
+      "evidence": "December 8: owner said \"perfect. open a pr and make this live\" after testing 4115027 with restored visible spacing and connected hitboxes."
+    },
+    {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "After restoring original spacing, all 87 tests in 4 affected marquee suites passed. The preceding full run passed 1281 tests; not rerun in full for this spacing restoration."
+      "evidence": "Integrated current main f46e634: all 1288 tests in 106 suites passed using Node 22.23.0."
     },
     {
       "name": "brand-policy",
       "result": "passed",
-      "evidence": "Applicable source captures reviewed. Guard validated against original branch base 4617973. Default origin/main comparison includes newer unrelated ticker changes and rejected missing media/asset reviews; no claim that this older branch is integrated with current main. Refresh integration and review before PR merge."
+      "evidence": "Review refreshed against current origin/main f46e634. Source integrity and changed-state fingerprint validated. No new assets or formal approval claimed."
+    },
+    {
+      "name": "integration-browser",
+      "result": "passed",
+      "evidence": "Current-main Chromium Home: 1.45rem visible spacing preserved, all 20 sampled horizontal-gap points hit links, all images loaded. Newer main catalog cache key retained."
     }
   ]
 }

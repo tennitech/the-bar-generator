@@ -3,13 +3,64 @@
 Owner clarification restores the original 1.45rem horizontal spacing, scaled
 responsively. Invisible hitboxes extend halfway into that spacing on both sides,
 so adjacent links meet while the visible artwork stays separated. The temporary
-zero-spacing candidate is superseded. User testing remains pending.
+zero-spacing candidate is superseded. The owner accepted revision `4115027` on December 8 ("perfect") and authorized
+opening a PR and making it live. Current-main integration preserves that behavior.
 
 ## November 18 Home hover spacing repair
 
 Invisible bar link targets now fill the horizontal spacing and meet between
 rotated lanes. Visible artwork, lane placement, fade timing and generator/export
-geometry remain unchanged. User acceptance is pending.
+geometry remain unchanged. This behavior is included in the December 8 acceptance.
+# December 1 text field length limits
+
+Issue #13 adds native limits of 32 characters to the preview zoom and inline
+slider editors and 4,096 to each report textarea. The numeric cap accommodates
+decimal values and formatted entries such as speed multipliers. Each report
+textarea has an explicit accessible label and a separate live description for
+limit feedback. Routed entries request the updated generator shell.
+
+# December 1 Ticker span and resting edges
+
+The resting frame now includes only spaces between top ticks. This places
+the first and last top tick at the bar viewport edges in the preview, SVG,
+PNG and the first GIF frame. Motion travels one repeat at the same pitch,
+with natural clipping and gaps as the ticks move. Export padding and the
+official bar viewport are preserved.
+
+Top Ticks says how many top ticks sit over each bottom tick. Bottom Span
+uses the same count so a span of 3 reaches the third top tick. Half steps
+include the next space. Saved URLs and snapshots retain their stored width
+values and render the equivalent span. The bottom ticks remain individually
+countable and the rows meet and start aligned on the left in each repeat.
+In-app keyboard and visual checks covered the reproduced settings.
+Chromium and WebKit verified saved widths, header edges, and downloaded
+SVG and PNG. The first of 31 decoded GIF frames reached both viewport
+edges. The remaining frames stayed inside the viewport as the ticks moved.
+After the local handoff for `1e16aa0`, the owner requested “make this
+live in prod” on December 1, accepting this revision for release. Safari
+app testing remains pending.
+
+# December 1 Ticker count and width ratios
+
+Issue #217 reported that count ratios above 2:1 looked incorrect. At 14
+repeats and 3:1, there are 42 top ticks and 14 bottom ticks at rest. The first
+top tick and bottom tick in each repeat touch and share a left edge, as
+requested by the owner. The controls explain that both ratios read top to
+bottom.
+
+Each top tick and its following space have equal widths. For N top ticks,
+a repeat spans 2N top tick widths. A bottom tick may use at most 2N − 1
+widths, leaving one full top tick width between adjacent bottom ticks at
+the maximum. The width setting is fixed at 1:1 when Count Ratio is 1:1.
+Older URLs and saved configurations that used 1:2 width at 1:1 count or
+1:10 width at 5:1 count load at the nearest allowed width. The same bound
+applies to preview, header and export geometry. All three Home samples
+match existing captures. Chromium and WebKit verified legacy restoration,
+keyboard bounds, Reset, reduced motion, and downloaded SVG and PNG. All 31
+decoded Chromium GIF frames retained contact across rows and separate
+bottom ticks. After the local handoff for `6a2952c`, the owner requested
+“make this live in prod” on December 1, accepting the ratio behavior for
+release. Safari app testing remains pending.
 
 # November 18 Frontify surface synchronization — layout accepted, Safari pending
 
