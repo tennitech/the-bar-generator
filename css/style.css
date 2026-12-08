@@ -4212,6 +4212,7 @@ body.theme-lunar .export_menu { min-width: 0; }
 
 /* Parameter feedback: quiet defaults, visible edits and steady input targets. */
 [data-parameter-actions] .control-label {
+  position: relative;
   font-size: 0.75rem;
   letter-spacing: 0.04em;
 }
@@ -4250,20 +4251,27 @@ body.theme-lunar .export_menu { min-width: 0; }
   font-size: 0.75rem;
   line-height: 1.5;
 }
+/* A short rule echoes the bar without changing the label’s line box. */
 .parameter_marker {
-  display: inline-block;
-  width: 0.25rem;
-  height: 0.25rem;
-  margin-left: 0.5rem;
-  vertical-align: 0.15em;
-  background: currentColor;
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-end: -0.125rem;
+  inline-size: 0.75rem;
+  block-size: 0.125rem;
+  background: var(--accent-color);
+  pointer-events: none;
   visibility: hidden;
 }
 /* Changed markers must stay hidden with the closed touch controls sheet. */
 .has-parameter-change .parameter_marker { visibility: inherit; }
 #app-sidebar .slider_label-row { column-gap: 0.75rem; }
 #app-sidebar .slider_value-group { gap: 0.25rem; }
-#app-sidebar .slider_value-display { min-height: 1.5rem; padding: 0.125rem 0.25rem; }
+/* Fixed and editable values share a row height when their range changes. */
+#app-sidebar .slider_value-display,
+#app-sidebar .slider_value-text[aria-disabled="true"] {
+  min-height: 1.5rem;
+  padding: 0.125rem 0.25rem;
+}
 #app-sidebar .slider_value-display:hover { box-shadow: none; }
 #app-sidebar .control-slider {
   min-height: 1.5rem;
