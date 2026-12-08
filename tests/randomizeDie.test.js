@@ -44,12 +44,15 @@ test.each(styles)('%s Randomize uses the decorative dimensional dice with its ac
 });
 
 
-test('both cubes use the same isometric axes with translation-only placement', () => {
+test('the front die sits upright on the left of a turned rear die with the same cube geometry', () => {
   const svg = fixture('ticker').button.children[0].innerHTML;
-  const dice = [...svg.matchAll(/data-die-face="(?:back|front)">\s*<g transform="translate\(([^)]+)\)">\s*<path d="([^"]+)"/g)];
+  const dice = [...svg.matchAll(/data-die-face="(?:back|front)">\s*<g transform="translate\(([\d.]+) ([\d.]+)\)([^"]*)">\s*<path d="([^"]+)"/g)];
   expect(dice).toHaveLength(2);
-  const [[, rearPosition, rearOutline], [, frontPosition, frontOutline]] = dice;
-  expect(rearPosition).not.toBe(frontPosition);
+  const [[, rearX, rearY, rearTurn, rearOutline], [, frontX, frontY, frontTurn, frontOutline]] = dice;
+  expect(Number(frontX)).toBeLessThan(Number(rearX));
+  expect(Number(frontY)).toBeGreaterThan(Number(rearY));
+  expect(rearTurn).toMatch(/^ rotate\(-?[1-9]\d*\)$/);
+  expect(frontTurn).toBe('');
   expect(rearOutline).toBe(frontOutline);
 
   const corners = [...frontOutline.matchAll(/[ML](-?[\d.]+) (-?[\d.]+)/g)]

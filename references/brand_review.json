@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-08",
   "reviewer": "OpenAI GPT-6 via Codex desktop, implementation and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "acf22bbe98c8338ec047ec14d796303c061f38c84c1457a74b1757b128e0bab8",
+  "changeFingerprint": "2a11aa7670c165b3d219ecb42f021a8884e606cc376a06f54c3bbb400edc19c2",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "The two opaque cubes share one exact isometric projection, use a deliberate corner overlap, and remain in the existing 18 px slot. The SVG stroke and face shading use currentColor, and the opaque faces track existing control surfaces.",
+      "rationale": "The same isometric cube is used for both dice. The left die stays upright in front, and the rear die turns rigidly at rest. Both overlap in the existing 18 px slot. The SVG stroke and face shading use currentColor, and the opaque faces track existing control surfaces.",
       "sources": [
         "design-principles",
         "color",
@@ -83,7 +83,7 @@
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "All 1,276 Jest tests passed across 106 suites. The geometry regression checks equal projected edges, the direction of all six perimeter segments and shared axes with translation-only placement."
+      "evidence": "All 1,276 Jest tests passed across 106 suites. The geometry regression checks equal projected edges and the upright front-left and turned rear-right placement."
     },
     {
       "name": "brand-policy",
@@ -103,7 +103,7 @@
     {
       "name": "user acceptance",
       "result": "pending",
-      "evidence": "The owner rejected the earlier variants and requested isometric perspective. The shared-axis revision is available for owner testing."
+      "evidence": "The owner requested one turned die and an upright front die on the left. The revised pose is available for testing."
     }
   ]
 }

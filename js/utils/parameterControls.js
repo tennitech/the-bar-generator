@@ -1,7 +1,7 @@
 /* Prepare stable parameter chrome before renderer setup; bind runtime actions once. */
 (function (scope) {
-  // Isometric cubes share the same vertical and ±30° axes. Their six
-  // perimeter segments and three edges from the center have equal length.
+  // Both dice use the same equal-edged isometric cube. A static inner
+  // transform tips the rear die separately from the animated outer group.
   const dieEdge = 7.7;
   const dieHalfHeight = dieEdge / 2;
   const dieHalfWidth = dieHalfHeight * Math.sqrt(3);
@@ -11,25 +11,25 @@
     <path d="M-${dieHalfWidth} -${dieHalfHeight} L0 0 L${dieHalfWidth} -${dieHalfHeight} M0 0 L0 ${dieEdge}" fill="none" stroke-width=".9"/>`;
   const randomizeIcon = `<svg class="parameter_action-icon" data-control-icon="dice" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="var(--dice-surface, var(--surface-subtle))" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
     <g data-die-face="back">
-      <g transform="translate(8.05 8.95)">
+      <g transform="translate(15.85 8.7) rotate(-15)">
         ${die}
         <g fill="currentColor" stroke="none">
           <circle cx="0" cy="-5.35" r=".9"/>
           <circle cx="-2.55" cy="-3.85" r=".9"/>
           <circle cx="2.55" cy="-3.85" r=".9"/>
           <circle cx="0" cy="-2.35" r=".9"/>
-          <circle cx="-3.33" cy="1.93" r="1.08"/>
+          <circle cx="3.33" cy="1.93" r="1.08"/>
         </g>
       </g>
     </g>
     <g data-die-face="front">
-      <g transform="translate(15.95 15.05)">
+      <g transform="translate(7.9 14.8)">
         ${die}
         <g fill="currentColor" stroke="none">
           <circle cx="0" cy="-3.85" r="1.1"/>
-          <circle cx="1.87" cy="4.47" r=".98"/>
-          <circle cx="3.33" cy="1.93" r=".98"/>
-          <circle cx="4.8" cy="-.62" r=".98"/>
+          <circle cx="-1.87" cy="4.47" r=".98"/>
+          <circle cx="-3.33" cy="1.93" r=".98"/>
+          <circle cx="-4.8" cy="-.62" r=".98"/>
         </g>
       </g>
     </g>
