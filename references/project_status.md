@@ -17,6 +17,15 @@ open the interactive link. Reduced motion shows the label immediately.
 Bar names use the space beside the arrow and only truncate on clipped
 bars that are too narrow to fit the full label.
 
+## December 8 Randomize dice icon
+
+Randomize uses two overlapping isometric dice in a 21 px slot. The faces use
+lighter theme ink and the pips and seams have more room. On activation, both
+dice hop, shake and land back in place. Reduced motion keeps the dice
+still. The supplied reference guided the composition, and the icon uses
+original vector geometry. The owner authorized release of local preview
+revision `bb8fc18` on December 8.
+
 ## December 8 Circles Gradient reference spacing
 
 Issue #211 uses the 29-column Reference rows as the dot-size target throughout

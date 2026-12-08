@@ -1,5 +1,36 @@
 /* Prepare stable parameter chrome before renderer setup; bind runtime actions once. */
 (function (scope) {
+  const dieEdge = 7.8;
+  const dieHalfHeight = dieEdge / 2;
+  const dieHalfWidth = dieHalfHeight * Math.sqrt(3);
+  const dieOutline = `M0 -${dieEdge} L${dieHalfWidth} -${dieHalfHeight} L${dieHalfWidth} ${dieHalfHeight} L0 ${dieEdge} L-${dieHalfWidth} ${dieHalfHeight} L-${dieHalfWidth} -${dieHalfHeight} Z`;
+
+  // Project square faces and circular pips together onto the isometric axes.
+  // The inset plane edges reveal the opaque button surface between the faces.
+  function dieFace(matrix, shade, pips) {
+    return `<g transform="matrix(${matrix})">
+      <rect x=".065" y=".065" width=".87" height=".87" rx=".11" fill="currentColor" fill-opacity="${shade}"/>
+      ${pips.map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".146"/>`).join('')}
+    </g>`;
+  }
+  function filledDie(leftPips) {
+    return `<path d="${dieOutline}"/>
+      ${dieFace(`-${dieHalfWidth} ${dieHalfHeight} ${dieHalfWidth} ${dieHalfHeight} 0 -${dieEdge}`, '.9', [[.5, .5]])}
+      ${dieFace(`${dieHalfWidth} ${dieHalfHeight} 0 ${dieEdge} -${dieHalfWidth} -${dieHalfHeight}`, '.9', leftPips)}
+      ${dieFace(`${dieHalfWidth} -${dieHalfHeight} 0 ${dieEdge} 0 0`, '.83', [[.3, .72], [.7, .28]])}`;
+  }
+  const randomizeIcon = `<svg class="parameter_action-icon" data-control-icon="dice" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="var(--dice-surface, var(--surface-subtle))" aria-hidden="true" focusable="false">
+    <g data-die-face="back">
+      <g transform="translate(15.65 9.1) rotate(41)">
+        ${filledDie([[.3, .28], [.5, .5], [.7, .72]])}
+      </g>
+    </g>
+    <g data-die-face="front">
+      <g transform="translate(8.05 14.85)">
+        ${filledDie([[.3, .28], [.7, .28], [.3, .72], [.7, .72]])}
+      </g>
+    </g>
+  </svg>`;
   let callbacks = {};
   let runtimeReady = false;
   const preparedFeedback = new WeakSet();
@@ -30,21 +61,28 @@
       document.addEventListener('visibilitychange', () => { if (document.hidden) cancelFeedback(); });
     }
     if (feedbackMotion.matches || document.hidden) { cancelFeedback(); return; }
-    // A short rock keeps the pips readable throughout the response.
-    const roll = face => {
-      const direction = Math.random() < 0.5 ? -1 : 1;
-      const tilt = 12 + Math.random() * 8;
-      const duration = (face === 'back' ? 240 : 270) + Math.random() * 40;
+    // The dice lift, shake in opposite directions, and return to their resting poses.
+    const shake = (face, side) => {
+      const jump = 2.6 + Math.random() * 0.6;
+      const tilt = 12 + Math.random() * 4;
+      const duration = (face === 'back' ? 360 : 390) + Math.random() * 35;
+      const pose = (offset, x, y, angle, easing) => ({
+        offset,
+        transform: `translate(${x}px, ${y}px) rotate(${side * angle}deg)`,
+        easing
+      });
       const frames = [
-        { offset: 0, transform: 'translateY(0) rotate(0deg)' },
-        { offset: 0.36, transform: `translateY(-1px) rotate(${direction * tilt}deg)` },
-        { offset: 0.72, transform: `translateY(0) rotate(${-direction * 4}deg)` },
-        { offset: 1, transform: 'translateY(0) rotate(0deg)' }
+        pose(0, 0, 0, 0, 'ease-out'),
+        pose(.25, side, -jump, tilt, 'ease-in-out'),
+        pose(.53, -side * .75, -jump * .55, -tilt * .65, 'ease-in-out'),
+        pose(.76, side * .4, -.55, tilt * .35, 'ease-out'),
+        pose(.9, -side * .15, 0, -tilt * .15, 'ease-out'),
+        pose(1, 0, 0, 0, 'linear')
       ];
       return { target: button.querySelector(`[data-die-face="${face}"]`), duration, frames };
     };
     const responses = action === 'randomize' ? [
-      roll('back'), roll('front')
+      shake('back', 1), shake('front', -1)
     ] : [{ target: button.querySelector('.parameter_action-label'), duration: 160,
       frames: action === 'undo'
         ? [{ transform: 'translateX(-2px)', opacity: 0.7 }, { transform: 'translateX(0)', opacity: 1 }]
@@ -56,7 +94,7 @@
       const current = action === 'randomize' && previous ? scope.getComputedStyle?.(target)?.transform : null;
       previous?.cancel();
       const poses = current && current !== 'none' ? [{ ...frames[0], transform: current }, ...frames.slice(1)] : frames;
-      const animation = target.animate(poses, { duration, easing: 'ease-out' });
+      const animation = target.animate(poses, { duration, easing: action === 'randomize' ? 'linear' : 'ease-out' });
       feedbackAnimations.set(target, animation);
       const done = () => { if (feedbackAnimations.get(target) === animation) feedbackAnimations.delete(target); };
       animation.finished.then(done, done);
@@ -249,22 +287,7 @@
           const glyph = document.createElement('span');
           glyph.className = 'parameter_action-glyph';
           glyph.setAttribute('aria-hidden', 'true');
-          glyph.innerHTML = `<svg class="parameter_action-icon" data-control-icon="dice" xmlns="http://www.w3.org/2000/svg"
-            width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-            aria-hidden="true" focusable="false">
-            <g data-die-face="back"><g transform="rotate(8 18 6)">
-              <rect x="13" y="1" width="10" height="10" rx="2"/>
-              <circle cx="18" cy="6" r="1.6" fill="currentColor" stroke="none"/>
-            </g></g>
-            <g data-die-face="front">
-              <rect x="1" y="13" width="10" height="10" rx="2"/>
-              <g fill="currentColor" stroke="none">
-                <circle cx="3.5" cy="20.5" r="1.25"/>
-                <circle cx="6" cy="18" r="1.25"/>
-                <circle cx="8.5" cy="15.5" r="1.25"/>
-              </g>
-            </g>
-          </svg>`;
+          glyph.innerHTML = randomizeIcon;
           button.appendChild(glyph);
         }
         button.appendChild(actionLabel);

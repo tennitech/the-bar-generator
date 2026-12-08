@@ -22,19 +22,23 @@ function fixture(reduce = false, random = () => 0.5) {
   return { api: scope.ParameterControls, button, back, front, label, root, animations, media, document, scope };
 }
 
-test.each([0, 0.5, 0.999999])('dice lift, rock and settle inside a short response (%s)', sample => {
+test.each([0, 0.5, 0.999999])('the dice hop, shake and settle back in place (%s)', sample => {
   const f = fixture(false, () => sample);
   f.api.feedback(f.button, 'randomize');
   expect(f.animations.map(animation => animation.target)).toEqual([f.back, f.front]);
-  for (const { frames, options } of f.animations) {
-    expect(frames[0].transform).toBe(frames.at(-1).transform);
-    expect(frames[1].transform).toContain('translateY(-1px)');
-    const angle = Number(frames[1].transform.match(/rotate\(([-.\d]+)deg/)[1]);
-    expect(Math.abs(angle)).toBeGreaterThanOrEqual(12);
-    expect(Math.abs(angle)).toBeLessThanOrEqual(20);
-    expect(options.duration).toBeGreaterThanOrEqual(240);
-    expect(options.duration).toBeLessThanOrEqual(310);
-  }
+  f.animations.forEach(({ frames, options }, index) => {
+    const direction = index === 0 ? 1 : -1;
+    const poses = frames.map(({ transform }) => transform
+      .match(/translate\(([-.\d]+)px, ([-.\d]+)px\) rotate\(([-.\d]+)deg\)/).slice(1).map(Number));
+    expect(poses[0]).toEqual([0, 0, 0]);
+    expect(poses.at(-1)).toEqual(poses[0]);
+    expect(poses[1][1]).toBeLessThanOrEqual(-2.6);
+    expect(poses[1][1]).toBeGreaterThanOrEqual(-3.2);
+    expect(poses.slice(1, -1).map(([x, , angle]) => [Math.sign(x), Math.sign(angle)]))
+      .toEqual([[direction, direction], [-direction, -direction], [direction, direction], [-direction, -direction]]);
+    expect(options.duration).toBeGreaterThanOrEqual(360);
+    expect(options.duration).toBeLessThanOrEqual(425);
+  });
 });
 
 test('each activation samples a fresh bounded response for each face', () => {
@@ -110,7 +114,7 @@ test.each(['undo', 'reset'])('%s retains the existing label response and does no
 
 test('face transforms use their own centers inside a fixed-size, unclipped icon slot', () => {
   const css = fs.readFileSync(require.resolve('../css/style.css'), 'utf8');
-  expect(css).toMatch(/\.parameter_action-glyph\s*\{[^}]*width: 1.125rem;[^}]*height: 1.125rem/s);
+  expect(css).toMatch(/\.parameter_action-glyph\s*\{[^}]*width: 1.3125rem;[^}]*height: 1.3125rem/s);
   expect(css).toMatch(/\.parameter_action-icon\s*\{[^}]*overflow: visible/s);
   expect(css).toMatch(/\.parameter_action-icon \[data-die-face\]\s*\{ transform-box: fill-box; transform-origin: center;/);
 });
