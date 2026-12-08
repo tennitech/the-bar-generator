@@ -4,7 +4,38 @@ Randomize uses two overlapping isometric dice in a 21 px slot. The faces use
 lighter theme ink and the pips and seams have more room. On activation, both
 dice hop, shake and land back in place. Reduced motion keeps the dice
 still. The supplied reference guided the composition, and the icon uses
-original vector geometry. User acceptance is pending.
+original vector geometry. The owner authorized release of local preview
+revision `bb8fc18` on December 8.
+
+## December 8 Circles Gradient reference spacing
+
+Issue #211 uses the 29-column Reference rows as the dot-size target throughout
+the existing column and row ranges. A spacing check reduces radii proportionally
+when shifted rows would intersect. The original 86-dot preset stays intact.
+[Rendered examples](review-images/circle-gradient-density/reference-rows.png)
+show the reference, aligned rows, and two custom densities.
+
+## December 8 marquee hover text and slower rows
+
+On both Home routes, hovering a bar reveals its name in RPIGeist Mono,
+with a right arrow. The label aligns with the left edge of the visible
+artwork and rises into the nearest gap. The selected row holds steady,
+and the label links to the configured sample in the generator. Touch
+and keyboard visitors can reveal the same link. Reduced motion bypasses
+the reveal animation. At reference scale, the ten row speeds range from
+8 to 29.6 CSS px/s and average 19.68 CSS px/s. The owner requested release
+with Geist Mono after providing the label reference on December 8.
+
+## December 8 RPI Brand Hub release handoff
+
+The [release guide](frontify_integration.md) covers Pages, private Content Block
+publication, the RPI Account Admin’s Marketplace update, and live guideline
+checks. It also covers a student handing a reviewed release to Dakota and
+Dakota releasing his own changes from local or hosted development. The
+[maintenance handoff](maintenance_handoff.md#rpi-brand-hub-access-and-source)
+tracks successor access and custody of the wrapper source, which is outside
+this repository. The RPI-controlled source location, successor access, and
+current installed version still need confirmation.
 
 ## December 8 local preview status updates
 

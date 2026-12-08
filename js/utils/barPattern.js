@@ -672,12 +672,70 @@ function normalizeCirclesGradientSettings(options = {}) {
     stagger: bounded('stagger', 0, 100), reverse: read('reverse') === true || read('reverse') === 'true' };
 }
 
+// Size Reference rows from the supplied 509 × 36 artwork. A common scale
+// preserves the requested radius ratios when neighboring dots limit the fit.
+function createReferenceRowCircles(settings, x, y, width, height) {
+  const { columns, rows, size, contrast, stagger, reverse } = settings;
+  const sourceScale = Math.min(width / 509, height / 36);
+  const largest = Math.min(8 * sourceScale, width / (2 * columns));
+  const common = Math.min(largest, Math.min(width / columns, height / rows) * .44);
+  const pitch = width / columns;
+  const circles = [];
+  function add(cx, cy, radius, row, initialStagger) {
+    const r = radius + (common - radius) * (1 - contrast / 100);
+    const shift = row % 2 * (stagger - initialStagger) / 100 * pitch / 2;
+    cx = Math.max(x + r, Math.min(x + width - r, cx)) + shift;
+    cy = Math.max(y + r, Math.min(y + height - r, cy));
+    circles.push({ cx, cy, r });
+  }
+
+  if (columns === 29 && rows === 3) {
+    const source = createCirclesGradientPresetGeometry({
+      variant: 1, barStartX: x, barY: y, exactBarWidth: width, barHeight: height
+    }).circles;
+    if (size === 100 && contrast === 100 && stagger === 100 && !reverse) return source;
+    // Source order is 29 large, 28 staggered medium, then 29 small dots.
+    source.forEach((dot, i) => add(dot.cx, dot.cy, dot.r, i < 29 ? 0 : i < 57 ? 1 : 2, 100));
+  } else {
+    for (let row = 0; row < rows; row++) {
+      const t = rows === 1 ? 0 : row / (rows - 1);
+      // Interpolate through the three source row centers and radius ratios.
+      const sourceY = t <= .5 ? 8 + 2 * t * (21.5781 - 8)
+        : 21.5781 + (2 * t - 1) * (31.5 - 21.5781);
+      const cy = rows === 1 ? y + height / 2 : y + (height - 36 * sourceScale) / 2 + sourceY * sourceScale;
+      const radius = largest * Math.pow(.75, 2 * t);
+      for (let col = 0; col < columns; col++) {
+        const cx = x + largest + col * (width - 2 * largest) / (columns - 1);
+        add(cx, cy, radius, row, 0);
+      }
+    }
+  }
+
+  const sorted = circles.slice().sort((a, b) => a.cx - b.cx);
+  let fit = 1;
+  for (let i = 0; i < sorted.length; i++) {
+    const a = sorted[i];
+    for (let j = i + 1; j < sorted.length; j++) {
+      const b = sorted[j], dx = b.cx - a.cx;
+      if (dx >= 2 * largest) break;
+      fit = Math.min(fit, Math.hypot(dx, b.cy - a.cy) / (a.r + b.r));
+    }
+  }
+  const scale = fit * size / 100;
+  return circles.map(({ cx, cy, r }) => ({
+    cx, cy: reverse ? y + height - (cy - y) : cy, r: r * scale
+  })).filter(dot => dot.cx - dot.r >= x - 1e-9 && dot.cx + dot.r <= x + width + 1e-9);
+}
+
 function createCirclesGradientPatternGeometry(options = {}) {
   const settings = normalizeCirclesGradientSettings(options);
   const defaults = normalizeCirclesGradientSettings({ variant: settings.variant });
   const x = Number(options.barStartX || 0), y = Number(options.barY || 0);
   const width = Math.max(1, Number(options.exactBarWidth || 250));
   const height = Math.max(1, Number(options.barHeight || 18));
+  if (settings.variant === 1) {
+    return { rects: [], circles: createReferenceRowCircles(settings, x, y, width, height) };
+  }
   let circles;
   const presetGrid = settings.columns === defaults.columns && settings.rows === defaults.rows;
   if (presetGrid) {
@@ -686,22 +744,13 @@ function createCirclesGradientPatternGeometry(options = {}) {
     circles = createCirclesGradientPresetGeometry({ ...options, variant: settings.variant }).circles;
   } else {
     const cellWidth = width / settings.columns, cellHeight = height / settings.rows;
-    // Three reference rows have source radii 8, 6 and 4.5 in a 509 × 36 frame.
-    const referenceRows = settings.variant === 1 && settings.rows === 3;
-    const sourceScale = Math.min(width / 509, height / 36);
-    const maxRadius = referenceRows
-      ? Math.min(8 * sourceScale, cellWidth / 2)
-      : Math.min(cellWidth, cellHeight) * .44;
+    const maxRadius = Math.min(cellWidth, cellHeight) * .44;
     circles = [];
     for (let row = 0; row < settings.rows; row++) {
-      const rowT = settings.rows === 1 ? 0 : row / (settings.rows - 1);
-      const rowFactor = referenceRows ? [1, .75, .5625][row] : 1 - .54 * rowT;
-      const cy = referenceRows ? y + (height - 36 * sourceScale) / 2 + [8, 21.5781, 31.5][row] * sourceScale
-        : y + (row + .5) * cellHeight;
+      const cy = y + (row + .5) * cellHeight;
       for (let col = 0; col < settings.columns; col++) {
         const t = col / (settings.columns - 1);
-        const factor = settings.variant === 1 ? rowFactor
-          : Math.sqrt(settings.variant === 2 ? .12 + .88 * t : .16 + .84 * (1 - Math.abs(2 * t - 1)));
+        const factor = Math.sqrt(settings.variant === 2 ? .12 + .88 * t : .16 + .84 * (1 - Math.abs(2 * t - 1)));
         circles.push({ cx: x + maxRadius + t * (width - 2 * maxRadius),
           cy, r: maxRadius * factor });
       }
@@ -720,8 +769,8 @@ function createCirclesGradientPatternGeometry(options = {}) {
     const cx = Math.max(x + r, Math.min(x + width - r, circle.cx)) + offset;
     if (cx - r < x - 1e-9 || cx + r > x + width + 1e-9) return null;
     const cy = Math.max(y + r, Math.min(y + height - r, circle.cy));
-    return { cx: settings.reverse && settings.variant !== 1 ? x + width - (cx - x) : cx,
-      cy: settings.reverse && settings.variant === 1 ? y + height - (cy - y) : cy, r };
+    return { cx: settings.reverse ? x + width - (cx - x) : cx,
+      cy, r };
   }).filter(Boolean);
   return { rects: [], circles };
 }

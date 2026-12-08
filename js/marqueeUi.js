@@ -19,7 +19,7 @@ const RELEASE_PROJECTION_SECONDS = 0.28;
 const RELEASE_SPRING_FREQUENCY = 10;
 const RELEASE_SPRING_DAMPING = 0.6;
 const RELEASE_STOP_DISTANCE = 0.5;
-const BASE_SPEEDS = [18, 32, 24, 37, 21, 27, 30, 20, 35, 29];
+const BASE_SPEEDS = [10, 32, 22, 37, 13, 25, 30, 16, 35, 26];
 const AUTOPLAY_SPEED_FACTOR = 0.8;
 // CSS-pixel viewport dimensions already incorporate browser/OS display scaling.
 // DPR affects raster sharpness, never the composition's physical size twice.
@@ -203,6 +203,7 @@ function createAssetElement(path) {
   asset.href = getGeneratorHref(style.value, style.query);
   asset.dataset.barVariant = style.variant;
   asset.dataset.barStyle = style.value;
+  asset.dataset.barLabel = style.label;
   asset.setAttribute('aria-label', `Open ${style.label} in the generator`);
   asset.draggable = false;
   asset.tabIndex = -1;
@@ -225,12 +226,12 @@ function createAssetElement(path) {
 function syncRowTargetFactor(state) {
   state.targetFactor = state.isPressed
     ? PRESS_SPEED_FACTOR
-    : state.isHovered || state.focusedAsset
+    : state.isHovered || state.focusedAsset || state.detailsAsset
       ? HOVER_SPEED_FACTOR
       : 1;
   // Keep a hovered link exactly still. Deliberate drag momentum is separate
   // from autoplay, so a release can coast even while the pointer stays here.
-  if (state.isPressed || state.isHovered || state.focusedAsset) state.currentFactor = 0;
+  if (state.isPressed || state.isHovered || state.focusedAsset || state.detailsAsset) state.currentFactor = 0;
 }
 
 function advanceRowSpeed(currentFactor, targetFactor, dt) {
@@ -311,10 +312,12 @@ function createMarqueeFocusFade(stage) {
     }
   }
   function sync() {
-    const selected = stage.querySelector('.bar_asset_wrap:focus-visible')
+    const selected = stage.querySelector('.bar_asset_wrap[aria-expanded="true"]')
+      || stage.querySelector('.bar_asset_wrap:focus-visible')
       || (hover?.matches === false ? null : pointer);
     active = selected && stage.contains(selected) ? selected : null;
-    field.target = active ? 0.2 : 1;
+    const inactiveOpacity = stage.hasAttribute?.('data-marquee-details') ? 0.45 : 0.2;
+    field.target = active ? inactiveOpacity : 1;
     for (const [asset, motion] of highlights) motion.target = asset === active ? 1 : field.target;
     if (active && (!highlights.has(active) || highlights.get(active).value < field.value)) {
       // Re-enter from the actual displayed (max) brightness, not a stale local
@@ -325,6 +328,7 @@ function createMarqueeFocusFade(stage) {
     if (reduced?.matches || document.hidden) { settle(); return; }
     if (!frame) { lastTime = performance.now(); frame = window.requestAnimationFrame(tick); }
   }
+  stage.addEventListener('marquee-details-change', sync);
   stage.addEventListener('focusin', sync);
   stage.addEventListener('focusout', sync);
   reduced?.addEventListener?.('change', sync);
@@ -592,7 +596,7 @@ function getHorizontalWheelDelta(event, pageWidth) {
 
 function bindRowWheel(state) {
   state.element.addEventListener('wheel', event => {
-    if (state.drag || !state.slotWidth || !state.items.length) return;
+    if (state.drag || state.detailsAsset || !state.slotWidth || !state.items.length) return;
     const delta = getHorizontalWheelDelta(event, window.innerWidth || state.slotWidth);
     if (!delta) return;
     event.preventDefault();
@@ -804,6 +808,214 @@ function bindMarqueeMotionShortcut(target, toggle) {
   });
 }
 
+function getMarqueeArtworkBounds(asset) {
+  const image = asset.firstElementChild;
+  const rect = image.getBoundingClientRect();
+  const ratio = image.naturalWidth / image.naturalHeight || 500 / 36;
+  const width = Math.min(rect.width, rect.height * ratio);
+  const height = Math.min(rect.height, rect.width / ratio);
+  const left = rect.left + (rect.width - width) / 2;
+  const top = rect.top + (rect.height - height) / 2;
+  return { left, top, right: left + width, bottom: top + height, height };
+}
+
+function bindMarqueeDetails(stage, rowStates) {
+  const panel = document.getElementById('marquee-details');
+  if (typeof panel?.showPopover !== 'function') return () => {};
+  const title = document.getElementById('marquee-details-title');
+  const link = panel.querySelector('[data-marquee-details-link]');
+  let selection = null, hoverAsset = null, hoverTimer = 0, dismissTimer = 0;
+  let pressedAsset = null, pressType = '';
+
+  stage.tabIndex = 0;
+  stage.setAttribute('role', 'group');
+  stage.setAttribute('data-marquee-details', '');
+  stage.setAttribute('aria-label', 'Browse bar designs');
+  stage.setAttribute('aria-describedby', 'marquee-browse-instructions marquee-motion-description');
+  panel.hidden = false;
+
+  function position() {
+    if (!selection) return;
+    const { asset, state } = selection;
+    const artwork = getMarqueeArtworkBounds(asset);
+    const viewport = window.visualViewport;
+    const left = viewport?.offsetLeft ?? 0;
+    const top = viewport?.offsetTop ?? 0;
+    const right = left + (viewport?.width ?? window.innerWidth);
+    const bottom = top + (viewport?.height ?? window.innerHeight);
+    const x = Math.max(left, artwork.left);
+    const width = Math.min(right, artwork.right) - x;
+    if (!asset.isConnected || width < 24 || artwork.bottom <= top || artwork.top >= bottom) {
+      panel.hidePopover();
+      return;
+    }
+
+    const styles = getComputedStyle(panel);
+    const gap = resolveCssLengthToPx(styles.getPropertyValue('--details-gap'));
+    const preferredHeight = resolveCssLengthToPx(styles.getPropertyValue('--details-height'));
+    const index = rowStates.indexOf(state);
+    const previous = rowStates[index - 1]?.element.getBoundingClientRect();
+    const next = rowStates[index + 1]?.element.getBoundingClientRect();
+    // All rows share the same artwork height and vertical centering.
+    const previousBottom = previous ? previous.top + (previous.height + artwork.height) / 2 : top;
+    const nextTop = next ? next.top + (next.height - artwork.height) / 2 : bottom;
+    const above = artwork.top - gap - Math.max(top, previousBottom + gap);
+    const below = Math.min(bottom, nextTop - gap) - artwork.bottom - gap;
+    const useAbove = above >= preferredHeight || above >= below;
+    const height = Math.min(preferredHeight, useAbove ? above : below);
+    if (height < 24) {
+      panel.hidePopover();
+      return;
+    }
+    panel.style.left = `${x}px`;
+    panel.style.top = `${useAbove ? artwork.top - gap - height : artwork.bottom + gap}px`;
+    panel.style.width = `${width}px`;
+    panel.style.height = `${height}px`;
+    panel.dataset.placement = useAbove ? 'above' : 'below';
+  }
+
+  function open(asset, focus = false) {
+    const state = rowStates.find(row => row.element === asset.closest('.marquee_row'));
+    if (!state || state.drag) return false;
+    if (selection?.asset !== asset) {
+      if (selection) panel.hidePopover();
+      selection = { asset, state, focus };
+      state.detailsAsset = asset;
+      state.inertiaVelocity = 0;
+      state.inertiaOffset = 0;
+      syncRowTargetFactor(state);
+      asset.setAttribute('aria-expanded', 'true');
+      stage.dispatchEvent(new Event('marquee-details-change'));
+      title.textContent = asset.dataset.barLabel;
+      link.href = asset.href;
+      link.setAttribute('aria-label', `Open ${asset.dataset.barLabel} in the generator`);
+      panel.showPopover();
+      position();
+    }
+    if (focus && selection) {
+      selection.focus = true;
+      link.focus({ preventScroll: true });
+    }
+    return Boolean(selection);
+  }
+
+  function clearTimers() {
+    window.clearTimeout(hoverTimer);
+    window.clearTimeout(dismissTimer);
+    hoverAsset = null;
+  }
+
+  function dismissHover() {
+    clearTimers();
+    if (selection && !selection.focus) {
+      dismissTimer = window.setTimeout(() => panel.hidePopover(), 130);
+    }
+  }
+
+  panel.addEventListener('beforetoggle', event => {
+    if (event.newState !== 'closed' || !selection) return;
+    const { asset, state } = selection;
+    selection = null;
+    asset.setAttribute('aria-expanded', 'false');
+    stage.dispatchEvent(new Event('marquee-details-change'));
+    state.detailsAsset = null;
+    syncRowTargetFactor(state);
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || !selection) return;
+    event.preventDefault();
+    clearTimers();
+    const { asset, focus } = selection;
+    panel.hidePopover();
+    if (focus) (asset.isConnected ? asset : stage).focus({ preventScroll: true });
+  });
+  document.addEventListener('pointerdown', event => {
+    clearTimers();
+    pressedAsset = event.target.closest('.bar_asset_wrap');
+    pressType = event.pointerType;
+    if (!panel.contains(event.target) && (pressType === 'mouse' || !pressedAsset)) panel.hidePopover();
+  });
+  window.addEventListener('pagehide', () => {
+    clearTimers();
+    panel.hidePopover();
+  });
+
+  function scheduleHover(event) {
+    const asset = event.target.closest('.bar_asset_wrap');
+    if (!asset || event.pointerType !== 'mouse' || event.buttons || selection?.focus) return;
+    if (selection?.asset === asset) {
+      clearTimers();
+      return;
+    }
+    // The larger invisible link target is useful for clicks. Opening a card
+    // there could put it under the pointer and intercept that same click.
+    const { left, right, top, bottom } = getMarqueeArtworkBounds(asset);
+    if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) {
+      if (hoverAsset === asset) dismissHover();
+      return;
+    }
+    if (hoverAsset === asset) return;
+    clearTimers();
+    hoverAsset = asset;
+    hoverTimer = window.setTimeout(() => open(asset), 100);
+  }
+  stage.addEventListener('pointerover', scheduleHover);
+  stage.addEventListener('pointermove', scheduleHover);
+  stage.addEventListener('pointerout', event => {
+    const asset = event.target.closest('.bar_asset_wrap');
+    if (asset && event.pointerType === 'mouse' && !asset.contains(event.relatedTarget)) dismissHover();
+  });
+  panel.addEventListener('focusin', () => {
+    if (selection) selection.focus = true;
+    clearTimers();
+  });
+  panel.addEventListener('pointerenter', clearTimers);
+  panel.addEventListener('pointerleave', dismissHover);
+
+  stage.addEventListener('click', event => {
+    const asset = event.target.closest('.bar_asset_wrap');
+    // WebKit can dispatch a mouse-typed click after a touch pointer sequence.
+    const pointerType = asset === pressedAsset ? pressType : event.pointerType;
+    if (!asset || event.defaultPrevented || event.button !== 0 || (event.detail && pointerType === 'mouse')
+      || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (event.detail && selection?.asset === asset) {
+      event.preventDefault();
+      panel.hidePopover();
+    } else if (open(asset, true)) event.preventDefault();
+  });
+  stage.addEventListener('focusin', event => {
+    if (!event.target.matches('.bar_asset_wrap')) return;
+    const asset = event.target;
+    asset.removeAttribute('aria-hidden');
+    asset.setAttribute('aria-label', `Show details for ${asset.dataset.barLabel}`);
+    asset.setAttribute('aria-haspopup', 'dialog');
+    asset.setAttribute('aria-controls', panel.id);
+    if (!asset.hasAttribute('aria-expanded')) asset.setAttribute('aria-expanded', 'false');
+  });
+  stage.addEventListener('focusout', event => {
+    if (event.target.matches('.bar_asset_wrap')) event.target.setAttribute('aria-hidden', 'true');
+  });
+  stage.addEventListener('keydown', event => {
+    const step = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0;
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey
+      || (!step && !(event.key === 'Enter' && event.target === stage))) return;
+    const { width, height } = getViewportMetrics();
+    const visible = rowStates.flatMap(state => state.items.map(({ asset }) => asset).filter(asset => {
+      const rect = asset.getBoundingClientRect();
+      return Math.min(rect.right, width) - Math.max(rect.left, 0) >= 24
+        && Math.min(rect.bottom, height) - Math.max(rect.top, 0) >= 24;
+    }));
+    if (!visible.length) return;
+    event.preventDefault();
+    const index = visible.indexOf(event.target);
+    const next = index < 0 ? (step < 0 ? visible.at(-1) : visible[0])
+      : visible[wrap(index + step, visible.length)];
+    next.focus({ preventScroll: true });
+    if (!step) next.click();
+  });
+  return position;
+}
+
 function initMarqueeScene() {
   const stage = document.querySelector('[data-marquee-stage]');
   const root = document.documentElement;
@@ -818,6 +1030,7 @@ function initMarqueeScene() {
   const rowStates = Array.from({ length: ROW_COUNT }, (_, index) => createRow(index));
   rowStates.forEach(state => stage.append(state.element));
   const bindRowFocus = bindStageFocus(stage, rowStates);
+  const positionDetails = bindMarqueeDetails(stage, rowStates);
   const cancelInteractions = () => rowStates.forEach(resetRowInteraction);
   stage.addEventListener('pointerdown', event => {
     if (event.isPrimary === false) cancelInteractions();
@@ -833,6 +1046,7 @@ function initMarqueeScene() {
     syncViewportHeightVar();
     syncMarqueeSizing(root);
     syncRowVerticalLayout(rowStates, stage, bindRowFocus);
+    positionDetails();
   }
   syncLayout();
 

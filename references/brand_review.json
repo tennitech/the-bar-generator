@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-08",
   "reviewer": "OpenAI GPT-6 via Codex desktop, implementation and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "2b756c951fa973b59eb18cc0fbaf49ed202a7148d60d81bc7a9762aaabb62eab",
+  "changeFingerprint": "0e99fcaa8becc0c63666cc4679d306680411cfe12f24f6909858920718ae0690",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -49,7 +49,7 @@
     },
     "assets-and-approvals": {
       "status": "not-applicable",
-      "rationale": "The user-supplied image guided the overlapping arrangement and solid face treatment. Paths and affine face projections are original geometry. The supplied image is neither embedded nor distributed.",
+      "rationale": "The user-supplied image guided the overlapping arrangement and solid face treatment. Paths and affine face projections are original geometry. The supplied image is neither embedded nor distributed. The two release review captures contain only the original dice and their existing button context.",
       "sources": []
     },
     "governance": {
@@ -78,12 +78,12 @@
   "approvalStatus": "not-required-for-original-ui-icon",
   "approvalRationale": "The icon is original inline control geometry using existing button ink and surface tokens. It is outside the RPI logo and Bar systems and does not depend on a permission or approval exception.",
   "approvalEvidence": "No formal institutional approval claimed.",
-  "publicationScope": "Local generator preview for owner testing.",
+  "publicationScope": "Public GitHub Pages generator release requested by the project owner for preview revision bb8fc18 on December 8, 2026.",
   "checks": [
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "All 1,277 Jest tests passed across 106 suites. Feedback tests check lift, alternating shakes, settling, repetition and cancellation. Icon tests check cube geometry and theme shading."
+      "evidence": "All 1,279 Jest tests passed across 106 suites. Feedback tests check lift, alternating shakes, settling, repetition and cancellation. Icon tests check cube geometry and theme shading. The release candidate includes main f2d3edb."
     },
     {
       "name": "brand-policy",
@@ -93,7 +93,7 @@
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Chromium and WebKit rendered the 21 px icon at 1440 px light and 320 px dark. Verified native hop and shake poses, unchanged resting positions, keyboard, touch, reduced motion and Undo. Calculated minimum resting pip contrast was 10.26:1 in light and 10.96:1 in dark. Chromium also passed forced colors and the four-style action layout and export-restoration smoke test."
+      "evidence": "Chromium and WebKit rendered the 21 px icon at 1440 px light and 320 px dark. Verified native hop and shake poses, unchanged resting positions, keyboard, touch, reduced motion and Undo. Calculated minimum resting pip contrast was 10.26:1 in light and 10.96:1 in dark. Chromium also passed forced colors and the four-style action layout and export-restoration smoke test. Ticker checks were repeated after integration with main f2d3edb. The icon, stylesheet and focused motion tests match preview bb8fc18."
     },
     {
       "name": "preview-export-parity",
@@ -102,8 +102,8 @@
     },
     {
       "name": "user acceptance",
-      "result": "pending",
-      "evidence": "The owner asked to replace the proposed roll and position change with a hop and shake. The larger, lighter control is available for testing."
+      "result": "passed",
+      "evidence": "After the 21 px hop-and-shake preview was handed off at revision bb8fc18, the owner said “make it live” on December 8, 2026. This records release sign-off on that preview without inferring what additional manual checks the owner performed."
     }
   ]
 }
