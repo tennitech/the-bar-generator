@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-08",
   "reviewer": "OpenAI GPT-6 via Codex desktop, implementation and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "086ccb2d7536d9a2ba3d107d8880bd4ebc96ea0288bcc7448d748f6a74953406",
+  "changeFingerprint": "b2e60e1ecc9f1629719c84217b579a278ba7705e74898be5c908f89d283894c8",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -49,7 +49,7 @@
     },
     "assets-and-approvals": {
       "status": "not-applicable",
-      "rationale": "All pip layouts are original vector geometry painted with the existing theme. No source images or third-party artwork are added.",
+      "rationale": "All pip layouts are original vector geometry painted with the existing theme. No source images or third-party artwork are added. The review captures show only the generator’s existing button and original dice.",
       "sources": []
     },
     "governance": {
@@ -78,7 +78,7 @@
   "approvalStatus": "not-required-for-original-ui-icon",
   "approvalRationale": "The icon is original inline control geometry using existing button ink and surface tokens. It is outside the RPI logo and Bar systems and does not depend on a permission or approval exception.",
   "approvalEvidence": "No formal institutional approval claimed.",
-  "publicationScope": "Local preview for owner testing of a continuous cube turn during rapid activation.",
+  "publicationScope": "Public GitHub Pages release of the Randomize dice orientation and rapid-click behavior. The owner confirmed the preview and requested publication.",
   "checks": [
     {
       "name": "unit-tests",
@@ -102,8 +102,8 @@
     },
     {
       "name": "user acceptance",
-      "result": "pending",
-      "evidence": "The owner reported that rapid clicks held the dice mid-turn. The queue behavior is available for evaluation in the preview."
+      "result": "passed",
+      "evidence": "The owner tested the rapid-click preview at revision 69df01f and confirmed “yeah that feels better, make it live” on December 8."
     }
   ]
 }
