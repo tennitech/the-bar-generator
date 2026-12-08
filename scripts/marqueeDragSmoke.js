@@ -76,15 +76,6 @@ async function atRest(page) {
       await page.mouse.move(point.x, point.y); await atRest(page);
       const label = page.getByRole('dialog').locator('.marquee_details-label');
       await label.waitFor();
-      const reveal = await label.evaluate(element => {
-        const animation = element.getAnimations().find(item => item.animationName === 'marquee-details-reveal');
-        return {
-          duration: animation?.effect.getTiming().duration,
-          opacity: animation?.effect.getKeyframes().map(frame => frame.opacity),
-          translates: animation?.effect.getKeyframes().some(frame => 'translate' in frame)
-        };
-      });
-      assert.deepEqual(reveal, { duration: 240, opacity: ['0', '1'], translates: false });
       await page.evaluate(() => document.fonts.ready);
       const widths = await label.evaluate(element => {
         const title = element.querySelector('.marquee_details-title');

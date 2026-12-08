@@ -21,6 +21,7 @@ const RELEASE_SPRING_DAMPING = 0.6;
 const RELEASE_STOP_DISTANCE = 0.5;
 const BASE_SPEEDS = [10, 32, 22, 37, 13, 25, 30, 16, 35, 26];
 const AUTOPLAY_SPEED_FACTOR = 0.8;
+const FOCUS_FADE_RATE = 26;
 // CSS-pixel viewport dimensions already incorporate browser/OS display scaling.
 // DPR affects raster sharpness, never the composition's physical size twice.
 const COMPOSITION_REFERENCE_WIDTH = 1440;
@@ -260,31 +261,33 @@ function setHoveredAsset(state, asset) {
 // A critically damped brightness response preserves value AND velocity when
 // targets reverse. Unlike CSS transitions, a short reversal is not compressed
 // into an even shorter new fade. No overshoot beyond the contrast endpoints.
-function advanceFocusFade(motion, seconds, rate = 26) {
+function advanceFocusFade(motion, seconds, rate = FOCUS_FADE_RATE, minimum = 0.2) {
   seconds = Math.max(0, seconds);
   const offset = motion.value - motion.target;
   const coefficient = motion.velocity + rate * offset;
   const decay = Math.exp(-rate * Math.max(0, seconds));
   let value = motion.target + (offset + coefficient * seconds) * decay;
   let velocity = (motion.velocity - rate * coefficient * seconds) * decay;
-  if (value < 0.2 || value > 1) { value = clamp(value, 0.2, 1); velocity = 0; }
+  if (value < minimum || value > 1) { value = clamp(value, minimum, 1); velocity = 0; }
   if (Math.abs(value - motion.target) < 0.0005 && Math.abs(velocity) < 0.01) {
     value = motion.target; velocity = 0;
   }
   return { value, velocity, target: motion.target };
 }
 
-function createMarqueeFocusFade(stage) {
+function createMarqueeFocusFade(stage, panel) {
   if (!stage.style?.setProperty || !window.requestAnimationFrame) return null;
   const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)');
   const hover = window.matchMedia?.('(hover: hover) and (pointer: fine)');
   let field = { value: 1, velocity: 0, target: 1 };
+  let labelAsset = null, labelFade = null;
   const highlights = new Map();
   let pointer = null, active = null, frame = 0, lastTime = 0;
   stage.dataset.focusFade = 'continuous';
 
   function render() {
     stage.style.setProperty('--marquee-focus-field', String(field.value));
+    if (labelFade) panel.style.setProperty('--marquee-label-opacity', String(labelFade.value));
     for (const [asset, motion] of highlights) {
       if (asset !== active && motion.value === field.value && motion.velocity === field.velocity) {
         asset.style.removeProperty('--marquee-focus-local');
@@ -296,6 +299,7 @@ function createMarqueeFocusFade(stage) {
     if (frame) window.cancelAnimationFrame(frame);
     frame = 0;
     field = { value: field.target, velocity: 0, target: field.target };
+    if (labelFade) labelFade = { value: 1, velocity: 0, target: 1 };
     for (const [asset, motion] of highlights) highlights.set(asset, { value: motion.target, velocity: 0, target: motion.target });
     render();
   }
@@ -304,16 +308,18 @@ function createMarqueeFocusFade(stage) {
     if (document.hidden || reduced?.matches) { settle(); return; }
     const dt = Math.min(0.064, Math.max(0, (now - lastTime) / 1000));
     lastTime = now;
-    field = advanceFocusFade(field, dt, active ? 26 : 12);
+    field = advanceFocusFade(field, dt, active ? FOCUS_FADE_RATE : 12);
+    if (labelFade) labelFade = advanceFocusFade(labelFade, dt, FOCUS_FADE_RATE, 0);
     for (const [asset, motion] of highlights) highlights.set(asset, advanceFocusFade(motion, dt));
     render();
-    if (field.value !== field.target || field.velocity || [...highlights.values()].some(m => m.value !== m.target || m.velocity)) {
+    if (field.value !== field.target || field.velocity || (labelFade && labelFade.value !== labelFade.target)
+      || [...highlights.values()].some(m => m.value !== m.target || m.velocity)) {
       frame = window.requestAnimationFrame(tick);
     }
   }
   function sync() {
-    const selected = stage.querySelector('.bar_asset_wrap[aria-expanded="true"]')
-      || stage.querySelector('.bar_asset_wrap:focus-visible')
+    const expanded = stage.querySelector('.bar_asset_wrap[aria-expanded="true"]');
+    const selected = expanded || stage.querySelector('.bar_asset_wrap:focus-visible')
       || (hover?.matches === false ? null : pointer);
     active = selected && stage.contains(selected) ? selected : null;
     const inactiveOpacity = stage.hasAttribute?.('data-marquee-details') ? 0.45 : 0.2;
@@ -324,8 +330,16 @@ function createMarqueeFocusFade(stage) {
       // highlight hidden below the field during a recent gap.
       highlights.set(active, { value: field.value, velocity: field.velocity, target: 1 });
     }
+    // The same popover is reused on a direct bar-to-bar move. Reset opacity
+    // before showing its new title, even if the browser never paints it closed.
+    const labelChanged = panel && expanded !== labelAsset;
+    if (labelChanged) {
+      labelAsset = expanded;
+      labelFade = expanded ? { value: 0, velocity: 0, target: 1 } : null;
+    }
     // The gap target is 1 immediately. No hold, debounce or delayed release.
     if (reduced?.matches || document.hidden) { settle(); return; }
+    if (labelChanged && labelFade) panel.style.setProperty('--marquee-label-opacity', '0');
     if (!frame) { lastTime = performance.now(); frame = window.requestAnimationFrame(tick); }
   }
   stage.addEventListener('marquee-details-change', sync);
@@ -341,9 +355,9 @@ function createMarqueeFocusFade(stage) {
 
 // One focus owner keeps boundary events from an old row from clearing a newer
 // hover. Opacity is applied to each complete link, never a clipped row.
-function bindStageFocus(stage, rowStates) {
+function bindStageFocus(stage, rowStates, panel) {
   let focusedRow = null;
-  const fade = createMarqueeFocusFade(stage);
+  const fade = createMarqueeFocusFade(stage, panel);
   const bindRow = state => {
     state.onHoverChange = (_, asset) => {
       if (asset) {
@@ -819,8 +833,7 @@ function getMarqueeArtworkBounds(asset) {
   return { left, top, right: left + width, bottom: top + height, height };
 }
 
-function bindMarqueeDetails(stage, rowStates) {
-  const panel = document.getElementById('marquee-details');
+function bindMarqueeDetails(stage, rowStates, panel) {
   if (typeof panel?.showPopover !== 'function') return () => {};
   const title = document.getElementById('marquee-details-title');
   const link = panel.querySelector('[data-marquee-details-link]');
@@ -1005,8 +1018,9 @@ function initMarqueeScene() {
 
   const rowStates = Array.from({ length: ROW_COUNT }, (_, index) => createRow(index));
   rowStates.forEach(state => stage.append(state.element));
-  const bindRowFocus = bindStageFocus(stage, rowStates);
-  const positionDetails = bindMarqueeDetails(stage, rowStates);
+  const panel = document.getElementById('marquee-details');
+  const bindRowFocus = bindStageFocus(stage, rowStates, panel);
+  const positionDetails = bindMarqueeDetails(stage, rowStates, panel);
   const cancelInteractions = () => rowStates.forEach(resetRowInteraction);
   stage.addEventListener('pointerdown', event => {
     if (event.isPrimary === false) cancelInteractions();

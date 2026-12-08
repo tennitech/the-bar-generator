@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-08",
   "reviewer": "OpenAI GPT-6 via Codex desktop; implementation and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "73bfd9910db79b9ad8bce51a60324402579637fc0854acc273e5b9299b104193",
+  "changeFingerprint": "9809692db54d0c279899bb05f80ff908827f5678ddf11038740d5bffa4a2ea94",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "The hover label shares the native bar hitbox and starts its stationary 240 ms opacity reveal with the highlight. The curve samples the highlight response. The hover label passes pointer input through to the hitbox. Keyboard and touch can open the interactive link. Reduced motion skips the fade. Width still follows the visible bar, with the arrow taking its own space.",
+      "rationale": "The stationary label and bar use a shared frame clock and opacity response. The label resets before new text is painted, including direct switches that reuse the popover. The full bar hitbox controls hover. Pointer input passes through hover labels, keyboard and touch can open the interactive link, and reduced motion settles the fade immediately.",
       "sources": [
         "design-principles",
         "color",
@@ -88,17 +88,17 @@
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Chromium and Playwright WebKit verified vertical and horizontal hitbox padding on both routes at 1440 and 390 CSS px. The label and highlight were present from the same input and reduced motion showed the label immediately. Both engines confirmed opacity-only 240 ms keyframes, keyboard open and Escape, native navigation, drag and touch tap. Chromium also checked touch drag and vertical cancel. The white-on-black typography and label fit are preserved. Physical devices were not tested."
+      "evidence": "Chromium and Playwright WebKit on both Home routes reproduced full-opacity labels on direct bar-to-bar switches before the fix. Afterward, sampled label progress and normalized highlight progress agreed within half a percentage point on first hover and direct switches. Both engines checked full hitbox padding at 1440 and 390 CSS px, immediate reduced-motion labels, keyboard open and Escape, native navigation, drag and touch tap. Chromium additionally checked touch drag and vertical cancel. White-on-black contrast and existing label layout are preserved. Physical devices were not tested."
     },
     {
       "name": "user acceptance",
       "result": "pending",
-      "evidence": "The stationary fade and full-hitbox reveal await local acceptance."
+      "evidence": "The synchronized label fade, including direct bar switches, awaits local acceptance."
     },
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "All 1277 Jest tests passed in 106 suites. Native marquee smoke checks passed in Chromium and Playwright WebKit."
+      "evidence": "All 1278 Jest tests passed in 106 suites. The focus-fade tests cover shared progress, resetting for each bar, and immediately settling on reduced motion. Native marquee smoke checks passed in Chromium and Playwright WebKit."
     },
     {
       "name": "brand-policy",

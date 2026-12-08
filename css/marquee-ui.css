@@ -590,17 +590,7 @@ img {
   column-gap: 0.375rem;
   min-width: 0;
   max-width: 100%;
-}
-
-.marquee_details:popover-open .marquee_details-label {
-  animation: marquee-details-reveal 240ms cubic-bezier(0.24, 0, 0.16, 1) both;
-  /* Sample the bar highlight's damped opacity response over the first 240 ms. */
-  animation-timing-function: linear(0, 0.13, 0.36, 0.57, 0.72, 0.83, 0.90, 0.95, 0.97, 0.99, 1);
-}
-
-@keyframes marquee-details-reveal {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  opacity: var(--marquee-label-opacity, 1);
 }
 
 .marquee_details-link:focus-visible {
