@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-08",
   "reviewer": "OpenAI GPT-6 via Codex desktop, implementation and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "c6f3957051d63c2f7aac731ffb97da4b5d8c629abf9f6ec2a08c354caa0d6125",
+  "changeFingerprint": "b0e3c104338a171bb7e181ac15cdde2cd1fcf41173b70da3f81107e6d259b755",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "At 640 px and below, the outlined currentColor die uses a 20 px slot. The 2-unit SVG outline scales with the glyph, and the 44 px touch target stays in place.",
+      "rationale": "The outline stays at 20 px on phones and follows a short flick with a decreasing shake. The pips change at the peak. The 44 px touch target and reduced-motion handling are preserved.",
       "sources": [
         "design-principles",
         "color",
@@ -78,12 +78,12 @@
   "approvalStatus": "not-required-for-original-ui-icon",
   "approvalRationale": "The icon is original inline control geometry using existing button ink and surface tokens. It is outside the RPI logo and Bar systems and does not depend on a permission or approval exception.",
   "approvalEvidence": "No formal institutional approval claimed.",
-  "publicationScope": "Local preview for owner testing of the smaller outlined phone die.",
+  "publicationScope": "Local preview for owner testing of the phone die flick and early pip change.",
   "checks": [
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "All 1,288 Jest tests passed across 106 suites. The icon regression checks the outlined six-pip starting face."
+      "evidence": "All 1,289 Jest tests passed across 106 suites. The flick regression checks alternating angles, a pip update at the 93 ms apex, and restoration after cancellation."
     },
     {
       "name": "brand-policy",
@@ -93,7 +93,7 @@
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Chromium and WebKit passed 320, 390 and 1440 px checks. Confirmed the 20 px phone glyph, a 44 px touch target, stable action layout, changing pip faces and reduced motion. The desktop glyph stays at 21 px. Inspected light and dark phone captures."
+      "evidence": "Chromium and WebKit passed 320, 390 and 1440 px checks. At 390 px, six observed rolls revealed new pips at 99–108 ms in a 310 ms response, with opposing tilt keyframes. Verified 320 px reduced motion, desktop cubes, button layout, and inspected the Chromium phone animation frames."
     },
     {
       "name": "preview-export-parity",
@@ -103,7 +103,7 @@
     {
       "name": "user acceptance",
       "result": "pending",
-      "evidence": "The owner requested a smaller phone icon. The 20 px outlined version is available for evaluation."
+      "evidence": "The owner requested a livelier shake and an earlier face change. The phone flick is available for evaluation."
     }
   ]
 }

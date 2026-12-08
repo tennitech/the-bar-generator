@@ -1,10 +1,10 @@
 const vm = require('node:vm');
 const fs = require('node:fs');
-function fixture(reduce = false, random = () => 0.5) {
+function fixture(reduce = false, random = () => 0.5, compact = false) {
   const media = { matches: reduce, addEventListener: jest.fn() };
   const document = { hidden: false, addEventListener: jest.fn() };
   const frames = [];
-  const scope = { requestAnimationFrame: callback => frames.push(callback), matchMedia: () => media, addEventListener: jest.fn() };
+  const scope = { requestAnimationFrame: callback => frames.push(callback), matchMedia: query => query === '(max-width: 640px)' ? { matches: compact } : media, addEventListener: jest.fn() };
   vm.runInNewContext(fs.readFileSync(require.resolve('../js/utils/parameterControls'), 'utf8'), { window: scope, document, Math: Object.assign(Object.create(Math), { random }) });
   const animations = [];
   function target(name) {
@@ -49,6 +49,31 @@ test.each([0, 0.5, 0.999999])('each cube hops, rebounds, and returns to its spot
     expect(options.duration).toBeGreaterThanOrEqual(365);
     expect(options.duration).toBeLessThanOrEqual(415);
   }
+});
+
+test('the phone die shows the new face at the peak of its flick and restores it on cancellation', () => {
+  const f = fixture(false, () => .5, true);
+  const startingPips = '<circle />'.repeat(6);
+  f.flatPips.innerHTML = startingPips;
+  f.api.feedback(f.button, 'randomize');
+  const [back, front] = f.animations;
+  expect(back.options.duration).toBe(310);
+  expect(front.options.duration).toBe(310);
+  expect(front.frames[1].transform).toContain('rotate(-16deg)');
+  expect(front.frames[2].transform).toContain('rotate(9deg)');
+  expect(front.frames.at(-1).transform).toBe(front.frames[0].transform);
+
+  const advance = time => {
+    f.animations.forEach(animation => { animation.currentTime = time; });
+    f.frames.splice(0).forEach(frame => frame());
+  };
+  advance(92);
+  expect(f.flatPips.innerHTML).toBe(startingPips);
+  advance(93);
+  expect(f.flatPips.innerHTML.match(/<circle /g)).toHaveLength(2);
+  expect(f.front.firstElementChild.dataset.dieValues).toBe('1 4 2');
+  f.api.cancelFeedback();
+  expect(f.flatPips.innerHTML.match(/<circle /g)).toHaveLength(6);
 });
 
 test('cube faces foreshorten continuously while the die is airborne', () => {

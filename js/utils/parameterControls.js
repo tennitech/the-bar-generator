@@ -11,6 +11,8 @@
   const pipMarkup = (value, radius) => diePips[value].map(([x, y]) =>
     `<circle cx="${x}" cy="${y}" r="${radius}"/>`).join('');
   const flatDiePips = value => pipMarkup(value, value >= 5 ? .085 : .1);
+  const compactDieApex = .3;
+  const dieTop = faces => faces.find(([, normal]) => normal[1] === -1)[0];
   const diceState = new WeakMap();
   const projectDiePoint = ([x, y, z]) => [dieHalfWidth * (x - z), dieEdge * (y + (x + z) / 2)];
 
@@ -83,16 +85,24 @@
     const choice = Math.floor(Math.random() * 4);
     state.turn = { axis: choice < 2 ? 'x' : 'z', direction: choice % 2 ? -1 : 1 };
   }
+  function updateFlatDie(state, top) {
+    // Show the opposite face in the flat glyph, which starts with a readable six.
+    if (state.flatPips) state.flatPips.innerHTML = flatDiePips(7 - top);
+  }
+  function restoreDie(state) {
+    state.turn = null;
+    updateFlatDie(state, dieTop(state.faces));
+    paintDie(state, state.faces);
+  }
   function settleDie(state) {
     const { axis, direction } = state.turn;
     state.faces = rotateDieFaces(state.faces, axis, direction, 0);
     state.turn = null;
-    const top = state.faces.find(([, normal]) => normal[1] === -1)[0];
+    const top = dieTop(state.faces);
     const left = state.faces.find(([, normal]) => normal[2] === 1)[0];
     const right = state.faces.find(([, normal]) => normal[0] === 1)[0];
     state.artwork.dataset.dieValues = [top, left, right].join(' ');
-    // The flat glyph shows the opposite face, so it starts with a readable six.
-    if (state.flatPips) state.flatPips.innerHTML = flatDiePips(7 - top);
+    updateFlatDie(state, top);
     paintDie(state, state.faces);
   }
   function turnDie(target) {
@@ -105,13 +115,18 @@
     const state = dieState(target);
     if (!state) return;
     beginDieTurn(state);
+    const { axis, direction } = state.turn;
+    let nextFlatTop = state.flatPips && dieTop(rotateDieFaces(state.faces, axis, direction, 0));
     const frame = () => {
       if (feedbackAnimations.get(target) !== animation || !state.turn) return;
       const elapsed = Math.min(1, (animation.currentTime ?? 0) / duration);
+      if (nextFlatTop && elapsed >= compactDieApex) {
+        updateFlatDie(state, nextFlatTop);
+        nextFlatTop = null;
+      }
       // Ease the rotation with the lift and finish the quarter turn at contact.
       const travel = Math.min(1, elapsed / .92);
       const progress = travel * travel * (3 - 2 * travel);
-      const { axis, direction } = state.turn;
       const angle = progress * direction * Math.PI / 2;
       paintDie(state, rotateDieFaces(state.faces, axis, Math.sin(angle), Math.cos(angle)));
       if (travel < 1) scope.requestAnimationFrame(frame);
@@ -156,10 +171,7 @@
     feedbackAnimations.forEach((animation, target) => {
       animation.cancel();
       const state = diceState.get(target);
-      if (state?.turn) {
-        state.turn = null;
-        paintDie(state, state.faces);
-      }
+      if (state?.turn) restoreDie(state);
     });
     feedbackAnimations.clear();
     activeDiceThrows.clear();
@@ -185,13 +197,25 @@
       activeThrow.queued = true;
       return;
     }
-    // A small hop carries the 3D turn. The last lift is a light rebound.
+    const compact = isRoll && scope.matchMedia('(max-width: 640px)').matches;
+    // Both dice finish together on phones, where only the flat die is visible.
     const hop = (face, side) => {
       const jump = 3.1 + Math.random() * 0.45;
       const travel = .7 + Math.random() * .3;
-      const duration = (face === 'back' ? 365 : 390) + Math.random() * 25;
-      const pose = (offset, x, y, easing) => ({ offset, transform: `translate(${x}px, ${y}px)`, easing });
-      const frames = [
+      const duration = compact ? 310 : (face === 'back' ? 365 : 390) + Math.random() * 25;
+      const pose = (offset, x, y, easing, angle = 0) => ({
+        offset,
+        transform: `translate(${x}px, ${y}px)${compact ? ` rotate(${angle}deg)` : ''}`,
+        easing
+      });
+      const frames = compact ? [
+        pose(0, 0, 0, 'ease-out'),
+        pose(compactDieApex, side * travel, -jump, 'ease-in', side * 16),
+        pose(.56, -side * .55, -1.15, 'ease-out', -side * 9),
+        pose(.74, side * .25, 0, 'ease-out', side * 4),
+        pose(.88, -side * .1, -.3, 'ease-in', -side * 2),
+        pose(1, 0, 0, 'linear')
+      ] : [
         pose(0, 0, 0, 'ease-out'),
         pose(.32, side * travel, -jump, 'ease-in'),
         pose(.78, 0, 0, 'ease-out'),
@@ -222,10 +246,7 @@
         const state = diceState.get(target);
         if (state?.turn) {
           if (landed) settleDie(state);
-          else {
-            state.turn = null;
-            paintDie(state, state.faces);
-          }
+          else restoreDie(state);
         }
         return landed;
       };
