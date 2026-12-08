@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-08",
   "reviewer": "OpenAI GPT-6 via Codex, implementation and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "d57e4db7c49b0b551510e695c12a4c817a6a097f5627836b7bbcfd056cc36769",
+  "changeFingerprint": "809af713e5c287758a012b7403bde8af9f1cfb32c07f568f02b9344be4bcd9e3",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -99,6 +99,11 @@
       "name": "preview-export-parity",
       "result": "passed",
       "evidence": "Chromium downloaded and decoded PNG, JPEG, SVG and animated GIF from the Ticker route. Checked both compositions, frame sizes, painted corners for red and white themes, transparent PNG fallback and SVG matte geometry. WebKit separately downloaded and decoded the high-resolution full-logo PNG/JPEG and bar-only JPG/GIF."
+    },
+    {
+      "name": "clipboard",
+      "result": "passed",
+      "evidence": "Chromium isolated native clipboard verified themed PNG size and exact red corner along with transparent PNG and native SVG MIME/geometry and browser paste regressions."
     },
     {
       "name": "user-acceptance",
