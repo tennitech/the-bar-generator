@@ -1,7 +1,9 @@
 ## December 8 Randomize feedback
 
-Two filled isometric dice share a 21 px slot. Each hops, turns by 90 degrees
-about a side axis and lands back in place within 365–415 ms. The same six
+The filled isometric dice use a 21 px slot on desktop and a 24 px slot at
+640 px and below. On compact screens, only upward faces display pips. Each die
+hops, turns by 90 degrees about a side axis and lands back in place within
+365–415 ms. The same six
 physical faces move throughout the turn. Their projected shapes foreshorten,
 and faces rotate out of view as new ones come into view. During rapid clicks,
 the current turn lands and at most one follow-up turn plays. Reduced motion

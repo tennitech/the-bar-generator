@@ -1,3 +1,10 @@
+## December 8 compact Randomize dice
+
+At widths of 640 px and below, Randomize uses a 24 px dice icon and displays
+pips only on the upward faces. The cube silhouettes, quarter turns, and
+rapid-click behavior remain. Desktop keeps its 21 px icon and full pips.
+User acceptance is pending.
+
 ## December 8 Ruler marquee samples
 
 Thin Ruler ticks changed apparent brightness during fractional-pixel

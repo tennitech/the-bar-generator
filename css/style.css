@@ -4549,6 +4549,10 @@ body:is(.theme-white, .theme-silver, .theme-gray, .theme-lunar) { --color-ready:
   .parameter_action-icon[data-control-icon="dice"] { fill: ButtonFace; }
 }
 .parameter_action-icon [data-die-face] { transform-box: fill-box; transform-origin: center; }
+@media (max-width: 640px) {
+  .parameter_action-glyph { width: 1.5rem; height: 1.5rem; }
+  .parameter_action-icon [data-die-plane]:not([data-die-upper]) circle { display: none; }
+}
 .parameter_action-label { display: inline-block; }
 
 /* Retain the compact existing picker typography and geometry; only paint pairs. */

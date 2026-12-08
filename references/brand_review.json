@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-08",
   "reviewer": "OpenAI GPT-6 via Codex desktop, implementation and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "b2e60e1ecc9f1629719c84217b579a278ba7705e74898be5c908f89d283894c8",
+  "changeFingerprint": "9cb792e0c3657ffa872c547f14d103c53dd3d4662953802b216d9bc3e535d0ee",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "The 21 px cube turn uses the existing layout and theme. Rapid activations let the current motion land and queue one follow-up turn. Reduced motion changes the faces immediately.",
+      "rationale": "At 640 px and below, the dice glyph grows to 24 px and only upward faces show pips. All face surfaces and theme colors remain visible, and the desktop glyph retains its established size and pip treatment.",
       "sources": [
         "design-principles",
         "color",
@@ -34,7 +34,7 @@
     },
     "bar-and-exports": {
       "status": "reviewed",
-      "rationale": "The queue applies to decorative dice feedback. Each native click still invokes Randomize immediately. The generated bar, Undo and export systems keep their existing paths.",
+      "rationale": "Only decorative face visibility and mobile glyph size change. Browser checks exercised Randomize and Undo while preserving the existing activation and reduced-motion behavior.",
       "sources": [
         "logo-system",
         "the-bar",
@@ -78,12 +78,12 @@
   "approvalStatus": "not-required-for-original-ui-icon",
   "approvalRationale": "The icon is original inline control geometry using existing button ink and surface tokens. It is outside the RPI logo and Bar systems and does not depend on a permission or approval exception.",
   "approvalEvidence": "No formal institutional approval claimed.",
-  "publicationScope": "Public GitHub Pages release of the Randomize dice orientation and rapid-click behavior. The owner confirmed the preview and requested publication.",
+  "publicationScope": "Local preview for owner testing of the compact dice styling.",
   "checks": [
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "All 1,287 Jest tests passed across 106 suites. Tests cover an uninterrupted active turn, coalesced follow-up, cancellation, new faces, and immediate actions for every native click."
+      "evidence": "All 1,287 Jest tests passed across 106 suites. Current tests verify the upward face is marked at initial render and after a turn."
     },
     {
       "name": "brand-policy",
@@ -93,7 +93,7 @@
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Chromium and WebKit passed a 16-activation burst on Ticker, preserving the first turn and playing exactly one follow-up, then allowing a new keyboard activation. Rechecked desktop foreshortening and 320 px reduced-motion touch on Neural Network."
+      "evidence": "Chromium and WebKit passed at 320, 390 and 1440 px. Compact layouts showed a 24 px glyph and top-only pips with a 44 px touch target, and desktop retained a 21 px glyph with full pips. Randomize changed the visible top faces, with and without movement according to reduced motion. Inspected the light and dark mobile captures."
     },
     {
       "name": "preview-export-parity",
@@ -102,8 +102,8 @@
     },
     {
       "name": "user acceptance",
-      "result": "passed",
-      "evidence": "The owner tested the rapid-click preview at revision 69df01f and confirmed “yeah that feels better, make it live” on December 8."
+      "result": "pending",
+      "evidence": "The owner reported that the dice were too detailed on small screens after the earlier animation had been accepted. The simplified mobile variant is available for review."
     }
   ]
 }
