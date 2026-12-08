@@ -27,7 +27,7 @@
     if (x - y + z <= 0.0001) return null;
     const corner = normal.map((coordinate, index) => (coordinate - u[index] - v[index]) / 2);
     const matrix = [...projectDiePoint(u), ...projectDiePoint(v), ...projectDiePoint(corner)];
-    return { transform: `matrix(${matrix.join(' ')})`, shade: .9 - .07 * Math.max(0, x), upper: y < -0.0001 };
+    return { transform: `matrix(${matrix.join(' ')})`, shade: .9 - .07 * Math.max(0, x) };
   }
   function dieMarkup(values) {
     return cubeFaces(values).map((face, index) => {
@@ -36,8 +36,7 @@
       const radius = value >= 5 ? .115 : .146;
       const pips = diePips[value].map(([x, y]) =>
         `<circle cx="${x}" cy="${y}" r="${radius}"/>`).join('');
-      const placement = projection ? `transform="${projection.transform}"` : 'display="none"';
-      return `<g data-die-plane="${value}" ${placement}${projection?.upper ? ' data-die-upper' : ''}>
+      return `<g data-die-plane="${value}" ${projection ? `transform="${projection.transform}"` : 'display="none"'}>
         <rect width="1" height="1"/>
         <rect x=".065" y=".065" width=".87" height=".87" rx=".11" fill="currentColor" fill-opacity="${projection?.shade ?? .9}"/>
         ${index === 2 ? `<g transform="translate(1 0) scale(-1 1)">${pips}</g>` : pips}
@@ -62,7 +61,6 @@
   function paintDie(state, faces) {
     state.planes.forEach((plane, index) => {
       const projection = projectDieFace(faces[index]);
-      plane.toggleAttribute('data-die-upper', Boolean(projection?.upper));
       if (!projection) {
         plane.setAttribute('display', 'none');
         return;

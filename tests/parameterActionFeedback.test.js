@@ -22,11 +22,7 @@ function fixture(reduce = false, random = () => 0.5) {
       attrs: {},
       children: [null, { setAttribute: jest.fn() }],
       setAttribute(name, value) { this.attrs[name] = value; },
-      removeAttribute(name) { delete this.attrs[name]; },
-      toggleAttribute(name, enabled) {
-        if (enabled) this.attrs[name] = '';
-        else delete this.attrs[name];
-      }
+      removeAttribute(name) { delete this.attrs[name]; }
     }));
     return { dataset: { dieValues }, querySelectorAll: () => planes, planes };
   }
@@ -151,7 +147,6 @@ test.each([
   expect(dice.map(die => die.dataset.dieValues)).toEqual(expected);
   for (const die of dice) {
     expect(die.planes.filter(plane => !plane.attrs.display)).toHaveLength(3);
-    expect(die.planes.filter(plane => 'data-die-upper' in plane.attrs)).toHaveLength(1);
   }
 });
 

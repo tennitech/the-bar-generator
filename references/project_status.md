@@ -1,8 +1,9 @@
-## December 8 compact Randomize dice
+## December 8 larger mobile Randomize dice
 
-At widths of 640 px and below, Randomize uses a 24 px dice icon and displays
-pips only on the upward faces. The cube silhouettes, quarter turns, and
-rapid-click behavior remain. Desktop keeps its 21 px icon and full pips.
+At widths of 640 px and below, Randomize uses a 28 px dice icon so the top
+and side pips can be read together. The desktop icon remains 21 px. The
+existing quarter-turn animation and resting positions are retained. Phone
+buttons keep a 44 px minimum height.
 User acceptance is pending.
 
 ## December 8 Ruler marquee samples

@@ -40,8 +40,6 @@ test.each(styles)('%s Randomize uses the decorative dimensional dice with its ac
     const [top, left, right] = shades.map(([, shade]) => Number(shade));
     expect(shades).toHaveLength(6);
     expect((markup.match(/display="none"/g) || []).length).toBe(3);
-    expect((markup.match(/data-die-upper/g) || []).length).toBe(1);
-    expect(markup).toMatch(/data-die-plane="1" [^>]+ data-die-upper/);
     expect(top).toBeLessThan(1);
     expect(top).toBeGreaterThan(.85);
     expect(left).toBe(top);
