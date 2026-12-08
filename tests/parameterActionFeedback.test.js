@@ -28,9 +28,11 @@ function fixture(reduce = false, random = () => 0.5) {
   }
   back.firstElementChild = artwork('1 3 2');
   front.firstElementChild = artwork('1 4 2');
+  const flatPips = { innerHTML: '' };
+  front.firstElementChild.nextElementSibling = { querySelector: () => flatPips };
   const button = { querySelectorAll: () => [back, front], querySelector: jest.fn(selector => ({ '[data-die-face="back"]': back,
     '[data-die-face="front"]': front, '.parameter_action-label': label, '.parameter_action-icon': root })[selector]) };
-  return { api: scope.ParameterControls, button, back, front, label, root, animations, frames, media, document, scope };
+  return { api: scope.ParameterControls, button, back, front, label, root, animations, frames, media, document, scope, flatPips };
 }
 
 test.each([0, 0.5, 0.999999])('each cube hops, rebounds, and returns to its spot (%s)', sample => {
@@ -145,6 +147,7 @@ test.each([
   f.animations.forEach(animation => animation.finish());
   await Promise.resolve();
   expect(dice.map(die => die.dataset.dieValues)).toEqual(expected);
+  expect(f.flatPips.innerHTML.match(/<circle /g)).toHaveLength(7 - Number(expected[1][0]));
   for (const die of dice) {
     expect(die.planes.filter(plane => !plane.attrs.display)).toHaveLength(3);
   }

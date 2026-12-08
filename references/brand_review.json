@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-08",
   "reviewer": "OpenAI GPT-6 via Codex desktop, implementation and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "982c58a8dfaf6418b22684f800d0dfd0eea6d9452b7f6d92d56679e6c3cc31f3",
+  "changeFingerprint": "bfa8f28cf629cb16b5e7ec882c1895ebc0da3a99417966d56bf533c0c406e02d",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "The icon grows to 28 px at 640 px and below, with the same pips, faces and theme colors as the desktop version. Mobile Randomize, Undo and Reset fit within the sidebar. Desktop retains the established 21 px size.",
+      "rationale": "At 640 px and below, one flat 20 px die face sits inside a 24 px glyph. It uses the existing icon and button colors, changes pip values at landing, and honors reduced motion. Desktop retains both projected 21 px dice.",
       "sources": [
         "design-principles",
         "color",
@@ -34,7 +34,7 @@
     },
     "bar-and-exports": {
       "status": "reviewed",
-      "rationale": "Only the responsive size of the decorative glyph changes relative to main. Randomize and the projected animation continue using the same JavaScript and do not enter artwork or exports.",
+      "rationale": "The compact face is decorative and updates from the same dice state. Randomize, Undo, scientific rendering and export generation retain their established paths.",
       "sources": [
         "logo-system",
         "the-bar",
@@ -78,12 +78,12 @@
   "approvalStatus": "not-required-for-original-ui-icon",
   "approvalRationale": "The icon is original inline control geometry using existing button ink and surface tokens. It is outside the RPI logo and Bar systems and does not depend on a permission or approval exception.",
   "approvalEvidence": "No formal institutional approval claimed.",
-  "publicationScope": "Local preview for owner testing of the larger phone dice icon.",
+  "publicationScope": "Local preview for owner testing of the single phone die.",
   "checks": [
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "All 1,287 Jest tests passed across 106 suites. The dice JavaScript and focused tests match the current main branch."
+      "evidence": "All 1,288 Jest tests passed across 106 suites. Added coverage for initial flat artwork and its pip values at landing."
     },
     {
       "name": "brand-policy",
@@ -93,7 +93,7 @@
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Chromium and WebKit passed at 320, 390 and 1440 px. Compact layouts displayed full pips in a 28 px glyph and kept all three parameter buttons within the sidebar and the Randomize hit target at 44 px. Desktop stayed 21 px. Randomize changed faces with and without movement according to reduced motion. Reviewed light and dark phone captures."
+      "evidence": "Chromium and WebKit passed 320, 390 and 1440 px checks. Confirmed one 20 px face and a 44 px touch target on phones, both projected dice on desktop, new pips across repeated activations, and no animation under reduced motion. All parameter action buttons stayed within the sidebar. Inspected light and dark phone captures."
     },
     {
       "name": "preview-export-parity",
@@ -103,7 +103,7 @@
     {
       "name": "user acceptance",
       "result": "pending",
-      "evidence": "The owner found top-only pips confusing. The larger icon with all face pips restored is available for review."
+      "evidence": "The owner asked for a more basic mobile icon. The single flat die is available for review."
     }
   ]
 }

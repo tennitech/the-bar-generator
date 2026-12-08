@@ -1,13 +1,11 @@
 ## December 8 Randomize feedback
 
-The filled isometric dice keep all pips visible and use a 21 px slot on
-desktop and a 28 px slot at 640 px and below. Each die hops, turns by 90 degrees
+Desktop uses two projected dice in a 21 px slot. Each hops, turns by 90 degrees
 about a side axis and lands back in place within 365–415 ms. The same six
-physical faces move throughout the turn. Their projected shapes foreshorten,
-and faces rotate out of view as new ones come into view. During rapid clicks,
-the current turn lands and at most one follow-up turn plays. Reduced motion
-applies the final orientation without the hop or intermediate frames.
-Randomize updates parameters immediately.
+physical faces move throughout the turn. At 640 px and below, a single flat
+die uses a 24 px slot and hops before showing a new face. Rapid clicks let the
+active response land and queue at most one follow-up. Reduced motion updates
+the face without a hop. Randomize updates parameters immediately.
 
 # Separated Randomize dice — November 11, 2026
 

@@ -8,6 +8,9 @@
     [[.28, .24], [.72, .24], [.5, .5], [.28, .76], [.72, .76]],
     [[.28, .24], [.72, .24], [.28, .5], [.72, .5], [.28, .76], [.72, .76]]
   ];
+  const pipMarkup = (value, radius) => diePips[value].map(([x, y]) =>
+    `<circle cx="${x}" cy="${y}" r="${radius}"/>`).join('');
+  const flatDiePips = value => pipMarkup(value, value >= 5 ? .1 : .116);
   const diceState = new WeakMap();
   const projectDiePoint = ([x, y, z]) => [dieHalfWidth * (x - z), dieEdge * (y + (x + z) / 2)];
 
@@ -34,8 +37,7 @@
       const [value] = face;
       const projection = projectDieFace(face);
       const radius = value >= 5 ? .115 : .146;
-      const pips = diePips[value].map(([x, y]) =>
-        `<circle cx="${x}" cy="${y}" r="${radius}"/>`).join('');
+      const pips = pipMarkup(value, radius);
       return `<g data-die-plane="${value}" ${projection ? `transform="${projection.transform}"` : 'display="none"'}>
         <rect width="1" height="1"/>
         <rect x=".065" y=".065" width=".87" height=".87" rx=".11" fill="currentColor" fill-opacity="${projection?.shade ?? .9}"/>
@@ -48,7 +50,13 @@
     if (!artwork) return null;
     if (!diceState.has(target)) {
       const values = artwork.dataset.dieValues.split(' ').map(Number);
-      diceState.set(target, { artwork, faces: cubeFaces(values), planes: artwork.querySelectorAll('[data-die-plane]'), turn: null });
+      diceState.set(target, {
+        artwork,
+        faces: cubeFaces(values),
+        planes: artwork.querySelectorAll('[data-die-plane]'),
+        flatPips: artwork.nextElementSibling?.querySelector('[data-die-flat-pips]'),
+        turn: null
+      });
     }
     return diceState.get(target);
   }
@@ -83,6 +91,8 @@
     const left = state.faces.find(([, normal]) => normal[2] === 1)[0];
     const right = state.faces.find(([, normal]) => normal[0] === 1)[0];
     state.artwork.dataset.dieValues = [top, left, right].join(' ');
+    // The flat glyph shows the opposite face, so it starts with a readable six.
+    if (state.flatPips) state.flatPips.innerHTML = flatDiePips(7 - top);
     paintDie(state, state.faces);
   }
   function turnDie(target) {
@@ -117,6 +127,10 @@
     <g data-die-face="front">
       <g transform="translate(8.05 14.85)" data-die-values="1 4 2">
         ${dieMarkup([1, 4, 2])}
+      </g>
+      <g data-die-flat display="none" transform="translate(2 2) scale(20)">
+        <rect width="1" height="1" rx=".18" fill="currentColor" fill-opacity=".9"/>
+        <g data-die-flat-pips>${flatDiePips(6)}</g>
       </g>
     </g>
   </svg>`;
