@@ -123,7 +123,7 @@ See [Git worktrees](https://git-scm.com/docs/git-worktree) and
 3. Mark the PR ready once it meets the handoff requirements. Confirm conversations are resolved and verify that **Unit tests** succeeded for the latest revision against current `main`. If the PR changes, check the new revision. Once authorized, squash-merge the verified revision by default and preserve the final `AI-Assistance` trailers. Keep the feature branch.
 4. Confirm the PR merged and verify that GitHub closed the fully resolved issues. If an expected closure is missing, verify the issue's scope and close it as completed with the PR link when authorized. Leave partial issues open with their remaining work visible in the PR.
 5. For site changes, confirm the GitHub Pages deployment contains the merged commit, then smoke-test the affected public route or interaction. If deployment or the live check fails, report the failure and keep it visible in the release handoff. Stop the preview you started after confirming the merge.
-6. Report the PR, merged commit, issue status, and live URL and verification result when applicable. Use [one status indicator in the final update](AGENTS.md#release-handoff) for the outcome the user asked for.
+6. In the final reply, summarize what changed and which checks passed. Link the PR and give its status. Include the merged commit and verified live URL when applicable. Link each related issue by number and say which closed, which remain open, and what remains to be done. Report any deployment or issue status still awaiting verification. Use [one status indicator](AGENTS.md#release-handoff) for the requested outcome.
 
 ## Prepare the complete release package
 

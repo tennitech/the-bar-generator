@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-08",
   "reviewer": "Codex self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "69059a4662c434ef859d487a00a8e6da8cbeeb60d377154eef69ab848fc50739",
+  "changeFingerprint": "20acd447c9a2982f748514b81af6f0dde6cc8bc58420a292027dfa63d0e5eda1",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -86,7 +86,7 @@
   "approvalStatus": "not-required-for-contributor-documentation",
   "approvalRationale": "Contributor onboarding and agent reporting guidance introduce no generator output or institutional artwork.",
   "approvalEvidence": "No formal institutional approval claimed.",
-  "publicationScope": "Local contributor documentation edits.",
+  "publicationScope": "Owner-authorized PR and merge for onboarding and final release handoff guidance.",
   "checks": [
     {
       "name": "brand-policy",
@@ -109,14 +109,14 @@
       "evidence": "No generator runtime or visual change."
     },
     {
-      "name": "user acceptance",
-      "result": "pending",
-      "evidence": "Contributor guidance is available locally for review."
-    },
-    {
       "name": "issue-guidance-link",
       "result": "passed",
       "evidence": "Verified the AGENTS.md link points to the contribution guide section that covers direct PRs, existing issues, and partial fixes."
+    },
+    {
+      "name": "release-handoff-guidance",
+      "result": "passed",
+      "evidence": "Checked that canonical instructions and the contributor checklist cover verified PR, issue, and deployment status."
     }
   ]
 }

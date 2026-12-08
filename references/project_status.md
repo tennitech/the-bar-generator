@@ -7,6 +7,8 @@ or a code change, including a sample request for coding agents. Status squares
 appear only in final agent updates.
 Self-contained changes can go straight to a PR. Work that needs separate
 tracking gets an issue, or uses an existing one.
+Final release handoffs link each related issue and give its verified status
+alongside the PR, checks, and deployment result.
 
 # December 8 parameter change feedback
 
