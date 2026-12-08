@@ -1,5 +1,125 @@
 /* Prepare stable parameter chrome before renderer setup; bind runtime actions once. */
 (function (scope) {
+  const dieEdge = 7.8;
+  const dieHalfWidth = dieEdge * Math.sqrt(3) / 2;
+  const diePips = [
+    [], [[.5, .5]], [[.3, .28], [.7, .72]], [[.3, .28], [.5, .5], [.7, .72]],
+    [[.3, .28], [.7, .28], [.3, .72], [.7, .72]],
+    [[.28, .24], [.72, .24], [.5, .5], [.28, .76], [.72, .76]],
+    [[.28, .24], [.72, .24], [.28, .5], [.72, .5], [.28, .76], [.72, .76]]
+  ];
+  const diceState = new WeakMap();
+  const projectDiePoint = ([x, y, z]) => [dieHalfWidth * (x - z), dieEdge * (y + (x + z) / 2)];
+
+  function cubeFaces([top, left, right]) {
+    // A face is a square on the unit cube, given by a normal and two edge vectors.
+    return [
+      [top, [0, -1, 0], [0, 0, 1], [1, 0, 0]],
+      [left, [0, 0, 1], [1, 0, 0], [0, 1, 0]],
+      [right, [1, 0, 0], [0, 0, -1], [0, 1, 0]],
+      [7 - top, [0, 1, 0], [0, 0, 1], [-1, 0, 0]],
+      [7 - left, [0, 0, -1], [-1, 0, 0], [0, 1, 0]],
+      [7 - right, [-1, 0, 0], [0, 0, 1], [0, 1, 0]]
+    ];
+  }
+  function projectDieFace([, normal, u, v]) {
+    const [x, y, z] = normal;
+    if (x - y + z <= 0.0001) return null;
+    const corner = normal.map((coordinate, index) => (coordinate - u[index] - v[index]) / 2);
+    const matrix = [...projectDiePoint(u), ...projectDiePoint(v), ...projectDiePoint(corner)];
+    return { transform: `matrix(${matrix.join(' ')})`, shade: .9 - .07 * Math.max(0, x) };
+  }
+  function dieMarkup(values) {
+    return cubeFaces(values).map((face, index) => {
+      const [value] = face;
+      const projection = projectDieFace(face);
+      const radius = value >= 5 ? .115 : .146;
+      const pips = diePips[value].map(([x, y]) =>
+        `<circle cx="${x}" cy="${y}" r="${radius}"/>`).join('');
+      return `<g data-die-plane="${value}" ${projection ? `transform="${projection.transform}"` : 'display="none"'}>
+        <rect width="1" height="1"/>
+        <rect x=".065" y=".065" width=".87" height=".87" rx=".11" fill="currentColor" fill-opacity="${projection?.shade ?? .9}"/>
+        ${index === 2 ? `<g transform="translate(1 0) scale(-1 1)">${pips}</g>` : pips}
+      </g>`;
+    }).join('');
+  }
+  function dieState(target) {
+    const artwork = target?.firstElementChild;
+    if (!artwork) return null;
+    if (!diceState.has(target)) {
+      const values = artwork.dataset.dieValues.split(' ').map(Number);
+      diceState.set(target, { artwork, faces: cubeFaces(values), planes: artwork.querySelectorAll('[data-die-plane]'), turn: null });
+    }
+    return diceState.get(target);
+  }
+  function rotateDieFaces(faces, axis, sin, cos) {
+    const rotate = ([x, y, z]) => axis === 'x'
+      ? [x, y * cos - z * sin, y * sin + z * cos]
+      : [x * cos - y * sin, x * sin + y * cos, z];
+    return faces.map(([value, ...vectors]) => [value, ...vectors.map(rotate)]);
+  }
+  function paintDie(state, faces) {
+    state.planes.forEach((plane, index) => {
+      const projection = projectDieFace(faces[index]);
+      if (!projection) {
+        plane.setAttribute('display', 'none');
+        return;
+      }
+      plane.removeAttribute('display');
+      plane.setAttribute('transform', projection.transform);
+      plane.children[1].setAttribute('fill-opacity', projection.shade);
+    });
+  }
+  function beginDieTurn(state) {
+    if (state.turn) return;
+    const choice = Math.floor(Math.random() * 4);
+    state.turn = { axis: choice < 2 ? 'x' : 'z', direction: choice % 2 ? -1 : 1 };
+  }
+  function settleDie(state) {
+    const { axis, direction } = state.turn;
+    state.faces = rotateDieFaces(state.faces, axis, direction, 0);
+    state.turn = null;
+    const top = state.faces.find(([, normal]) => normal[1] === -1)[0];
+    const left = state.faces.find(([, normal]) => normal[2] === 1)[0];
+    const right = state.faces.find(([, normal]) => normal[0] === 1)[0];
+    state.artwork.dataset.dieValues = [top, left, right].join(' ');
+    paintDie(state, state.faces);
+  }
+  function turnDie(target) {
+    const state = dieState(target);
+    if (!state) return;
+    beginDieTurn(state);
+    settleDie(state);
+  }
+  function followDieTurn(target, animation, duration) {
+    const state = dieState(target);
+    if (!state) return;
+    beginDieTurn(state);
+    const frame = () => {
+      if (feedbackAnimations.get(target) !== animation || !state.turn) return;
+      const elapsed = Math.min(1, (animation.currentTime ?? 0) / duration);
+      // Ease the rotation with the lift and finish the quarter turn at contact.
+      const travel = Math.min(1, elapsed / .92);
+      const progress = travel * travel * (3 - 2 * travel);
+      const { axis, direction } = state.turn;
+      const angle = progress * direction * Math.PI / 2;
+      paintDie(state, rotateDieFaces(state.faces, axis, Math.sin(angle), Math.cos(angle)));
+      if (travel < 1) scope.requestAnimationFrame(frame);
+    };
+    scope.requestAnimationFrame?.(frame);
+  }
+  const randomizeIcon = `<svg class="parameter_action-icon" data-control-icon="dice" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="var(--dice-surface, var(--surface-subtle))" aria-hidden="true" focusable="false">
+    <g data-die-face="back">
+      <g transform="translate(15.65 9.1) rotate(41)" data-die-values="1 3 2">
+        ${dieMarkup([1, 3, 2])}
+      </g>
+    </g>
+    <g data-die-face="front">
+      <g transform="translate(8.05 14.85)" data-die-values="1 4 2">
+        ${dieMarkup([1, 4, 2])}
+      </g>
+    </g>
+  </svg>`;
   let callbacks = {};
   let runtimeReady = false;
   const preparedFeedback = new WeakSet();
@@ -16,10 +136,19 @@
     'fibonacci-sequence': null, union: null, runway: null, lunar: null
   });
   const feedbackAnimations = new Map();
+  const activeDiceThrows = new Map();
   let feedbackMotion;
   function cancelFeedback() {
-    feedbackAnimations.forEach(animation => animation.cancel());
+    feedbackAnimations.forEach((animation, target) => {
+      animation.cancel();
+      const state = diceState.get(target);
+      if (state?.turn) {
+        state.turn = null;
+        paintDie(state, state.faces);
+      }
+    });
     feedbackAnimations.clear();
+    activeDiceThrows.clear();
   }
   function feedback(button, action) {
     if (!button || !scope.matchMedia) return;
@@ -29,38 +158,74 @@
       scope.addEventListener('pagehide', cancelFeedback);
       document.addEventListener('visibilitychange', () => { if (document.hidden) cancelFeedback(); });
     }
-    if (feedbackMotion.matches || document.hidden) { cancelFeedback(); return; }
-    // A short rock keeps the pips readable throughout the response.
-    const roll = face => {
-      const direction = Math.random() < 0.5 ? -1 : 1;
-      const tilt = 12 + Math.random() * 8;
-      const duration = (face === 'back' ? 240 : 270) + Math.random() * 40;
+    if (document.hidden) { cancelFeedback(); return; }
+    if (feedbackMotion.matches) {
+      cancelFeedback();
+      if (action === 'randomize') button.querySelectorAll('[data-die-face]').forEach(turnDie);
+      return;
+    }
+    const isRoll = action === 'randomize';
+    const activeThrow = isRoll && activeDiceThrows.get(button);
+    if (activeThrow) {
+      // Bar parameters update on every click; only the decorative turns are grouped.
+      activeThrow.queued = true;
+      return;
+    }
+    // A small hop carries the 3D turn. The last lift is a light rebound.
+    const hop = (face, side) => {
+      const jump = 3.1 + Math.random() * 0.45;
+      const travel = .7 + Math.random() * .3;
+      const duration = (face === 'back' ? 365 : 390) + Math.random() * 25;
+      const pose = (offset, x, y, easing) => ({ offset, transform: `translate(${x}px, ${y}px)`, easing });
       const frames = [
-        { offset: 0, transform: 'translateY(0) rotate(0deg)' },
-        { offset: 0.36, transform: `translateY(-1px) rotate(${direction * tilt}deg)` },
-        { offset: 0.72, transform: `translateY(0) rotate(${-direction * 4}deg)` },
-        { offset: 1, transform: 'translateY(0) rotate(0deg)' }
+        pose(0, 0, 0, 'ease-out'),
+        pose(.32, side * travel, -jump, 'ease-in'),
+        pose(.78, 0, 0, 'ease-out'),
+        pose(.87, -side * .12, -.45, 'ease-in'),
+        pose(1, 0, 0, 'linear')
       ];
       return { target: button.querySelector(`[data-die-face="${face}"]`), duration, frames };
     };
-    const responses = action === 'randomize' ? [
-      roll('back'), roll('front')
+    const responses = isRoll ? [
+      hop('back', 1), hop('front', -1)
     ] : [{ target: button.querySelector('.parameter_action-label'), duration: 160,
       frames: action === 'undo'
         ? [{ transform: 'translateX(-2px)', opacity: 0.7 }, { transform: 'translateX(0)', opacity: 1 }]
         : [{ opacity: 0.6 }, { opacity: 1 }] }];
+    const landings = [];
     for (const { target, duration, frames } of responses) {
-      if (typeof target?.animate !== 'function') continue;
-      const previous = feedbackAnimations.get(target);
-      // A repeated activation continues from each die's current displayed pose.
-      const current = action === 'randomize' && previous ? scope.getComputedStyle?.(target)?.transform : null;
-      previous?.cancel();
-      const poses = current && current !== 'none' ? [{ ...frames[0], transform: current }, ...frames.slice(1)] : frames;
-      const animation = target.animate(poses, { duration, easing: 'ease-out' });
+      if (typeof target?.animate !== 'function') {
+        if (isRoll) turnDie(target);
+        continue;
+      }
+      feedbackAnimations.get(target)?.cancel();
+      const animation = target.animate(frames, { duration, easing: isRoll ? 'linear' : 'ease-out' });
       feedbackAnimations.set(target, animation);
-      const done = () => { if (feedbackAnimations.get(target) === animation) feedbackAnimations.delete(target); };
-      animation.finished.then(done, done);
+      if (isRoll) followDieTurn(target, animation, duration);
+      const done = landed => {
+        if (feedbackAnimations.get(target) !== animation) return false;
+        feedbackAnimations.delete(target);
+        const state = diceState.get(target);
+        if (state?.turn) {
+          if (landed) settleDie(state);
+          else {
+            state.turn = null;
+            paintDie(state, state.faces);
+          }
+        }
+        return landed;
+      };
+      const landing = animation.finished.then(() => done(true), () => done(false));
+      if (isRoll) landings.push(landing);
     }
+    if (!landings.length) return;
+    const roll = { queued: false };
+    activeDiceThrows.set(button, roll);
+    Promise.all(landings).then(results => {
+      if (activeDiceThrows.get(button) !== roll) return;
+      activeDiceThrows.delete(button);
+      if (roll.queued && results.every(Boolean)) feedback(button, 'randomize');
+    });
   }
 
   function supportsActions(style) {
@@ -249,22 +414,7 @@
           const glyph = document.createElement('span');
           glyph.className = 'parameter_action-glyph';
           glyph.setAttribute('aria-hidden', 'true');
-          glyph.innerHTML = `<svg class="parameter_action-icon" data-control-icon="dice" xmlns="http://www.w3.org/2000/svg"
-            width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-            aria-hidden="true" focusable="false">
-            <g data-die-face="back"><g transform="rotate(8 18 6)">
-              <rect x="13" y="1" width="10" height="10" rx="2"/>
-              <circle cx="18" cy="6" r="1.6" fill="currentColor" stroke="none"/>
-            </g></g>
-            <g data-die-face="front">
-              <rect x="1" y="13" width="10" height="10" rx="2"/>
-              <g fill="currentColor" stroke="none">
-                <circle cx="3.5" cy="20.5" r="1.25"/>
-                <circle cx="6" cy="18" r="1.25"/>
-                <circle cx="8.5" cy="15.5" r="1.25"/>
-              </g>
-            </g>
-          </svg>`;
+          glyph.innerHTML = randomizeIcon;
           button.appendChild(glyph);
         }
         button.appendChild(actionLabel);

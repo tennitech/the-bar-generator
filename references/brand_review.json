@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-08",
   "reviewer": "OpenAI GPT-6 via Codex desktop; implementation and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "12665a57b941472b593efb441383bf9a872a7224e95323af73d49297dfa881b7",
+  "changeFingerprint": "99c1a7cb487e221fe7d93bca3e5e423dcc3d0103e779fc1d0349929cdc2020c0",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -78,7 +78,7 @@
   "approvalStatus": "not-required-for-launcher-link",
   "approvalRationale": "The change withdraws the duplicate header mark and uses an ordinary navigation link. It adds no institutional artwork, palette or scientific encoding.",
   "approvalEvidence": "No formal institutional approval claimed.",
-  "publicationScope": "Local preview for user review.",
+  "publicationScope": "Owner-authorized release of generator header navigation to GitHub Pages.",
   "checks": [
     {
       "name": "preview-export-parity",
@@ -92,8 +92,8 @@
     },
     {
       "name": "user acceptance",
-      "result": "pending",
-      "evidence": "Local generator preview is available for owner testing."
+      "result": "passed",
+      "evidence": "The owner recognized the Back to launcher button and then explicitly requested release of all work from this chat, including launcher preview b50fe5e. Keyboard, touch and export behavior were verified by automated browser checks."
     },
     {
       "name": "unit-tests",

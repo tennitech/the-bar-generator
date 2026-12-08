@@ -47,3 +47,26 @@ test('offset translates each surviving odd-row dot and omits dots past the edge'
   expect(after).toHaveLength(19);
   after.forEach((dot, i) => expect(dot.cx - before[i].cx).toBeCloseTo(250 / 40));
 });
+
+test('Reference rows target the source dot size at low density and limit it at high density', () => {
+  const target = geometry().circles[0].r;
+  for (const rows of [1, 2, 3, 4]) {
+    expect(geometry({ columns: 8, rows }).circles[0].r).toBeCloseTo(target, 10);
+  }
+  expect(geometry({ columns: 48, rows: 1 }).circles[0].r).toBeCloseTo(250 / 96, 10);
+});
+
+test('Reference dots stay disjoint across column counts, row counts, contrast and offset', () => {
+  for (let columns = 8; columns <= 48; columns++) for (let rows = 1; rows <= 5; rows++) {
+    for (const contrast of [0, 50, 100]) for (const stagger of [0, 35, 100]) {
+      const dots = geometry({ columns, rows, contrast, stagger }).circles;
+      let clearance = Infinity;
+      for (let i = 0; i < dots.length; i++) for (let j = 0; j < i; j++) {
+        const a = dots[i], b = dots[j];
+        const dx = a.cx - b.cx, dy = a.cy - b.cy, sum = a.r + b.r;
+        clearance = Math.min(clearance, dx * dx + dy * dy - sum * sum);
+      }
+      expect(clearance).toBeGreaterThanOrEqual(-1e-8);
+    }
+  }
+});

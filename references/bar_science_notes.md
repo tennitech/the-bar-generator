@@ -712,3 +712,20 @@ source scale and half the available column pitch. At 29 columns the exact
 supplied artwork still defines the preset. Row offset translates alternate
 rows. A dot whose translated outer edge crosses the viewport is omitted.
 The main artwork, header and static exports use this geometry.
+
+## December 8 Reference row sizing (#211)
+
+Reference rows use the largest dot in the 509 × 36 source as their full-size
+target. Its radius is 8 source units (about 3.93 in the 250 × 18 bar).
+A column can hold at most one diameter. Across multiple rows the radius ratio
+is `0.75^(2t)`, where `t` runs from zero at the first row to one at the last.
+Row centers interpolate through source heights 8, 21.5781 and 31.5. A single
+row is centered vertically. The 29-column, three-row preset retains all 86
+original dot positions, including the small offsets in the supplied artwork.
+
+After contrast and row offset set the target radii and centers, each pair
+limits the common radius scale to its center distance divided by the sum of
+its radii. The smallest limit, capped at one, keeps circles disjoint while
+preserving their relative sizes. Dot Size scales this fitted result from 25%
+to 100%. Offset dots that would cross the horizontal viewport edge are omitted.
+Left to right and Center peak retain their existing area profiles.

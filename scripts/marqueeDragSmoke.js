@@ -24,6 +24,10 @@ async function target(page, direction = null) {
         const a = document.elementFromPoint(x, y)?.closest('.bar_asset_wrap');
         const row = a?.closest('.marquee_row');
         if (!a || a.closest('.is-measure') || (direction && !row.classList.contains(direction))) continue;
+        const image = a.querySelector('img');
+        const bounds = image.getBoundingClientRect();
+        const margin = (bounds.height - Math.min(bounds.height, bounds.width * image.naturalHeight / image.naturalWidth)) / 2;
+        if (y <= bounds.top + margin || y >= bounds.bottom - margin) continue;
         if (![-12, 12].every(dx => [-6, 6].every(dy => document.elementFromPoint(x + dx, y + dy)?.closest('.bar_asset_wrap') === a))) continue;
         a.id = 'drag-test';
         return { x, y, href: a.href };
@@ -70,11 +74,26 @@ async function atRest(page) {
       await page.mouse.move(1400, 880);
       const point = await target(page, direction);
       await page.mouse.move(point.x, point.y); await atRest(page);
+      const label = page.getByRole('dialog').locator('.marquee_details-label');
+      await label.waitFor();
+      await page.evaluate(() => document.fonts.ready);
+      const widths = await label.evaluate(element => {
+        const title = element.querySelector('.marquee_details-title');
+        const arrow = element.querySelector('[aria-hidden="true"]');
+        const gap = parseFloat(getComputedStyle(element).columnGap);
+        return {
+          text: title.scrollWidth,
+          available: title.clientWidth,
+          required: title.scrollWidth + arrow.getBoundingClientRect().width + gap,
+          bar: element.closest('.marquee_details').clientWidth
+        };
+      });
+      if (widths.required <= widths.bar) assert.ok(widths.text <= widths.available, JSON.stringify(widths));
       const before = await position(page);
       await page.mouse.down(); await move(page, point, 160);
       await page.mouse.up();
       const released = await page.evaluate(() => window.dragRelease);
-      assert.ok(Math.abs(released.x - before - 160) < 1, 'drag projects exactly along lane');
+      assert.ok(Math.abs(released.x - before - 160) < 1, `drag follows the lane by 160px, got ${released.x - before}px`);
       assert.equal(released.dragging, true);
       assert.equal(page.url(), `${base}/`, 'a drag never navigates');
       const release = await position(page);
@@ -135,10 +154,41 @@ async function atRest(page) {
     await atRest(page); assert.equal(page.url(), `${base}/`);
     results.push({ reducedMotion: 'direct drag with no coast' });
 
-    // Real native click with harmless hand jitter opens the exact configured sample.
-    point = await target(page); await page.mouse.move(point.x, point.y); await page.mouse.down();
+    // The same native target owns the highlight and label outside the artwork.
+    point = await target(page);
+    const padding = await page.locator('#drag-test').evaluate((asset, x) => {
+      const img = asset.firstElementChild;
+      const bounds = img.getBoundingClientRect();
+      const barHeight = Math.min(bounds.height, bounds.width * img.naturalHeight / img.naturalWidth);
+      const top = bounds.top + (bounds.height - barHeight) / 2;
+      return [top - 5, top + barHeight + 5].find(y => document.elementFromPoint(x, y)?.closest('.bar_asset_wrap') === asset);
+    }, point.x);
+    assert.ok(padding, 'artwork has a reachable padded hitbox');
+    await page.mouse.move(point.x, padding);
+    const hoverDetails = await page.locator('#drag-test').evaluate((asset, {x, y}) => {
+      const panel = document.querySelector('#marquee-details');
+      return {
+        highlighted: asset.classList.contains('is-hovered'),
+        labelOpen: panel.matches(':popover-open'),
+        label: panel.querySelector('#marquee-details-title').textContent,
+        expected: asset.dataset.barLabel,
+        stillHitsBar: document.elementFromPoint(x, y)?.closest('.bar_asset_wrap') === asset
+      };
+    }, {x: point.x, y: padding});
+    assert.ok(hoverDetails.highlighted && hoverDetails.labelOpen && hoverDetails.stillHitsBar);
+    assert.equal(hoverDetails.label, hoverDetails.expected);
+    results.push({ paddedHitboxAndLabel: 'passed' });
+
+    // Hover reveals the same configured sample that the native bar click opens.
+    point = await target(page); await page.mouse.move(point.x, point.y);
+    const details = page.getByRole('dialog');
+    const generatorLink = details.getByRole('link');
+    await generatorLink.waitFor();
+    assert.equal(await generatorLink.evaluate(link => link.href), point.href);
+    assert.match(await generatorLink.evaluate(link => getComputedStyle(link).fontFamily), /RPIGeistMono/);
+    assert.equal(await generatorLink.locator('[aria-hidden="true"]').textContent(), '→');
+    await page.mouse.down();
     await page.mouse.move(point.x + 2, point.y + 1); await page.mouse.up();
-    console.log(`Checking native sample ${point.href}`);
     await page.waitForURL(point.href); await generatorReady(page);
     assert.equal(page.url(), point.href);
     await page.goBack(); await ready(page);
@@ -147,6 +197,18 @@ async function atRest(page) {
     await page.keyboard.press('Enter'); await page.waitForURL(/\/generator\/solid\/$/); await generatorReady(page);
     await page.goBack(); await ready(page); await page.goForward(); await page.waitForURL(/\/generator\/solid\/$/); await generatorReady(page);
     results.push({ nativeClickKeyboardAndHistory: 'passed' });
+    await page.goBack(); await ready(page);
+    await page.locator('[data-marquee-stage]').focus();
+    await page.keyboard.press('ArrowRight');
+    const accessibleBar = await page.evaluate(() => document.activeElement.dataset.barLabel);
+    assert.ok(accessibleBar);
+    await page.keyboard.press('Enter');
+    await details.waitFor();
+    assert.equal(await details.getAttribute('aria-labelledby'), 'marquee-details-title');
+    assert.equal(await details.locator('#marquee-details-title').textContent(), accessibleBar);
+    await page.keyboard.press('Escape');
+    await details.waitFor({ state: 'hidden' });
+    assert.equal(await page.evaluate(() => document.activeElement.dataset.barLabel), accessibleBar);
     await page.close();
 
     const touch = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' });
@@ -192,7 +254,14 @@ async function atRest(page) {
       await touch.emulateMedia({ reducedMotion: 'reduce' }); await atRest(touch);
       results.push({ nativeTouchFlick: touchCoast, reducedDuringFlick: 'stopped' });
     }
-    const tap = await target(touch); console.log(`Checking touch sample ${tap.href}`); await touch.touchscreen.tap(tap.x, tap.y); await touch.waitForURL(tap.href); await generatorReady(touch);
+    const tap = await target(touch);
+    console.log(`Checking touch sample ${tap.href}`);
+    await touch.touchscreen.tap(tap.x, tap.y);
+    const touchLink = touch.getByRole('dialog').getByRole('link');
+    await touchLink.waitFor();
+    assert.equal(await touchLink.evaluate(link => link.href), tap.href);
+    await touchLink.tap();
+    await touch.waitForURL(tap.href); await generatorReady(touch);
     results.push({ nativeTouchTap: 'passed', physicalTouchPinch: 'not tested' });
     assert.deepEqual(errors, []);
     await fs.writeFile(path.join(evidence, `${engine}-results.json`), JSON.stringify({ engine, results, errors }, null, 2));

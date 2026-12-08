@@ -1,10 +1,12 @@
 ## December 8 Randomize feedback
 
-The rear die shows one pip and the front shows three. Each lifts one pixel,
-tilts 12–20 degrees, recoils four degrees and settles within 240–310 ms.
-The action runs immediately, repeated activation starts from the current pose,
-and reduced motion keeps the icon still. The previous spinning design below
-is historical. [Current button](review-images/generator-fixes/randomize.png)
+Two filled isometric dice share a 21 px slot. Each hops, turns by 90 degrees
+about a side axis and lands back in place within 365–415 ms. The same six
+physical faces move throughout the turn. Their projected shapes foreshorten,
+and faces rotate out of view as new ones come into view. During rapid clicks,
+the current turn lands and at most one follow-up turn plays. Reduced motion
+applies the final orientation without the hop or intermediate frames.
+Randomize updates parameters immediately.
 
 # Separated Randomize dice — November 11, 2026
 

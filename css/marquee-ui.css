@@ -546,3 +546,69 @@ img {
 /* Scrolling pause is enforced by the lane scheduler, not a page-wide motion
    override. Hover/focus fades remain usable while lanes are still. The device
    reduced-motion rule above continues to suppress all transitions. */
+
+.marquee_stage:focus-visible {
+  outline: 2px solid var(--rpi-white);
+  outline-offset: -4px;
+}
+
+.marquee_details {
+  --details-gap: 0.0625rem;
+  --details-height: 1.75rem;
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: transparent;
+  color: var(--rpi-white);
+}
+
+/* Leave the bar's full pointer hitbox available under the hover label. */
+.marquee_details[data-hover-preview] {
+  pointer-events: none;
+}
+
+.marquee_details-link {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  color: inherit;
+  font: 400 0.8125rem/1.25 'RPIGeistMono', 'Geist Mono', monospace;
+  text-decoration: none;
+}
+
+.marquee_details[data-placement="below"] .marquee_details-link {
+  align-items: flex-start;
+}
+
+.marquee_details-label {
+  display: flex;
+  align-items: baseline;
+  column-gap: 0.375rem;
+  min-width: 0;
+  max-width: 100%;
+  opacity: var(--marquee-label-opacity, 1);
+}
+
+.marquee_details-link:focus-visible {
+  outline: none;
+}
+
+.marquee_details-link:focus-visible .marquee_details-title {
+  text-decoration: underline 2px;
+  text-underline-offset: 0.1rem;
+}
+
+.marquee_details-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.marquee_details-label > [aria-hidden="true"] {
+  flex: none;
+}

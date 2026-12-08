@@ -5,11 +5,79 @@ logo and product name. The link opens the marquee in the same browsing
 context. The workspace still renders the generated artwork, and the
 intro, export chooser and downloaded marks use the same logo geometry.
 
+## December 8 dropdown alignment and Runway About
+
+Color Theme uses the shared dropdown arrow inset. Runway's About text
+describes its painted-marking inspiration and links to the RPI Flying Club.
+See [issue #224](https://github.com/tennitech/the-bar-generator/issues/224).
+
+## December 8 Ruler marquee samples
+
+Thin Ruler ticks changed apparent brightness during fractional-pixel
+scrolling. Home now rotates among three static samples with 12, 20, or 32
+equal intervals and wider ticks. Each sample uses the existing Ruler
+controls and links to its exact generator configuration. Both marquee
+routes use these samples. Generator defaults, tick geometry rules and
+export behavior retain their existing paths.
+
+## December 8 marquee label reveal
+
+The full marquee hitbox reveals the label and starts the highlight together.
+The stationary text and highlight use the same opacity response and frame
+clock. Switching directly between bars restarts the label fade. The hover
+label passes pointer input through to the bar, and keyboard or touch can
+open the interactive link. Reduced motion shows the label immediately.
+Bar names use the space beside the arrow and only truncate on clipped
+bars that are too narrow to fit the full label.
+
+## December 8 Randomize dice landing orientation
+
+Each die hops and makes a continuous quarter turn after Randomize. Projecting
+all six faces through the turn lets the new pips come into view in the air.
+Opposite faces sum to seven. Rapid clicks finish the active turn and queue one
+follow-up while the controls respond immediately. Reduced motion updates the
+orientation immediately. The 21 px composition and button position stay
+fixed. The owner tested the rapid-click behavior and authorized release of
+preview revision `69df01f` on December 8.
+
+## December 8 Randomize dice icon
+
+Randomize uses two overlapping isometric dice in a 21 px slot. The faces use
+lighter theme ink and the pips and seams have more room. On activation, both
+dice hop, shake and land back in place. Reduced motion keeps the dice
+still. The supplied reference guided the composition, and the icon uses
+original vector geometry. The owner authorized release of local preview
+revision `bb8fc18` on December 8.
+
+## December 8 Circles Gradient reference spacing
+
+Issue #211 uses the 29-column Reference rows as the dot-size target throughout
+the existing column and row ranges. A spacing check reduces radii proportionally
+when shifted rows would intersect. The original 86-dot preset stays intact.
+[Rendered examples](review-images/circle-gradient-density/reference-rows.png)
+show the reference, aligned rows, and two custom densities.
+
+## December 8 marquee hover text and slower rows
+
+On both Home routes, hovering a bar reveals its name in RPIGeist Mono,
+with a right arrow. The label aligns with the left edge of the visible
+artwork and rises into the nearest gap. The selected row holds steady,
+and the label links to the configured sample in the generator. Touch
+and keyboard visitors can reveal the same link. Reduced motion bypasses
+the reveal animation. At reference scale, the ten row speeds range from
+8 to 29.6 CSS px/s and average 19.68 CSS px/s. The owner requested release
+with Geist Mono after providing the label reference on December 8.
+
 ## December 8 RPI Brand Hub release handoff
 
 The [release guide](frontify_integration.md) covers Pages, private Content Block
 publication, the RPI Account Admin’s Marketplace update, and live guideline
-checks. The [maintenance handoff](maintenance_handoff.md#rpi-brand-hub-access-and-source)
+checks. It also covers a student handing a reviewed release to Dakota and
+Dakota releasing his own changes from local or hosted development. The guide
+separates the check-only preflight from publication and Marketplace access.
+The release ZIP instructions cover downloads, checksum verification, folder
+setup, and one command at a time for first-time release owners. The
+[maintenance handoff](maintenance_handoff.md#rpi-brand-hub-access-and-source)
 tracks successor access and custody of the wrapper source, which is outside
 this repository. The RPI-controlled source location, successor access, and
 current installed version still need confirmation.

@@ -6,7 +6,12 @@
   // Fixed-art families retain their sole canonical sample. Circle packing keeps
   // seed 1: that seed is reproducible via plain query links, unlike share hashes.
   const configurations = {
-    ruler: ['rulerRepeats=6&rulerUnits=2', 'rulerRepeats=16&rulerUnits=8'],
+    // Wider, spaced marks retain a visible core during subpixel scrolling.
+    ruler: [
+      'rulerRepeats=6&rulerUnits=2&rulerThickness=2',
+      'rulerRepeats=8&rulerUnits=4&rulerThickness=2.8',
+      'rulerRepeats=10&rulerUnits=2&rulerThickness=2.2'
+    ],
     ticker: ['tickerRepeats=12&tickerRatio=3&tickerWidthRatio=2', 'tickerRepeats=24&tickerRatio=4&tickerWidthRatio=3'],
     binary: ['binaryText=1824', 'binaryText=WHY+NOT'],
     waveform: ['waveformType=1&waveformNote=36', 'waveformType=0&waveformNote=60'],
@@ -32,9 +37,10 @@
     ['union', 'Union'], ['wave-quantum', 'Ring Wavefunction'],
     ['runway', 'Runway — RPI Flying Club'], ['lunar', 'Artemis II']
   ].map(([value, label]) => {
-    const variants = ['', ...(configurations[value] || [])].map((query, variant) => Object.freeze({
+    const queries = value === 'ruler' ? configurations.ruler : ['', ...(configurations[value] || [])];
+    const variants = queries.map((query, variant) => Object.freeze({
       value, label, query, variant,
-      path: `assets/images/marquee-bars/${value}${variant ? `-${variant}` : ''}.svg?v=${value === 'nucleotide' ? '20261104-nucleotide-minimum' : value === 'circles-gradient' && variant === 0 ? '20261104-gradient-reference' : value === 'ruler' ? '20261103-resting-motion-ruler' : value === 'binary' ? '20261103-binary-seams' : value === 'ticker' ? '20261201-ticker-span' : '20261103-configurations'}`
+      path: `assets/images/marquee-bars/${value}${variant ? `-${variant}` : ''}.svg?v=${value === 'nucleotide' ? '20261104-nucleotide-minimum' : value === 'circles-gradient' && variant === 0 ? '20261104-gradient-reference' : value === 'ruler' ? '20261208-ruler-scroll' : value === 'binary' ? '20261103-binary-seams' : value === 'ticker' ? '20261201-ticker-span' : '20261103-configurations'}`
     }));
     return Object.freeze({ ...variants[0], variants: Object.freeze(variants) });
   });
