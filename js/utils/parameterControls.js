@@ -57,6 +57,7 @@
         faces: cubeFaces(values),
         planes: artwork.querySelectorAll('[data-die-plane]'),
         flatPips: artwork.nextElementSibling?.querySelector('[data-die-flat-pips]'),
+        flatValue: 6,
         turn: null
       });
     }
@@ -80,49 +81,55 @@
       plane.children[1].setAttribute('fill-opacity', projection.shade);
     });
   }
-  function beginDieTurn(state) {
+  function beginDieTurn(state, compact) {
     if (state.turn) return;
     const choice = Math.floor(Math.random() * 4);
-    state.turn = { axis: choice < 2 ? 'x' : 'z', direction: choice % 2 ? -1 : 1 };
+    state.turn = {
+      axis: choice < 2 ? 'x' : 'z',
+      direction: choice % 2 ? -1 : 1,
+      flatResult: compact && state.flatPips ? 1 + Math.floor(Math.random() * 6) : null
+    };
   }
-  function updateFlatDie(state, top) {
-    // Show the opposite face in the flat glyph, which starts with a readable six.
-    if (state.flatPips) state.flatPips.innerHTML = flatDiePips(7 - top);
+  function updateFlatDie(state, value) {
+    if (state.flatPips) state.flatPips.innerHTML = flatDiePips(value);
   }
   function restoreDie(state) {
     state.turn = null;
-    updateFlatDie(state, dieTop(state.faces));
+    updateFlatDie(state, state.flatValue);
     paintDie(state, state.faces);
   }
   function settleDie(state) {
-    const { axis, direction } = state.turn;
+    const { axis, direction, flatResult } = state.turn;
     state.faces = rotateDieFaces(state.faces, axis, direction, 0);
     state.turn = null;
     const top = dieTop(state.faces);
     const left = state.faces.find(([, normal]) => normal[2] === 1)[0];
     const right = state.faces.find(([, normal]) => normal[0] === 1)[0];
     state.artwork.dataset.dieValues = [top, left, right].join(' ');
-    updateFlatDie(state, top);
+    if (flatResult !== null) {
+      state.flatValue = flatResult;
+      updateFlatDie(state, flatResult);
+    }
     paintDie(state, state.faces);
   }
-  function turnDie(target) {
+  function turnDie(target, compact) {
     const state = dieState(target);
     if (!state) return;
-    beginDieTurn(state);
+    beginDieTurn(state, compact);
     settleDie(state);
   }
-  function followDieTurn(target, animation, duration) {
+  function followDieTurn(target, animation, duration, compact) {
     const state = dieState(target);
     if (!state) return;
-    beginDieTurn(state);
+    beginDieTurn(state, compact);
     const { axis, direction } = state.turn;
-    let nextFlatTop = state.flatPips && dieTop(rotateDieFaces(state.faces, axis, direction, 0));
+    let pendingFlatResult = state.turn.flatResult;
     const frame = () => {
       if (feedbackAnimations.get(target) !== animation || !state.turn) return;
       const elapsed = Math.min(1, (animation.currentTime ?? 0) / duration);
-      if (nextFlatTop && elapsed >= compactDieApex) {
-        updateFlatDie(state, nextFlatTop);
-        nextFlatTop = null;
+      if (pendingFlatResult !== null && elapsed >= compactDieApex) {
+        updateFlatDie(state, pendingFlatResult);
+        pendingFlatResult = null;
       }
       // Ease the rotation with the lift and finish the quarter turn at contact.
       const travel = Math.min(1, elapsed / .92);
@@ -185,19 +192,19 @@
       document.addEventListener('visibilitychange', () => { if (document.hidden) cancelFeedback(); });
     }
     if (document.hidden) { cancelFeedback(); return; }
+    const isRoll = action === 'randomize';
+    const compact = isRoll && scope.matchMedia('(max-width: 900px), (pointer: coarse) and (max-width: 1100px)').matches;
     if (feedbackMotion.matches) {
       cancelFeedback();
-      if (action === 'randomize') button.querySelectorAll('[data-die-face]').forEach(turnDie);
+      if (isRoll) button.querySelectorAll('[data-die-face]').forEach(target => turnDie(target, compact));
       return;
     }
-    const isRoll = action === 'randomize';
     const activeThrow = isRoll && activeDiceThrows.get(button);
     if (activeThrow) {
       // Bar parameters update on every click; only the decorative turns are grouped.
       activeThrow.queued = true;
       return;
     }
-    const compact = isRoll && scope.matchMedia('(max-width: 900px), (pointer: coarse) and (max-width: 1100px)').matches;
     // Both dice finish together on phones, where only the flat die is visible.
     const hop = (face, side) => {
       const jump = 3.1 + Math.random() * 0.45;
@@ -233,13 +240,13 @@
     const landings = [];
     for (const { target, duration, frames } of responses) {
       if (typeof target?.animate !== 'function') {
-        if (isRoll) turnDie(target);
+        if (isRoll) turnDie(target, compact);
         continue;
       }
       feedbackAnimations.get(target)?.cancel();
       const animation = target.animate(frames, { duration, easing: isRoll ? 'linear' : 'ease-out' });
       feedbackAnimations.set(target, animation);
-      if (isRoll) followDieTurn(target, animation, duration);
+      if (isRoll) followDieTurn(target, animation, duration, compact);
       const done = landed => {
         if (feedbackAnimations.get(target) !== animation) return false;
         feedbackAnimations.delete(target);

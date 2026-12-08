@@ -4,7 +4,8 @@ Desktop uses two projected dice in a 21 px slot. Each hops, turns by 90 degrees
 about a side axis and lands back in place within 365–415 ms. The same six
 physical faces move throughout the turn. In the compact controls layout, a single
 outlined die uses a 20 px slot and makes a 310 ms hop with a short settling shake. The
-pips change at the peak, about 93 ms into the response. Rapid clicks let the
+result is sampled independently from 1 to 6, including repeat faces, and
+revealed at the peak about 93 ms into the response. Rapid clicks let the
 active response land and queue at most one follow-up. Reduced motion updates
 the face without a hop. Randomize updates parameters immediately.
 
