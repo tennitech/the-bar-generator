@@ -2,8 +2,9 @@
 
 Both Home routes fill the visible viewport with horizontal bar lanes. The
 layout adds or removes lanes as the viewport height changes and preserves
-the responsive bar proportions and gaps. Autoplay runs at 80% of its
-previous speed. A short fade introduces the bars. The RCOS credit and logo
+the responsive bar proportions and gaps. At the reference scale, individual
+rows scroll at 14.4–29.6 CSS px/s, with a mean of 21.84 CSS px/s across the
+ten speed presets. A short fade introduces the bars. The RCOS credit and logo
 markup remain in HTML comments. Space and the device’s reduced-motion
 setting still pause scrolling.
 

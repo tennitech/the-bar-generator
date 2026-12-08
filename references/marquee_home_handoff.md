@@ -9,8 +9,9 @@ use authored default controls, reduced motion, white source mode and the
 canonical initial packing seed 1. The Artemis still retains its supplied vector
 source. The splash uses exact black, without a radial gradient. The Home
 route and its marquee alias fit horizontal lanes to the visible viewport and
-run automatic travel at 80% of the former pace. The clip applies at the
-viewport edge. The individual SVG design viewports and export timing are
+vary autoplay speed from 14.4 to 29.6 CSS px/s at the reference scale.
+The ten speeds preserve the slower Home marquee’s mean pace. The clip
+applies at the viewport edge. The individual SVG design viewports and export timing are
 independent of lane placement and scroll speed.
 
 The header mark is an ordinary `a href="./"` named `RPI — Home`; the routed base

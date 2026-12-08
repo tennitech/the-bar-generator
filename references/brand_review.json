@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-08",
   "reviewer": "OpenAI GPT-6 via Codex desktop; implementation and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "5770b4c6fb5589357b8f0f83815530a7bdc657dc4cd36ea86ad5a8aa5595f019",
+  "changeFingerprint": "3da5945ae199c9600183082f52336c4c6d3f6a425c9885a5f548e26db6087802",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "Horizontal lanes run across the viewport with responsive sizing, native links and black and white presentation. A short fade introduces the bar artwork and autoplay runs at 80% of its former speed. Space and the reduced-motion setting pause scrolling.",
+      "rationale": "Horizontal lanes run across the viewport with responsive sizing, native links and black and white presentation. A short fade introduces the bar artwork. Ten autoplay speeds from 14.4 to 29.6 CSS px/s at reference scale preserve the earlier reduced mean pace. Space and the reduced-motion setting pause scrolling.",
       "sources": [
         "design-principles",
         "color",
@@ -72,7 +72,7 @@
       "B09",
       "B10"
     ],
-    "disposition": "Existing B01\u2013B10 boundaries stay open. No disputed treatment or asset permission is expanded."
+    "disposition": "Existing B01–B10 boundaries stay open. No disputed treatment or asset permission is expanded."
   },
   "requiresFormalApproval": false,
   "approvalStatus": "not-required-for-home-layout-and-scroll",
@@ -88,7 +88,7 @@
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Chromium and Playwright WebKit verified horizontal rows and viewport coverage on both routes from phone to 4K sizes. Space, reduced motion, keyboard link navigation and storage behavior passed. Native mouse drag followed horizontal movement and ignored vertical travel in both engines with reduced motion. Chromium also verified touch drag, flick, vertical cancellation, tap navigation and drag recovery after resize or blur. Desktop and phone screenshots were visually inspected. White on black has 21:1 contrast. Physical-device and photosensitivity safety evaluation are outside this check."
+      "evidence": "Measured all ten autoplay speeds and alternating directions on both routes in Chromium and Playwright WebKit at 1440 × 900. Measured range was 14.4–29.6 CSS px/s. Space pause passed in both engines. Previous horizontal layout checks covered phone through 4K viewports, keyboard navigation, drag and reduced motion. White on black has 21:1 contrast. Physical-device and photosensitivity safety evaluation are outside this check."
     },
     {
       "name": "user acceptance",

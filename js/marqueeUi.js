@@ -19,7 +19,7 @@ const RELEASE_PROJECTION_SECONDS = 0.28;
 const RELEASE_SPRING_FREQUENCY = 10;
 const RELEASE_SPRING_DAMPING = 0.6;
 const RELEASE_STOP_DISTANCE = 0.5;
-const BASE_SPEEDS = [24, 28, 26, 30, 27, 29, 25, 28, 26, 30];
+const BASE_SPEEDS = [18, 32, 24, 37, 21, 27, 30, 20, 35, 29];
 const AUTOPLAY_SPEED_FACTOR = 0.8;
 // CSS-pixel viewport dimensions already incorporate browser/OS display scaling.
 // DPR affects raster sharpness, never the composition's physical size twice.
