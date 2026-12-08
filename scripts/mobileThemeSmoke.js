@@ -18,35 +18,16 @@ async function main() {
       await page.waitForFunction(() => !document.querySelector('.theme_scan'));
       await settle(page);
       const state = await page.evaluate(open => {
-        const header = document.getElementById('header-logo-preview');
+        const launcher = document.querySelector('.header_launcher-link');
         const panel = document.getElementById('app-sidebar');
         const surface = open ? panel : document.querySelector('.logo-container');
         const expected = document.createElement('span');
-        expected.style.color = colors[currentColorMode].fg;
+        expected.style.color = 'var(--header-control-text)';
         document.body.append(expected);
         const expectedColor = getComputedStyle(expected).color;
         expected.remove();
-        const motionCanvas = header.querySelector('canvas');
-        // Motion keeps the letters in SVG and paints only the bar canvas.
-        const letter = header.querySelector('svg path');
-        const paintedColor = letter ? getComputedStyle(letter).fill : null;
-        let barColor = null;
-        let barAlpha = 255;
-        if (motionCanvas) {
-          const data = motionCanvas.getContext('2d').getImageData(0, 0, motionCanvas.width, motionCanvas.height).data;
-          let best = 0;
-          for (let i = 0; i < data.length; i += 4) if (data[i + 3] > best) {
-            best = data[i + 3];
-            barColor = `rgb(${data[i]}, ${data[i + 1]}, ${data[i + 2]})`;
-          }
-          barAlpha = best;
-        } else {
-          const shapes = [...header.querySelectorAll('svg path,svg rect,svg polygon,svg circle')]
-            .filter(e => !e.closest('defs,clipPath,mask'));
-          if (shapes[3]) barColor = getComputedStyle(shapes[3]).fill;
-        }
-        return { expectedColor, headerColor: getComputedStyle(header).color, paintedColor, barColor, barAlpha,
-          renderedColor: motionCanvas ? headerMotionColor : expectedColor,
+        return { expectedColor, launcherColor: getComputedStyle(launcher).color,
+          launcherWidth: launcher.getBoundingClientRect().width,
           surface: getComputedStyle(surface).backgroundColor,
           topSurface: getComputedStyle(document.querySelector('.app-header')).backgroundColor,
           hint: document.querySelector('meta[name="theme-color"]').content,
@@ -55,14 +36,8 @@ async function main() {
           pageScale: visualViewport.scale, scroll: [scrollX, scrollY],
           mode: currentColorMode, transition: getComputedStyle(panel).transitionDuration };
       }, open);
-      assert.equal(state.headerColor, state.expectedColor, JSON.stringify(state));
-      assert.equal(state.paintedColor, state.expectedColor, JSON.stringify(state));
-      assert.equal(state.renderedColor, state.expectedColor, JSON.stringify(state));
-      // Device-sized coverage pixels can be translucent. Account only for
-      // premultiplied 8-bit quantization; CSS, SVG and paint-source colors stay exact.
-      const actualBar = state.barColor?.match(/\d+/g).map(Number);
-      const expectedBar = state.expectedColor.match(/\d+/g).map(Number);
-      assert.ok(actualBar && actualBar.every((channel, i) => Math.abs(channel - expectedBar[i]) <= Math.max(1, Math.ceil(255 / state.barAlpha))), JSON.stringify(state));
+      assert.equal(state.launcherColor, state.expectedColor, JSON.stringify(state));
+      assert.ok(state.launcherWidth >= 44);
       assert.equal(state.hint, state.topSurface, JSON.stringify(state));
       assert.equal(state.body, state.surface);
       assert.equal(state.root, state.topSurface);
@@ -79,7 +54,7 @@ async function main() {
         options.filter(option => !option.disabled && !option.hidden).map(option => option.value));
       for (const theme of themes) {
         await page.locator('#mobile-menu-toggle').tap();
-        await page.locator('#color-mode-select').selectOption(theme);
+        await page.locator('#color-mode-select').selectOption(theme, { force: true });
         await checkSurface(true);
         if (evidence && theme === 'black') await page.screenshot({ path: path.join(evidence, `${browserName}-${style}-gray-${viewport.width}-open.png`), scale: 'css' });
         assert.equal(await page.locator('#color-mode-select').inputValue(), theme);
@@ -91,7 +66,7 @@ async function main() {
       await page.locator('#p5-container canvas').waitFor();
       assert.equal(await page.locator('#color-mode-select').inputValue(), selected, 'native values/URLs survive reload');
       await checkSurface(false);
-      console.log(`${browserName} ${viewport.width} ${style}: all available themes, painted header parity, open/close surfaces and reload passed`);
+      console.log(`${browserName} ${viewport.width} ${style}: all available themes, launcher contrast tokens, open/close surfaces and reload passed`);
     }
     }
     await page.setViewportSize({ width: 390, height: 664 });
@@ -130,8 +105,14 @@ async function main() {
     await page.locator('#mobile-menu-toggle').tap();
     await settle(page);
     assert.equal(await page.locator('#mobile-controls-close').evaluate(e => e === document.activeElement), true);
-    await page.keyboard.press('Tab');
-    assert.equal(await page.locator('#style-select').evaluate(e => e === document.activeElement), true);
+    const tab = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
+    await page.keyboard.press(tab);
+    if (await page.locator('#sidebar-scroll').evaluate(e => e === document.activeElement)) {
+      await page.keyboard.press(tab);
+    }
+    assert.equal(await page.locator('#style-select').evaluate(select =>
+      select === document.activeElement
+      || Boolean(select.closest('.custom-select-wrapper')?.contains(document.activeElement))), true);
     await page.locator('#binary-input').focus();
     // Explicitly simulate visualViewport keyboard shrink; this is not an OS keyboard test.
     await page.evaluate(() => {

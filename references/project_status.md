@@ -5,7 +5,14 @@ slot, with a lighter outline and pips and a 6 px gap before the label. The die
 flicks and settles, revealing an independent 1–6 roll at the top of the hop.
 Consecutive rolls can repeat. Reduced motion updates the face immediately.
 Desktop keeps the 21 px pair of projected cubes.
-User acceptance is pending.
+The owner authorized publication of the compact dice preview at `c893a7a`.
+
+## December 8 generator launcher link
+
+The generator header uses a single Back to launcher link in place of its
+logo and product name. The link opens the marquee in the same browsing
+context. The workspace still renders the generated artwork, and the
+intro, export chooser and downloaded marks use the same logo geometry.
 
 ## December 8 dropdown alignment and Runway About
 

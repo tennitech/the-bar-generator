@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-08",
   "reviewer": "OpenAI GPT-6 via Codex desktop, implementation and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "b52b55468338fc396d89421188b231bef47b44a4f9f188f1a87bbc32920ce51b",
+  "changeFingerprint": "9ca24eed8e32ac76844f2d9f17f8aee3061fe74f79ae6b6ad732cfe886bd971e",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -49,7 +49,7 @@
     },
     "assets-and-approvals": {
       "status": "not-applicable",
-      "rationale": "An original rounded square and pips use the stroke convention of existing action icons. No external image or icon asset is introduced.",
+      "rationale": "An original rounded square and pips use the stroke convention of existing action icons. No external image or icon asset is introduced. The release screenshot contains only the generator’s compact Randomize button.",
       "sources": []
     },
     "governance": {
@@ -78,12 +78,12 @@
   "approvalStatus": "not-required-for-original-ui-icon",
   "approvalRationale": "The icon is original inline control geometry using existing button ink and surface tokens. It is outside the RPI logo and Bar systems and does not depend on a permission or approval exception.",
   "approvalEvidence": "No formal institutional approval claimed.",
-  "publicationScope": "Local preview for owner testing of independent compact die results.",
+  "publicationScope": "Public GitHub Pages release of the compact Randomize die after owner sign-off on preview c893a7a.",
   "checks": [
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "All 1,295 Jest tests passed across 106 suites, including the reveal timing, cancellation, reduced motion, and repeating each of the six possible faces."
+      "evidence": "All 1,295 Jest tests passed across 106 suites, including the reveal timing, cancellation, reduced motion, and repeating each of the six possible faces. Repeated after integration with main 22f8022."
     },
     {
       "name": "brand-policy",
@@ -93,7 +93,7 @@
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Chromium and WebKit on 390 px Ticker both displayed the controlled sequence 6, 6, 1, 1, 4 at 105 ms into the flick and after landing."
+      "evidence": "Chromium and WebKit on 390 px Ticker both displayed the controlled sequence 6, 6, 1, 1, 4 at 105 ms into the flick and after landing. After integrating main, both engines passed at 390, 847 and 1440 px, including spacing, repeat rolls, Undo and the launcher link."
     },
     {
       "name": "preview-export-parity",
@@ -102,8 +102,8 @@
     },
     {
       "name": "user acceptance",
-      "result": "pending",
-      "evidence": "The owner requested that rolls be able to repeat. The revised sampling is available in the preview."
+      "result": "passed",
+      "evidence": "The owner tested the compact die preview, requested independent repeat rolls, and then said “make it all live” after repeat rolls were handed off at c893a7a."
     }
   ]
 }
