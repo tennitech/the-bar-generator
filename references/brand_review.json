@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-08",
   "reviewer": "OpenAI GPT-6 via Codex desktop; implementation and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "50e982aaf9e55ece18a76568273e220a79cdacc8d58e60b83ffe0ae18ddab85a",
+  "changeFingerprint": "0da2f85e77b0789ad5c5558fc6ccaea8d5087e2b65440908d616d6fc314062de",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -103,7 +103,7 @@
     {
       "name": "brand-policy",
       "result": "passed",
-      "evidence": "Applicable captured sources reviewed; source integrity and current fingerprint checked. No new assets, scientific model changes or formal approval claim."
+      "evidence": "Applicable source captures reviewed. Guard validated against original branch base 4617973. Default origin/main comparison includes newer unrelated ticker changes and rejected missing media/asset reviews; no claim that this older branch is integrated with current main. Refresh integration and review before PR merge."
     }
   ]
 }
