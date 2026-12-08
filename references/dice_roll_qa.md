@@ -2,7 +2,7 @@
 
 Desktop uses two projected dice in a 21 px slot. Each hops, turns by 90 degrees
 about a side axis and lands back in place within 365–415 ms. The same six
-physical faces move throughout the turn. At 640 px and below, a single flat
+physical faces move throughout the turn. At 640 px and below, a single outlined
 die uses a 24 px slot and hops before showing a new face. Rapid clicks let the
 active response land and queue at most one follow-up. Reduced motion updates
 the face without a hop. Randomize updates parameters immediately.

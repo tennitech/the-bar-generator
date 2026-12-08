@@ -10,7 +10,7 @@
   ];
   const pipMarkup = (value, radius) => diePips[value].map(([x, y]) =>
     `<circle cx="${x}" cy="${y}" r="${radius}"/>`).join('');
-  const flatDiePips = value => pipMarkup(value, value >= 5 ? .1 : .116);
+  const flatDiePips = value => pipMarkup(value, value >= 5 ? .085 : .1);
   const diceState = new WeakMap();
   const projectDiePoint = ([x, y, z]) => [dieHalfWidth * (x - z), dieEdge * (y + (x + z) / 2)];
 
@@ -129,8 +129,8 @@
         ${dieMarkup([1, 4, 2])}
       </g>
       <g data-die-flat display="none" transform="translate(2 2) scale(20)">
-        <rect width="1" height="1" rx=".18" fill="currentColor" fill-opacity=".9"/>
-        <g data-die-flat-pips>${flatDiePips(6)}</g>
+        <rect width="1" height="1" rx=".18" fill="none" stroke="currentColor" stroke-width=".1"/>
+        <g data-die-flat-pips fill="currentColor">${flatDiePips(6)}</g>
       </g>
     </g>
   </svg>`;
