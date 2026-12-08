@@ -74,3 +74,25 @@ test.each(['svg', 'png', 'gif'])('bar-only %s filenames identify the crop withou
   expect(filename(snapshot, format)).toContain(format === 'svg' ? 'vector' : format === 'gif' ? '2320x464' : '4752x951');
   expect(filename({ ...snapshot, composition: 'logo' }, format)).not.toContain('bar-only');
 });
+
+test('themed frames use half the letter height or half the bar height without scaling the artwork', () => {
+  const { viewport } = require('../js/utils/exportOptions');
+  expect(viewport(RPI_LOGO_GEOMETRY, 'logo', true)).toEqual({
+    x: -55.74425, y: -55.74425, width: 361.4885, height: 261.977
+  });
+  expect(viewport(RPI_LOGO_GEOMETRY, 'bar', true)).toEqual({
+    x: -9, y: 123.4885, width: 268, height: 36
+  });
+  const jpg = dimensions('standard', RPI_LOGO_GEOMETRY, 'bar', 'jpg', true);
+  expect(jpg).toEqual({ logoWidth: 1000, scale: 4, width: 1072, height: 144 });
+  expect(filename({ background: '#d6001c', composition: 'bar', dimensions: jpg }, 'jpg'))
+    .toBe('rpi-bar-solid-bar-only-black-bg-d6001c-1072x144.jpg');
+});
+
+test('high-resolution GIF with a full-logo matte fits the two-frame memory budget', () => {
+  const { MAX_INPUT_FRAME_BYTES } = require('../js/utils/transparentGif');
+  const full = dimensions('large', RPI_LOGO_GEOMETRY, 'logo', 'gif', true);
+  expect(full.logoWidth).toBeGreaterThan(1000);
+  expect(full.width * full.height * 8).toBeLessThanOrEqual(MAX_INPUT_FRAME_BYTES);
+  expect(dimensions('large', RPI_LOGO_GEOMETRY, 'bar', 'gif', true).logoWidth).toBe(2000);
+});

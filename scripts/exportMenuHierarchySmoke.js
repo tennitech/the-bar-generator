@@ -19,15 +19,15 @@ const evidence = process.env.RPI_EVIDENCE_DIR;
       if (!await page.locator('#save-menu').isVisible()) await page.locator('#save-button').click();
       assert.equal(await page.locator('#export-download-label').textContent(), 'Download');
       assert.equal(await page.locator('#export-copy-label').textContent(), 'Copy');
-      assert.deepEqual(await page.locator('.export_download-actions .option-label').allTextContents(), ['PNG', 'SVG', 'GIF']);
+      assert.deepEqual(await page.locator('.export_download-actions .option-label').allTextContents(), ['PNG', 'SVG', 'JPG', 'GIF']);
       assert.deepEqual(await page.locator('.export_copy-actions .option-label').allTextContents(), ['PNG', 'SVG']);
       assert.equal(await page.locator('.export_group-label svg').count(), 0);
-      assert.equal(await page.locator('.save-option .export_action-icon[aria-hidden="true"][focusable="false"]').count(), 5);
+      assert.equal(await page.locator('.save-option .export_action-icon[aria-hidden="true"][focusable="false"]').count(), 6);
       assert.equal(await page.locator('.export_copy-actions').evaluate(el => getComputedStyle(el).borderLeftWidth), '1px');
       const [download, copy] = await page.evaluate(() => ['.export_download-actions', '.export_copy-actions'].map(selector => { const r = document.querySelector(selector).getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width }; }));
       assert.equal(download.y, copy.y);
       assert(copy.x >= download.x + download.width);
-      for (const [id, verb, format] of [['save-png', 'Download', 'PNG'], ['save-svg', 'Download', 'SVG'], ['save-loop-gif', 'Download', 'GIF'], ['copy-svg', 'Copy', 'SVG'], ['copy-png', 'Copy', 'PNG']]) {
+      for (const [id, verb, format] of [['save-png', 'Download', 'PNG'], ['save-svg', 'Download', 'SVG'], ['save-jpg', 'Download', 'JPG'], ['save-loop-gif', 'Download', 'GIF'], ['copy-svg', 'Copy', 'SVG'], ['copy-png', 'Copy', 'PNG']]) {
         assert.match(await page.locator(`#${id}`).getAttribute('aria-label'), new RegExp(`^${verb} ${format}:`));
       }
       const appearance = await page.evaluate(() => {
@@ -36,7 +36,7 @@ const evidence = process.env.RPI_EVIDENCE_DIR;
         const luminance = values => values.map(n => { const c = n / 255; return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; }).reduce((n, c, i) => n + c * [.2126, .7152, .0722][i], 0);
         const bg = luminance(rgb(style.backgroundColor));
         return { shadow: style.boxShadow, bg: style.backgroundColor, blur: style.backdropFilter,
-          contrast: ['.export_size-label', '.export_group-label', '.option-label', '.option-desc', '.export_note'].map(selector => {
+          contrast: ['.export_background', '.export_size-label', '.export_group-label', '.option-label', '.option-desc', '.export_note'].map(selector => {
             const fg = luminance(rgb(getComputedStyle(menu.querySelector(selector)).color));
             return (Math.max(bg, fg) + .05) / (Math.min(bg, fg) + .05);
           }) };
@@ -59,7 +59,7 @@ const evidence = process.env.RPI_EVIDENCE_DIR;
       assert.equal(await page.locator('#save-menu').evaluate(el => el.scrollWidth <= el.clientWidth), true);
       assert(box.x >= 0 && box.x + box.width <= width + 1);
       assert(box.y >= 0 && box.y + box.height <= height + 1);
-      for (const id of ['save-png', 'save-svg', 'save-loop-gif', 'copy-png']) {
+      for (const id of ['save-png', 'save-svg', 'save-jpg', 'save-loop-gif', 'copy-png']) {
         const height = await page.locator(`#${id}`).evaluate(el => el.getBoundingClientRect().height);
         assert(height >= 44);
       }
@@ -75,6 +75,9 @@ const evidence = process.env.RPI_EVIDENCE_DIR;
     await page.evaluate(() => { embedSupport.clipboardBlocked = window.__clipboardBlocked; logoClipboard.sync(); });
     await page.setViewportSize({ width: 1440, height: 900 }); await page.waitForTimeout(300);
     await page.locator('#save-button').focus(); await page.keyboard.press('Enter');
+    await page.locator('#export-composition-logo').focus();
+    await page.keyboard.press('Tab');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'export-include-background');
     await page.keyboard.press('Tab');
     assert.equal(await page.evaluate(() => document.activeElement.id), 'export-size-large');
     assert.notEqual(await page.locator('.export_size-option:has(#export-size-large)').evaluate(el => getComputedStyle(el).outlineStyle), 'none');

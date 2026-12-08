@@ -3981,6 +3981,25 @@ body { min-height: 0; }
   .export_choice:has(input:focus-visible), .export_menu :is(.save-option, .export_cancel):focus-visible { outline-color: Highlight; }
 }
 
+.export_background {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  margin-block: 0.25rem 0.5rem;
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+.export_background input { accent-color: var(--text-primary); }
+.export_background input:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
+.export_background-swatch {
+  width: 1rem;
+  height: 1rem;
+  margin-inline-start: auto;
+  border: 1px solid var(--control-border);
+  border-radius: var(--control-radius);
+}
 .export_dimensions { margin-top: 0.75rem; font: 0.75rem/1.5 'RPIGeistMono', monospace; color: var(--text-primary); font-variant-numeric: tabular-nums; }
 .export_note, .export_host-note { margin-top: 0.25rem; font-size: 0.75rem; line-height: 1.5; color: var(--text-secondary); }
 .export_host-note { margin: 0; padding: 0.75rem 1rem; border-top: 1px solid var(--border-color); }

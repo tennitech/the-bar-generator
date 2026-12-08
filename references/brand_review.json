@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "reviewedOn": "2026-12-08",
-  "reviewer": "OpenAI GPT-6 via Codex; implementation, testing and self-review",
+  "reviewer": "OpenAI GPT-6 via Codex, implementation and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "9b77bccc57b662ba356890ec3fee7a5824a10a6016031bc54a6a1b29f666b5d4",
+  "changeFingerprint": "d57e4db7c49b0b551510e695c12a4c817a6a097f5627836b7bbcfd056cc36769",
   "areas": {
     "foundations": {
       "status": "reviewed",
-      "rationale": "Runway explains the concrete inspiration for the supplied bar.",
+      "rationale": "The export controls expose the actual composition, theme pairing and resulting raster dimensions.",
       "sources": [
         "home",
         "about-our-brand",
@@ -16,7 +16,7 @@
     },
     "copy": {
       "status": "reviewed",
-      "rationale": "The owner-supplied sentence credits the RPI Flying Club by name and links to its website.",
+      "rationale": "The checkbox names the setting and the unavailable JPG action explains the prerequisite. Existing RPI composition labels are retained.",
       "sources": [
         "naming-conventions",
         "voice-tone"
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "Both closed dropdowns inherit the shared arrow inset. The About link uses the existing underlined link and visible focus treatment.",
+      "rationale": "The native checkbox uses existing interface text colors and font, with a theme swatch, visible keyboard focus and the existing dashed unavailable state.",
       "sources": [
         "design-principles",
         "color",
@@ -34,7 +34,7 @@
     },
     "bar-and-exports": {
       "status": "reviewed",
-      "rationale": "Reviewed the club-bar context and existing fixed artwork. The changes affect the control inset and description DOM only, with no drawing or export code changes.",
+      "rationale": "The existing official vectors, fixed viewport, pattern rules and ink are reused. A half-letter or half-bar matte frames the frozen snapshot. The explicit SVG rectangle is editable. GIF uses the same binary coverage and animation geometry.",
       "sources": [
         "logo-system",
         "the-bar",
@@ -44,17 +44,17 @@
     },
     "media": {
       "status": "not-applicable",
-      "rationale": "No media changes.",
+      "rationale": "The feature adds no media asset or special brand application. Existing GIF loops are assessed in bar-and-exports.",
       "sources": []
     },
     "assets-and-approvals": {
       "status": "not-applicable",
-      "rationale": "No artwork, fonts, or license changes. The link credits the club and conveys no approval or redistribution rights.",
+      "rationale": "No new source asset, bundled file, permission or official logo-library entry is involved.",
       "sources": []
     },
     "governance": {
       "status": "not-applicable",
-      "rationale": "No brand policy, archived evidence, or validation rules changed.",
+      "rationale": "Official source captures, policy, and enforcement are outside the change scope. This file records the implementation review.",
       "sources": []
     }
   },
@@ -72,33 +72,38 @@
       "B09",
       "B10"
     ],
-    "disposition": "Existing conflicts remain open, including B10 on club and institutional approvals. The copy credits the club and makes no approval claim."
+    "disposition": "A theme matte frames existing artwork. The change adds no pattern, logo pairing, asset or permission and resolves no existing conflict."
   },
   "requiresFormalApproval": false,
-  "approvalStatus": "not-required-for-description-and-control-alignment",
-  "approvalRationale": "The owner supplied the description and website. No new club identity or artwork is introduced.",
-  "approvalEvidence": "No formal institutional approval claimed.",
-  "publicationScope": "Generator dropdown alignment and Runway About copy and club website link.",
+  "approvalStatus": "no-new-formal-approval-required-for-export-control",
+  "approvalRationale": "The control packages existing theme pairs and official geometry. Existing artwork approval boundaries continue to apply.",
+  "approvalEvidence": "Owner requested theme backgrounds and proportional padding in the implementation chat. No institutional approval claimed.",
+  "publicationScope": "Generator export controls, tests and project references for GitHub issue #239.",
   "checks": [
     {
       "name": "brand-policy",
       "result": "passed",
-      "evidence": "Source integrity and final changed-file fingerprint verified with npm run check:brand."
+      "evidence": "Checked the archived sources and final changed-file fingerprint with the brand guard."
     },
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "1,287 tests passed across 106 suites on Node.js 22.23.0."
+      "evidence": "106 Jest suites and 1,289 tests passed using Node.js 22.16.0."
     },
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Chromium and WebKit at desktop and emulated iPhone widths confirmed matching dropdown insets, the Runway text, and link activation with Enter. Chromium verified Tab focus and the desktop Gray on Black screenshot was visually inspected."
+      "evidence": "Chromium export hierarchy and choice-state smoke scripts checked compact and desktop widths, keyboard activation, focus, disabled recovery, contrast and forced colors under reduced motion. Inspected compact menu screenshot."
     },
     {
       "name": "preview-export-parity",
-      "result": "not-applicable",
-      "evidence": "Only the control inset and About DOM changed. The renderer, geometry, artwork, and export paths are unchanged."
+      "result": "passed",
+      "evidence": "Chromium downloaded and decoded PNG, JPEG, SVG and animated GIF from the Ticker route. Checked both compositions, frame sizes, painted corners for red and white themes, transparent PNG fallback and SVG matte geometry. WebKit separately downloaded and decoded the high-resolution full-logo PNG/JPEG and bar-only JPG/GIF."
+    },
+    {
+      "name": "user-acceptance",
+      "result": "pending",
+      "evidence": "Preview available for the owner to test. Exact destination-app clipboard behavior and print placement were not tested."
     }
   ]
 }

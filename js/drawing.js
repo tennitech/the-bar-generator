@@ -925,7 +925,10 @@ function captureLogoExportSnapshot(options = {}) {
   if (graphBlocker) throw new Error(graphBlocker);
   const nucleotideBlocker = window.NucleotidePattern?.exportBlocker(document);
   if (nucleotideBlocker) throw new Error(nucleotideBlocker);
-  const foreground = colors[currentColorMode] ? colors[currentColorMode].fg : '#000000';
+  const scheme = colors[currentColorMode] || colors.black;
+  const foreground = scheme?.fg || '#000000';
+  const background = window.logoExportUI.includeBackground?.() ? scheme?.bg || '#ffffff' : null;
+  if (options.format === 'jpg' && !background) throw new Error('Include the theme background to export JPG.');
   // Still files and clipboard images retain their resting phase. Ring GIFs
   // capture the exact live phase without changing playback or saved settings.
   const family = normalizeStyleValue(styleSelect ? styleSelect.value : 'solid');
@@ -954,16 +957,17 @@ function captureLogoExportSnapshot(options = {}) {
   const title = Array.from(String(safeName).normalize('NFC').replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g, '').trim()).slice(0, 80).join('');
   const geometry = RPI_LOGO_GEOMETRY;
   const composition = window.logoExportOptions.normalizeComposition(window.logoExportUI.composition?.());
-  const viewport = window.logoExportOptions.viewport(geometry, composition);
+  const viewport = window.logoExportOptions.viewport(geometry, composition, Boolean(background));
   const gifPolicy = options.format === 'gif' && family === 'wave-quantum'
     ? window.loopingGifUtils.getRingGifExportPolicy(values, { size: window.logoExportUI.size(), composition }) : null;
-  const dimensions = window.logoExportOptions.dimensions(gifPolicy ? gifPolicy.size : window.logoExportUI.size(), geometry, composition, options.format);
+  const dimensions = window.logoExportOptions.dimensions(gifPolicy ? gifPolicy.size : window.logoExportUI.size(), geometry, composition, options.format, Boolean(background));
   const inkName = ({ '#ffffff': 'white', '#000000': 'black', '#d6001c': 'red',
     '#0081ce': 'blue', '#cdac38': 'gold', '#e1edf5': 'silver', '#b9ccd8': 'gray' })[foreground.toLowerCase()] || currentColorMode;
   const rgb = [0, 2, 4].map(offset => parseInt(foreground.replace('#', '').slice(offset, offset + 2), 16));
   const letters = composition === 'bar' ? '' : Object.values(geometry.paths).map(path => `<path d="${path}" fill="${foreground}"/>`).join('');
-  const svgSource = `<?xml version="1.0" encoding="UTF-8"?>\n<svg width="${viewport.width}" height="${viewport.height}" viewBox="${viewport.x} ${viewport.y} ${viewport.width} ${viewport.height}" xmlns="http://www.w3.org/2000/svg"><title>${escapeExportXML(title || `RPI ${family} ${composition === 'bar' ? 'bar' : 'logo'}`)}</title>${letters}${barMarkup}</svg>`;
-  return Object.freeze({ family, currentShader, colorMode: currentColorMode, foreground, rgb, inkName, title,
+  const backdrop = background ? `<rect data-export-background="" x="${viewport.x}" y="${viewport.y}" width="${viewport.width}" height="${viewport.height}" fill="${background}"/>` : '';
+  const svgSource = `<?xml version="1.0" encoding="UTF-8"?>\n<svg width="${viewport.width}" height="${viewport.height}" viewBox="${viewport.x} ${viewport.y} ${viewport.width} ${viewport.height}" xmlns="http://www.w3.org/2000/svg"><title>${escapeExportXML(title || `RPI ${family} ${composition === 'bar' ? 'bar' : 'logo'}`)}</title>${backdrop}${letters}${barMarkup}</svg>`;
+  return Object.freeze({ family, currentShader, colorMode: currentColorMode, foreground, background, rgb, inkName, title,
     waveformRecording: scopeCapture?.recording,
     values: Object.freeze(values), gifPolicy: gifPolicy && Object.freeze(gifPolicy), geometry, composition, viewport: Object.freeze(viewport), dimensions: Object.freeze(dimensions), svgSource });
 }
@@ -981,14 +985,18 @@ function awaitExportTask(promise, signal) {
   });
 }
 
-async function createRasterExportBlob(snapshot, signal, onStage = () => {}) {
+async function createRasterExportBlob(snapshot, signal, onStage = () => {}, format = 'png') {
   throwIfExportCancelled(signal);
-  onStage('Rendering PNG…');
+  const label = format.toUpperCase();
+  const mime = format === 'jpg' ? 'image/jpeg' : 'image/png';
+  onStage(`Rendering ${label}…`);
   const { dimensions, geometry } = snapshot;
   const viewport = snapshot.viewport || window.logoExportOptions.viewport(geometry, snapshot.composition);
   const xml = new DOMParser().parseFromString(snapshot.svgSource, 'image/svg+xml');
   if (xml.querySelector('parsererror')) throw new Error('The selected SVG could not be rendered.');
   const root = xml.documentElement;
+  // The canvas paints the matte once across the full pixel viewport.
+  if (snapshot.background) root.querySelector('[data-export-background]')?.remove();
   root.setAttribute('width', dimensions.width);
   root.setAttribute('height', dimensions.height);
   // Whole-pixel viewport plus uniform scale: do not stretch the official mark.
@@ -1001,11 +1009,16 @@ async function createRasterExportBlob(snapshot, signal, onStage = () => {}) {
     throwIfExportCancelled(signal);
     canvas.width = dimensions.width; canvas.height = dimensions.height;
     const ctx = canvas.getContext('2d');
-    if (!ctx) throw new Error('PNG rendering is unavailable. Choose Smaller file and try again.');
+    if (!ctx) throw new Error(`${label} rendering is unavailable. Choose Smaller file and try again.`);
+    // Cover fractional-pixel rounding at the edges of opaque raster exports.
+    if (snapshot.background) {
+      ctx.fillStyle = snapshot.background;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
     ctx.drawImage(image, 0, 0);
-    onStage('Encoding PNG…');
+    onStage(`Encoding ${label}…`);
     return await awaitExportTask(new Promise((resolve, reject) => canvas.toBlob(blob =>
-      blob && blob.type === 'image/png' ? resolve(blob) : reject(new Error('PNG encoding failed. Choose Smaller file and try again.')), 'image/png')), signal);
+      blob && blob.type === mime ? resolve(blob) : reject(new Error(`${label} encoding failed. Choose Smaller file and try again.`)), mime, 0.98)), signal);
   } finally { URL.revokeObjectURL(url); image.src = ''; canvas.width = 0; canvas.height = 0; }
 }
 
@@ -1078,7 +1091,7 @@ function startLogoDownload(blob, filename) {
 }
 
 async function runLogoExport(format) {
-  if (!['png', 'svg', 'gif'].includes(format)) return null;
+  if (!['png', 'jpg', 'svg', 'gif'].includes(format)) return null;
   const job = window.logoExportUI.begin(format);
   if (!job) return null;
   const started = performance.now();
@@ -1092,8 +1105,8 @@ async function runLogoExport(format) {
     throwIfExportCancelled(job.controller.signal);
     let blob, metrics = {};
     if (format === 'svg') blob = new Blob([snapshot.svgSource], { type: 'image/svg+xml' });
-    else if (format === 'png') blob = await createRasterExportBlob(snapshot, job.controller.signal,
-      stage => window.logoExportUI.message(job, stage));
+    else if (format === 'png' || format === 'jpg') blob = await createRasterExportBlob(snapshot, job.controller.signal,
+      stage => window.logoExportUI.message(job, stage), format);
     else {
       if (!window.loopingGifUtils.isLoopingGifEligibleStyle(snapshot.family)) throw new Error('This pattern does not have a looping GIF.');
       const plan = window.loopingGifUtils.getLoopingGifFramePlan(snapshot.family, snapshot.values, { barWidth: snapshot.geometry.width });
@@ -1103,7 +1116,8 @@ async function runLogoExport(format) {
       }
       renderer = createCapturedGifRenderer(snapshot, plan);
       const result = await window.transparentGifUtils.encode({ ...snapshot.dimensions, frameCount: plan.frameCount,
-        style: snapshot.family, periodSeconds: plan.periodSeconds, foreground: snapshot.rgb, workerScript: LOOP_GIF_WORKER_PATH,
+        style: snapshot.family, periodSeconds: plan.periodSeconds, foreground: snapshot.rgb,
+        background: snapshot.background?.slice(1).match(/../g).map(channel => parseInt(channel, 16)), workerScript: LOOP_GIF_WORKER_PATH,
         renderFrame: renderer.renderFrame, signal: job.controller.signal,
         onProgress: progress => window.logoExportUI.report(job, progress) });
       blob = result.blob; metrics = result.metrics;

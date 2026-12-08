@@ -21,7 +21,7 @@ The existing Download Asset menu contains two copy actions. Native `ClipboardIte
 
 - **Copy SVG** writes only `image/svg+xml`, preserving the shared standalone vector document, namespaces, viewBox, official paths and selected bar geometry. No plain text, HTML, proprietary format or raster alternate is supplied.
 - **SVG copy unavailable** is disabled when the browser cannot write native SVG. The independent **Download SVG** action saves the vector file. No source-text fallback remains.
-- **Copy PNG** writes `image/png` with smooth partial alpha and the selected raster size. When unavailable, its disabled action points to the existing PNG download.
+- **Copy PNG** writes `image/png` at the selected raster size, with smooth partial alpha by default. Include theme background uses the same solid frame as download for both Copy PNG and Copy SVG. When unavailable, its disabled action points to the existing PNG download.
 
 ## SVG paste correction — October 27, 2026
 

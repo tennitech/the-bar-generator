@@ -18,7 +18,8 @@ const evidence = process.env.RPI_EVIDENCE_DIR;
       await page.locator('#save-button').click();
       const appearance = () => page.locator('.export_choice').evaluateAll(choices => choices.map(el => {
         const style = getComputedStyle(el), input = el.querySelector('input'), rect = el.getBoundingClientRect();
-        return { id: input.id, checked: input.checked, x: rect.x, y: rect.y, width: rect.width, height: rect.height,
+        const settings = el.closest('.export_settings').getBoundingClientRect();
+        return { id: input.id, checked: input.checked, x: rect.x - settings.x, y: rect.y - settings.y, width: rect.width, height: rect.height,
           bg: style.backgroundColor, fg: style.color, borderWidth: style.borderWidth, border: style.borderColor,
           weight: getComputedStyle(el.querySelector('.export_choice-text')).fontWeight,
           radio: [getComputedStyle(input).width, getComputedStyle(input).height],
@@ -38,6 +39,12 @@ const evidence = process.env.RPI_EVIDENCE_DIR;
       await page.locator('#export-composition-logo').focus();
       await page.keyboard.press('ArrowRight');
       assert.equal(await page.locator('#export-composition-bar').isChecked(), true);
+      await page.keyboard.press('Tab');
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'export-include-background');
+      assert.equal(await page.locator('#save-jpg').isDisabled(), true);
+      await page.keyboard.press('Space');
+      assert.equal(await page.locator('#save-jpg').isEnabled(), true);
+      await page.keyboard.press('Space');
       await page.keyboard.press('Tab');
       assert.equal(await page.evaluate(() => document.activeElement.id), 'export-size-large');
       await page.keyboard.press('ArrowDown');
@@ -60,7 +67,7 @@ const evidence = process.env.RPI_EVIDENCE_DIR;
       assert.equal(await page.getByRole('radio', { name: 'High resolution Recommended', exact: true }).count(), 1);
       // Busy jobs retain selection, block changes, and recover on cancel/finish.
       await page.evaluate(() => { window.exportChoiceTestJob = logoExportUI.begin('gif'); });
-      for (const id of ['export-composition-logo', 'export-composition-bar', 'export-size-large', 'export-size-standard', 'save-png']) {
+      for (const id of ['export-composition-logo', 'export-composition-bar', 'export-size-large', 'export-size-standard', 'export-include-background', 'save-png', 'save-jpg']) {
         assert.equal(await page.locator(`#${id}`).isDisabled(), true);
       }
       await page.locator('#export-cancel').click();
