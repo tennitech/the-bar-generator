@@ -14,13 +14,12 @@ The gentlest rows drift at 8, 10.4 and 12.8 CSS px/s. The clip
 applies at the viewport edge. The individual SVG design viewports and export timing are
 independent of lane placement and scroll speed.
 
-Hover a bar to reveal its name and, where there is room, a short description.
-The text fits in the gap at the visible width of the artwork and links to its
-existing generator URL. Mouse clicks on the bar still open the generator
-directly. Touch users tap to open the card and tap it to navigate. Keyboard
-users Tab to Browse bar designs, use the left and right arrow keys to choose
-a sample, then press Enter. Escape dismisses the card. Short descriptions
-come from the same information record used by the generator.
+Hover a bar to reveal a Geist Mono label and right arrow beside its left
+edge. The label fits in the gap and links to the sample's generator URL.
+Mouse clicks on the bar still open the generator directly. Touch users
+tap to open the label and tap it to navigate. Keyboard users Tab to Browse
+bar designs, use the left and right arrow keys to choose a sample, then
+press Enter. Escape dismisses the label.
 
 The header mark is an ordinary `a href="./"` named `RPI — Home`; the routed base
 resolves the site root. There is no click/key interception. Artwork ink is

@@ -316,7 +316,7 @@ function createMarqueeFocusFade(stage) {
       || stage.querySelector('.bar_asset_wrap:focus-visible')
       || (hover?.matches === false ? null : pointer);
     active = selected && stage.contains(selected) ? selected : null;
-    const inactiveOpacity = stage.hasAttribute?.('data-marquee-details') ? 0.72 : 0.2;
+    const inactiveOpacity = stage.hasAttribute?.('data-marquee-details') ? 0.45 : 0.2;
     field.target = active ? inactiveOpacity : 1;
     for (const [asset, motion] of highlights) motion.target = asset === active ? 1 : field.target;
     if (active && (!highlights.has(active) || highlights.get(active).value < field.value)) {
@@ -823,9 +823,7 @@ function bindMarqueeDetails(stage, rowStates) {
   const panel = document.getElementById('marquee-details');
   if (typeof panel?.showPopover !== 'function') return () => {};
   const title = document.getElementById('marquee-details-title');
-  const summary = document.getElementById('marquee-details-summary');
   const link = panel.querySelector('[data-marquee-details-link]');
-  const descriptions = window.BarInformation?.descriptions;
   let selection = null, hoverAsset = null, hoverTimer = 0, dismissTimer = 0;
   let pressedAsset = null, pressType = '';
 
@@ -874,7 +872,6 @@ function bindMarqueeDetails(stage, rowStates) {
     panel.style.width = `${width}px`;
     panel.style.height = `${height}px`;
     panel.dataset.placement = useAbove ? 'above' : 'below';
-    panel.dataset.compact = String(width < 256);
   }
 
   function open(asset, focus = false) {
@@ -890,7 +887,6 @@ function bindMarqueeDetails(stage, rowStates) {
       asset.setAttribute('aria-expanded', 'true');
       stage.dispatchEvent(new Event('marquee-details-change'));
       title.textContent = asset.dataset.barLabel;
-      summary.textContent = descriptions?.[asset.dataset.barStyle]?.summary || '';
       link.href = asset.href;
       link.setAttribute('aria-label', `Open ${asset.dataset.barLabel} in the generator`);
       panel.showPopover();
