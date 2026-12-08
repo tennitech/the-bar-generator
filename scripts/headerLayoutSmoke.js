@@ -30,7 +30,7 @@ async function measure(page) {
     const counter = document.querySelector('.lunar_counter');
     return {
       title: box(title),
-      text: title.querySelector('.brand_title-text').textContent.replace(/\s+/g, ' ').trim(),
+      text: title.querySelector('.header_launcher-content').lastElementChild.textContent.trim(),
       font: getComputedStyle(title).font,
       weight: getComputedStyle(title).fontWeight,
       opacity: getComputedStyle(title).opacity,
@@ -57,7 +57,7 @@ async function measure(page) {
   });
 }
 function check(m, compact) {
-  assert.equal(m.text, 'The Bar Generator');
+  assert.equal(m.text, 'Back to launcher');
   assert.equal(m.weight, '500');
   assert.equal(m.opacity, '1');
   assert.equal(m.ellipsis, 'clip');
