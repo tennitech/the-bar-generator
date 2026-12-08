@@ -44,27 +44,24 @@ test.each(styles)('%s Randomize uses the decorative dimensional dice with its ac
 });
 
 
-test('both rounded dice project equal-edged cubes from different views', () => {
+test('both cubes use the same isometric axes with translation-only placement', () => {
   const svg = fixture('ticker').button.children[0].innerHTML;
-  const outlines = [...svg.matchAll(/data-die-face="(?:back|front)">\s*<g transform="[^"]+">\s*<path d="([^"]+)"/g)]
-    .map(([, outline]) => outline);
-  expect(outlines).toHaveLength(2);
-  expect(outlines[0]).not.toBe(outlines[1]);
+  const dice = [...svg.matchAll(/data-die-face="(?:back|front)">\s*<g transform="translate\(([^)]+)\)">\s*<path d="([^"]+)"/g)];
+  expect(dice).toHaveLength(2);
+  const [[, rearPosition, rearOutline], [, frontPosition, frontOutline]] = dice;
+  expect(rearPosition).not.toBe(frontPosition);
+  expect(rearOutline).toBe(frontOutline);
 
-  for (const outline of outlines) {
-    // Each quadratic rounds a corner using the original vertex as its control.
-    const corners = [...outline.matchAll(/Q(-?[\d.]+) (-?[\d.]+)/g)]
-      .map(([, x, y]) => [Number(x), Number(y)]);
-    expect(corners).toHaveLength(6);
-    const edges = corners.slice(0, 3).map(([x, y], i) => [corners[i + 1][0] - x, corners[i + 1][1] - y]);
-
-    // The two rows of an orthographic projection are orthogonal and equal in length.
-    const widthSquared = edges.reduce((sum, [x]) => sum + x * x, 0);
-    const heightSquared = edges.reduce((sum, [, y]) => sum + y * y, 0);
-    const dot = edges.reduce((sum, [x, y]) => sum + x * y, 0);
-    expect(widthSquared / heightSquared).toBeCloseTo(1, 2);
-    expect(dot / widthSquared).toBeCloseTo(0, 2);
-  }
+  const corners = [...frontOutline.matchAll(/[ML](-?[\d.]+) (-?[\d.]+)/g)]
+    .map(([, x, y]) => [Number(x), Number(y)]);
+  expect(corners).toHaveLength(6);
+  const edge = Math.hypot(...corners[0]);
+  const directions = corners.map(([x, y], index) => {
+    const [nextX, nextY] = corners[(index + 1) % corners.length];
+    expect(Math.hypot(nextX - x, nextY - y)).toBeCloseTo(edge, 9);
+    return Math.round(Math.atan2(nextY - y, nextX - x) * 180 / Math.PI);
+  });
+  expect(directions).toEqual([30, 90, 150, -150, -90, -30]);
 });
 
 test.each([0, 1])('native click activation (detail=%s) randomizes once and animates both faces without delaying the action', detail => {

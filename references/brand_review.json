@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-08",
   "reviewer": "OpenAI GPT-6 via Codex desktop, implementation and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "71d44462740c43c6487f6cfa2fc2a6576b5d8c9705de9107f1dc514d17c20a91",
+  "changeFingerprint": "acf22bbe98c8338ec047ec14d796303c061f38c84c1457a74b1757b128e0bab8",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "The opaque silhouettes overlap within the existing 18 px slot. Rounded contours and distinct views of equal-edged cubes reflect observed real dice proportions. The stroke and shading use currentColor; the opaque faces track existing control surfaces.",
+      "rationale": "The two opaque cubes share one exact isometric projection, use a deliberate corner overlap, and remain in the existing 18 px slot. The SVG stroke and face shading use currentColor, and the opaque faces track existing control surfaces.",
       "sources": [
         "design-principles",
         "color",
@@ -49,7 +49,7 @@
     },
     "assets-and-approvals": {
       "status": "not-applicable",
-      "rationale": "Original inline paths and circles were authored from cube projections. Linked reference photography was used for visual observation only. No photo, icon, font or institution mark was imported.",
+      "rationale": "The icon uses original inline paths and circles derived from an isometric cube. No photo, icon, font or institution mark is imported.",
       "sources": []
     },
     "governance": {
@@ -83,7 +83,7 @@
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "All 1,276 Jest tests passed across 106 suites. The geometry regression checks that the two distinct rounded outlines project equal-edged cubes."
+      "evidence": "All 1,276 Jest tests passed across 106 suites. The geometry regression checks equal projected edges, the direction of all six perimeter segments and shared axes with translation-only placement."
     },
     {
       "name": "brand-policy",
@@ -103,7 +103,7 @@
     {
       "name": "user acceptance",
       "result": "pending",
-      "evidence": "The previously shown versions were rejected. The rounded, photo-informed cube revision is available for owner testing."
+      "evidence": "The owner rejected the earlier variants and requested isometric perspective. The shared-axis revision is available for owner testing."
     }
   ]
 }

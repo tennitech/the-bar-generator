@@ -1,35 +1,35 @@
 /* Prepare stable parameter chrome before renderer setup; bind runtime actions once. */
 (function (scope) {
-  // Orthographic projections of equal-edged cubes, with rounded silhouettes.
-  // Yaw, pitch, roll: back (32, 47, 17), front (-18, 24, -10), in degrees.
-  // Paint the front cube last so it covers the corner of the back cube.
-  const randomizeIcon = `<svg class="parameter_action-icon" data-control-icon="dice" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="var(--dice-surface, var(--surface-subtle))" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+  // Isometric cubes share the same vertical and ±30° axes. Their six
+  // perimeter segments and three edges from the center have equal length.
+  const dieEdge = 7.7;
+  const dieHalfHeight = dieEdge / 2;
+  const dieHalfWidth = dieHalfHeight * Math.sqrt(3);
+  const die = `
+    <path d="M0 -${dieEdge} L${dieHalfWidth} -${dieHalfHeight} L${dieHalfWidth} ${dieHalfHeight} L0 ${dieEdge} L-${dieHalfWidth} ${dieHalfHeight} L-${dieHalfWidth} -${dieHalfHeight} Z"/>
+    <path d="M-${dieHalfWidth} -${dieHalfHeight} L0 0 L0 ${dieEdge} L-${dieHalfWidth} ${dieHalfHeight} Z" fill="currentColor" fill-opacity=".2" stroke="none"/>
+    <path d="M-${dieHalfWidth} -${dieHalfHeight} L0 0 L${dieHalfWidth} -${dieHalfHeight} M0 0 L0 ${dieEdge}" fill="none" stroke-width=".9"/>`;
+  const randomizeIcon = `<svg class="parameter_action-icon" data-control-icon="dice" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="var(--dice-surface, var(--surface-subtle))" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
     <g data-die-face="back">
-      <g transform="translate(15.7 8.45)">
-        <path d="M-0.14 -7.29 Q0.88 -7.95 1.92 -7.03 L6.33 -3.11 Q7.37 -2.19 7.07 -1.22 L5.81 2.9 Q5.52 3.87 4.49 4.52 L0.14 7.29 Q-0.88 7.95 -1.92 7.03 L-6.33 3.11 Q-7.37 2.19 -7.07 1.22 L-5.81 -2.9 Q-5.52 -3.87 -4.49 -4.52 Z"/>
-        <path d="M6.33 -3.11 Q7.37 -2.19 7.07 -1.22 L5.81 2.9 Q5.52 3.87 4.49 4.52 L0.14 7.29 Q-0.88 7.95 -1.92 7.03 L0.97 1.88 Z" fill="currentColor" fill-opacity=".18" stroke="none"/>
-        <path d="M-5.33 -3.79 L0.97 1.88 L7.04 -2.18" fill="none" stroke-width=".95"/>
+      <g transform="translate(8.05 8.95)">
+        ${die}
         <g fill="currentColor" stroke="none">
-          <circle cx="0.91" cy="-5.19" r="0.95"/>
-          <circle cx="-1.91" cy="-3.4" r="0.95"/>
-          <circle cx="3.76" cy="-2.66" r="0.95"/>
-          <circle cx="0.95" cy="-0.87" r="0.95"/>
-          <circle cx="3.46" cy="2.83" r="1.02"/>
+          <circle cx="0" cy="-5.35" r=".9"/>
+          <circle cx="-2.55" cy="-3.85" r=".9"/>
+          <circle cx="2.55" cy="-3.85" r=".9"/>
+          <circle cx="0" cy="-2.35" r=".9"/>
+          <circle cx="-3.33" cy="1.93" r="1.08"/>
         </g>
       </g>
     </g>
     <g data-die-face="front">
-      <g transform="translate(8.15 15.1)">
-        <path d="M2.52 -7.06 Q1.92 -7.58 0.46 -7.12 L-5.76 -5.15 Q-7.22 -4.69 -6.97 -3.25 L-5.89 2.87 Q-5.64 4.31 -5.04 4.83 L-2.52 7.06 Q-1.92 7.58 -0.46 7.12 L5.76 5.15 Q7.22 4.69 6.97 3.25 L5.89 -2.87 Q5.64 -4.31 5.04 -4.83 Z"/>
-        <path d="M-5.76 -5.15 Q-7.22 -4.69 -6.97 -3.25 L-5.89 2.87 Q-5.64 4.31 -5.04 4.83 L-2.52 7.06 Q-1.92 7.58 -0.46 7.12 L-3.51 -1.42 Z" fill="currentColor" fill-opacity=".18" stroke="none"/>
-        <path d="M5.55 -4.08 L-3.51 -1.42 L-6.8 -4.45" fill="none" stroke-width=".95"/>
+      <g transform="translate(15.95 15.05)">
+        ${die}
         <g fill="currentColor" stroke="none">
-          <circle cx="-0.61" cy="0.23" r="1.06"/>
-          <circle cx="0.12" cy="4.37" r="1.06"/>
-          <circle cx="1.86" cy="1.64" r="1.06"/>
-          <circle cx="3.6" cy="-1.1" r="1.06"/>
-          <circle cx="4.33" cy="3.04" r="1.06"/>
-          <circle cx="-0.79" cy="-4.5" r="1.0"/>
+          <circle cx="0" cy="-3.85" r="1.1"/>
+          <circle cx="1.87" cy="4.47" r=".98"/>
+          <circle cx="3.33" cy="1.93" r=".98"/>
+          <circle cx="4.8" cy="-.62" r=".98"/>
         </g>
       </g>
     </g>
