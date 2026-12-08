@@ -39,8 +39,18 @@
       title.focus({ preventScroll: true });
     });
     close.addEventListener('click', dismiss);
-    // Keep generator shortcuts out of the modal while retaining native Tab/Escape.
-    dialog.addEventListener('keydown', event => event.stopPropagation());
+    const sourceLink = dialog.querySelector('a[href]');
+    dialog.addEventListener('keydown', event => {
+      event.stopPropagation();
+      if (event.key !== 'Tab') return;
+      if (event.shiftKey && (event.target === close || event.target === title)) {
+        event.preventDefault();
+        sourceLink.focus();
+      } else if (!event.shiftKey && event.target === sourceLink) {
+        event.preventDefault();
+        close.focus();
+      }
+    });
     dialog.addEventListener('cancel', event => {
       event.preventDefault();
       dismiss();

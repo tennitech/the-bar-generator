@@ -5,7 +5,7 @@ const base = process.env.RPI_SITE_URL || 'http://127.0.0.1:8000';
 (async () => {
   const browser = await ({ chromium, webkit }[engine]).launch();
   try {
-    for (const style of ['waveform', 'triangle-grid', 'circles-gradient']) for (const reducedMotion of ['no-preference', 'reduce']) for (const width of [1280, 320]) {
+    for (const style of ['binary', 'waveform', 'triangle-grid', 'circles-gradient']) for (const reducedMotion of ['no-preference', 'reduce']) for (const width of [1280, 320]) {
       const page = await browser.newPage({ viewport: { width, height: 844 }, reducedMotion });
       await page.addInitScript(() => {
         window.__actionFeedback = [];
@@ -29,7 +29,11 @@ const base = process.env.RPI_SITE_URL || 'http://127.0.0.1:8000';
         const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height };
       }));
       const initialBoxes = await boxes();
-      const capture = () => page.evaluate(() => captureLogoExportSnapshot().svgSource);
+      // A live scope captures new audio samples between clicks. Undo restores
+      // its controls, while static families can also compare exact SVG output.
+      const capture = () => page.evaluate(style => style === 'waveform'
+        ? JSON.stringify(barShareController.capture().controls)
+        : captureLogoExportSnapshot().svgSource, style);
       const original = await capture();
       let previous;
       for (let i = 0; i < 3; i++) { previous = await capture(); await randomize.click(); }
@@ -42,7 +46,7 @@ const base = process.env.RPI_SITE_URL || 'http://127.0.0.1:8000';
       assert.deepEqual(await boxes(), initialBoxes);
       const feedback = await page.evaluate(() => window.__actionFeedback);
       assert.equal(feedback.length > 0, reducedMotion === 'no-preference');
-      assert(feedback.every(event => event.options.duration <= (event.face ? 700 : 220)));
+      assert(feedback.every(event => event.options.duration <= (event.face ? 310 : 220)));
       if (reducedMotion === 'no-preference') {
         assert(feedback.some(event => event.face === 'back'));
         assert(feedback.some(event => event.face === 'front'));
@@ -56,6 +60,6 @@ const base = process.env.RPI_SITE_URL || 'http://127.0.0.1:8000';
       assert.deepEqual(errors, []);
       await page.close();
     }
-    console.log(`PASS ${engine}: Waveform, Triangle Grid, Circles Gradient; stable action layout, bounded feedback, exact Undo/Reset artwork, reduced-motion/live preference, repeated actions`);
+    console.log(`PASS ${engine}: Binary, Waveform, Triangle Grid, Circles Gradient; stable action layout, bounded feedback, exact Undo/Reset artwork, reduced-motion/live preference, repeated actions`);
   } finally { await browser.close(); }
 })().catch(e => { console.error(e); process.exitCode = 1; });

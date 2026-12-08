@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "reviewedOn": "2026-12-08",
-  "reviewer": "OpenAI GPT-6 via Codex desktop; implementation and self-review",
+  "reviewer": "Codex self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "79069cc95fcc808baaee58e1aec7568c4440d01c501cfbde08cec7d833c18b0d",
+  "changeFingerprint": "62b741d693f0e7425085a94cd99be8e1f8a4931b9f3bf7df8b90759ff95d3f30",
   "areas": {
     "foundations": {
       "status": "reviewed",
-      "rationale": "Home presents the existing representative bar samples as a full-viewport pattern and retains the native links to explore their systems.",
+      "rationale": "Controls expose the implemented circle geometry and secondary-color guidance. Truss has three controls and consistently spans the bar.",
       "sources": [
         "home",
         "about-our-brand",
@@ -16,7 +16,7 @@
     },
     "copy": {
       "status": "reviewed",
-      "rationale": "The visible Home title, prompt and byline are removed. The RCOS credit and logo markup remain in comments. Accessible route labels and pause instructions remain usable.",
+      "rationale": "The help label names secondary colors. Model notes describe measured height, radius and count.",
       "sources": [
         "naming-conventions",
         "voice-tone"
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "Horizontal lanes run across the viewport with responsive sizing, native links and black and white presentation. A short fade introduces the bar artwork. Ten autoplay speeds from 14.4 to 29.6 CSS px/s at reference scale preserve the earlier reduced mean pace. Space and the reduced-motion setting pause scrolling.",
+      "rationale": "Guidance has a larger label with keyboard focus and a 44px target. Dice feedback rocks briefly and respects reduced motion.",
       "sources": [
         "design-principles",
         "color",
@@ -34,7 +34,7 @@
     },
     "bar-and-exports": {
       "status": "reviewed",
-      "rationale": "This change moves whole Home sample lanes and clips them at the viewport edge. The underlying captures, bar domain, renderer, generator preview, header and export paths remain the same.",
+      "rationale": "Packed circles retain natural margins. Reference rows preserve the supplied 86-dot preset and apply half-cell offsets to complete dots. Header and exports share the geometry. Truss chords are inset by half the stroke to keep the outer painted height at 100%.",
       "sources": [
         "logo-system",
         "the-bar",
@@ -44,17 +44,17 @@
     },
     "media": {
       "status": "not-applicable",
-      "rationale": "This change uses the existing Home sample SVGs and does not change photography, video, seals, spirit marks or other contextual media.",
+      "rationale": "Only screenshots of the generator and geometry comparisons for review.",
       "sources": []
     },
     "assets-and-approvals": {
       "status": "not-applicable",
-      "rationale": "The existing RCOS credit is dormant markup. No new logo placement, font, color, art file, license claim or asset distribution is proposed.",
+      "rationale": "No institutional assets, fonts or palette additions. The dice use inline geometric primitives.",
       "sources": []
     },
     "governance": {
       "status": "not-applicable",
-      "rationale": "Project documentation records the new layout and speed. Official captures, interpretation policy and brand checks are unchanged.",
+      "rationale": "The project policy and source archive are unchanged.",
       "sources": []
     }
   },
@@ -75,35 +75,35 @@
     "disposition": "Existing B01–B10 boundaries stay open. No disputed treatment or asset permission is expanded."
   },
   "requiresFormalApproval": false,
-  "approvalStatus": "not-required-for-home-layout-and-scroll",
-  "approvalRationale": "The change lays out and scrolls the existing Home samples. It adds no new artwork, institutional lockup, palette or scientific encoding.",
+  "approvalStatus": "not-required-for-generator-repairs",
+  "approvalRationale": "Existing controls and single-ink primitives only. No addition to the official library or extension of B01.",
   "approvalEvidence": "No formal institutional approval claimed.",
-  "publicationScope": "Owner authorized the live release from the final varied-speed local preview. The PR includes two cropped screenshots made from project-generated samples. No new source captures or runtime assets are distributed.",
+  "publicationScope": "Generator fixes and QA evidence for project review. The owner requested full-height Truss. User testing remains pending.",
   "checks": [
     {
-      "name": "preview-export-parity",
-      "result": "not-applicable",
-      "evidence": "Home placement and lane translation only. Source samples and generator preview, header and export code are unchanged. The unit suite includes sample parity."
-    },
-    {
-      "name": "rendered-ui",
+      "name": "brand-policy",
       "result": "passed",
-      "evidence": "Measured all ten autoplay speeds and alternating directions on both routes in Chromium and Playwright WebKit at 1440 × 900. Measured range was 14.4–29.6 CSS px/s. Space pause passed in both engines. After incorporating main 956c187, Chromium verified both phone layouts and keyboard navigation to a painted generator preview. Previous horizontal layout checks covered phone through 4K viewports, keyboard navigation, drag and reduced motion. White on black has 21:1 contrast. Physical-device and photosensitivity safety evaluation are outside this check. Reviewed desktop and phone screenshot crops for the PR."
-    },
-    {
-      "name": "user acceptance",
-      "result": "passed",
-      "evidence": "The owner requested “make this live!” on December 8 after the varied-speed preview handoff for fcb5d32. This is owner acceptance and release authorization. Device-specific user test steps were not reported."
+      "evidence": "Verified dated source archive and changed-file fingerprint with the repository guard."
     },
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "Jest passed 1276 tests in 106 suites, including horizontal lane coverage, drag momentum, resize focus ownership, motion preferences and bar-sample parity."
+      "evidence": "1,277 Jest tests passed, including all 420 combinations of Truss bracing, panel count and stroke weight, plus restore and query coverage."
     },
     {
-      "name": "brand-policy",
+      "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Current changed-file input and snapshot hashes were validated using the brand source and fingerprint check."
+      "evidence": "Chromium and WebKit at 1440px and 390px: keyboard help and return focus, actual Binary Randomize and reduced motion. Chromium color smoke tested touch selection, standard/large controls and guidance. Gray on Red help measured 4.97:1 on its neutral panel."
+    },
+    {
+      "name": "preview-export-parity",
+      "result": "passed",
+      "evidence": "Chromium checked Circles, custom and preset Circles Gradient, header markup and decoded PNG. Chromium and WebKit opened the old Howe 60% link and restored a 50% save at 1440px and 390px. Height measured 18 units, header and SVG agreed, and decoded PNG pixels reached both chord edges."
+    },
+    {
+      "name": "geometry",
+      "result": "passed",
+      "evidence": "The seeded low-density report draws 82 packed circles instead of 92 padded circles. Original reference preset still draws 86. Visual evidence is under references/review-images/generator-fixes."
     }
   ]
 }

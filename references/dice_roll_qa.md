@@ -1,3 +1,11 @@
+## December 8 Randomize feedback
+
+The rear die shows one pip and the front shows three. Each lifts one pixel,
+tilts 12–20 degrees, recoils four degrees and settles within 240–310 ms.
+The action runs immediately, repeated activation starts from the current pose,
+and reduced motion keeps the icon still. The previous spinning design below
+is historical. [Current button](review-images/generator-fixes/randomize.png)
+
 # Separated Randomize dice — November 11, 2026
 
 The two complete 10-unit faces have centers (18, 6) and (6, 18) in the unchanged
