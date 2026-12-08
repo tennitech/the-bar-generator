@@ -82,8 +82,6 @@ let trussGroup;
 let trussFamilySelect;
 let trussSegmentsSlider;
 let trussSegmentsDisplay;
-let trussDepthSlider;
-let trussDepthDisplay;
 let trussThicknessSlider;
 let trussThicknessDisplay;
 let staffGroup;
@@ -1308,10 +1306,8 @@ function resetStyleParameters(style) {
     case 'truss':
       if (trussFamilySelect) trussFamilySelect.value = 'warren';
       if (trussSegmentsSlider) trussSegmentsSlider.value = 16;
-      if (trussDepthSlider) trussDepthSlider.value = 100;
       if (trussThicknessSlider) trussThicknessSlider.value = 1.25;
       updateTrussSegmentsDisplay();
-      updateTrussDepthDisplay();
       updateTrussThicknessDisplay();
       break;
     case 'music':
@@ -1482,10 +1478,8 @@ function randomizeStyleParameters(style) {
     case 'truss':
       if (trussFamilySelect) trussFamilySelect.value = pickRandom(TRUSS_FAMILY_OPTIONS);
       if (trussSegmentsSlider) trussSegmentsSlider.value = randomDifferentStep(trussSegmentsSlider, 8, 28, 2);
-      if (trussDepthSlider) trussDepthSlider.value = randomStepValue(60, 100, 5);
       if (trussThicknessSlider) trussThicknessSlider.value = randomStepValue(0.75, 2, 0.25);
       updateTrussSegmentsDisplay();
-      updateTrussDepthDisplay();
       updateTrussThicknessDisplay();
       break;
     case 'music':
@@ -2215,8 +2209,6 @@ function setup() {
   trussFamilySelect = document.getElementById('truss-family-select');
   trussSegmentsSlider = document.getElementById('truss-segments-slider');
   trussSegmentsDisplay = document.getElementById('truss-segments-display');
-  trussDepthSlider = document.getElementById('truss-depth-slider');
-  trussDepthDisplay = document.getElementById('truss-depth-display');
   trussThicknessSlider = document.getElementById('truss-thickness-slider');
   trussThicknessDisplay = document.getElementById('truss-thickness-display');
   staffGroup = document.getElementById('staff-group');
@@ -2766,13 +2758,6 @@ function setup() {
     });
     updateTrussSegmentsDisplay();
   }
-  if (trussDepthSlider) {
-    trussDepthSlider.addEventListener('input', function () {
-      updateTrussDepthDisplay();
-      updateUrlParameters(); requestUpdate();
-    });
-    updateTrussDepthDisplay();
-  }
   if (trussThicknessSlider) {
     trussThicknessSlider.addEventListener('input', function () {
       updateTrussThicknessDisplay();
@@ -2965,13 +2950,6 @@ function setup() {
       refreshDisplay: updateTrussSegmentsDisplay,
       commit: () => { updateTrussSegmentsDisplay(); updateUrlParameters(); requestUpdate(); },
       ariaLabel: 'Set truss panel count'
-    },
-    {
-      slider: trussDepthSlider,
-      display: trussDepthDisplay,
-      refreshDisplay: updateTrussDepthDisplay,
-      commit: () => { updateTrussDepthDisplay(); updateUrlParameters(); requestUpdate(); },
-      ariaLabel: 'Set truss depth percentage'
     },
     {
       slider: trussThicknessSlider,
@@ -3429,11 +3407,6 @@ function updateCirclesSizeVariationDisplay() {
 function updateTrussSegmentsDisplay() {
   if (!trussSegmentsSlider || !trussSegmentsDisplay) return;
   trussSegmentsDisplay.textContent = trussSegmentsSlider.value;
-}
-
-function updateTrussDepthDisplay() {
-  if (!trussDepthSlider || !trussDepthDisplay) return;
-  trussDepthDisplay.textContent = trussDepthSlider.value;
 }
 
 function updateTrussThicknessDisplay() {
@@ -3995,7 +3968,6 @@ function getCurrentBarPatternValues(exactBarWidth) {
     trussFamily: trussFamilySelect ? trussFamilySelect.value : 'warren',
     trussSegments: trussSegmentsSlider ? trussSegmentsSlider.value : 16,
     trussThickness: trussThicknessSlider ? trussThicknessSlider.value : 1.25,
-    trussDepth: trussDepthSlider ? trussDepthSlider.value : 100,
     staffText: 'RPI',
     staffThickness: 1,
     staffNotes: typeof currentStaffNotes !== 'undefined' ? currentStaffNotes : [],
@@ -5529,9 +5501,6 @@ function updateUrlParameters() {
     if (trussThicknessSlider && parseFloat(trussThicknessSlider.value) !== 1.25) {
       params.set('trussThickness', trussThicknessSlider.value);
     }
-    if (trussDepthSlider && Number(trussDepthSlider.value) !== 100) {
-      params.set('trussDepth', trussDepthSlider.value);
-    }
   }
 
   if (styleSelect && styleSelect.value === 'music') {
@@ -5720,12 +5689,10 @@ function applyUrlParameters() {
   if (trussSegmentsSlider) {
     trussSegmentsSlider.value = params.trussSegments;
   }
-  if (trussDepthSlider) trussDepthSlider.value = params.trussDepth;
   if (trussThicknessSlider) {
     trussThicknessSlider.value = params.trussThickness;
   }
   updateTrussSegmentsDisplay();
-  updateTrussDepthDisplay();
   updateTrussThicknessDisplay();
 
   // Apply staff parameters
@@ -5842,7 +5809,6 @@ function updateAllDisplays() {
   updateNeuralNetworkHiddenLayersDisplay();
   updateTriangleGridVariantDisplay();
   updateTrussSegmentsDisplay();
-  updateTrussDepthDisplay();
   updateTrussThicknessDisplay();
   updateStaffTempoDisplay();
   window.DataGraphControls.sync();
@@ -6391,7 +6357,6 @@ function drawBottomBar(currentWidth, responsiveLogoScale = getRenderedResponsive
       segments: trussSegmentsSlider ? trussSegmentsSlider.value : 16,
       thickness: trussThicknessSlider ? trussThicknessSlider.value : 1.25,
       family: trussFamilySelect ? trussFamilySelect.value : 'warren',
-      depth: trussDepthSlider ? trussDepthSlider.value : 100
     });
 
     noFill();

@@ -31,18 +31,18 @@ test.each(styles)('%s Randomize uses the decorative separated dice with its acce
   expect(glyph.attrs['aria-hidden']).toBe('true');
   expect(glyph.innerHTML).toContain('data-control-icon="dice"');
   expect(glyph.innerHTML).toContain('class="parameter_action-icon"');
-  expect(glyph.innerHTML).toContain('stroke="currentColor" stroke-width="1.5"');
+  expect(glyph.innerHTML).toContain('stroke="currentColor" stroke-width="1.8"');
   expect(glyph.innerHTML).toContain('aria-hidden="true" focusable="false"');
-  // Two complete outlined faces: four pips behind and three diagonal pips in front.
+  // Two complete outlined faces: one pip behind and three diagonal pips in front.
   expect(glyph.innerHTML).toContain('data-die-face="back"');
   expect(glyph.innerHTML).toContain('data-die-face="front"');
-  expect((glyph.innerHTML.match(/<circle /g) || []).length).toBe(7);
-  expect(glyph.innerHTML).toContain('cx="3.5" cy="20.5" r="1.1"');
-  expect(glyph.innerHTML).toContain('cx="6" cy="18" r="1.1"');
-  expect(glyph.innerHTML).toContain('cx="8.5" cy="15.5" r="1.1"');
+  expect((glyph.innerHTML.match(/<circle /g) || []).length).toBe(4);
+  expect(glyph.innerHTML).toContain('cx="3.5" cy="20.5" r="1.25"');
+  expect(glyph.innerHTML).toContain('cx="6" cy="18" r="1.25"');
+  expect(glyph.innerHTML).toContain('cx="8.5" cy="15.5" r="1.25"');
   // Two complete 10-unit faces have separate centers and an actual resting gap.
-  expect(glyph.innerHTML).toContain('<rect x="1" y="13" width="10" height="10" rx="1.6"/>');
-  expect(glyph.innerHTML).toContain('<rect x="13" y="1" width="10" height="10" rx="1.6"/>');
+  expect(glyph.innerHTML).toContain('<rect x="1" y="13" width="10" height="10" rx="2"/>');
+  expect(glyph.innerHTML).toContain('<rect x="13" y="1" width="10" height="10" rx="2"/>');
   expect(glyph.innerHTML).not.toMatch(/rotate-ccw|shuffle|<image|<mask|fill="(?:white|black|#)/);
 });
 

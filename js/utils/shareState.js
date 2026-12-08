@@ -130,10 +130,16 @@
       }
       delete sourceControls['triangles-variant-slider'];
     }
-    // Every historical snapshot captured the dormant Truss controls, even for
-    // other styles. Missing depth identifies the old control schema. Validate
-    // its known values before migrating; modern malformed saves still reject.
-    if (manifest['truss-depth-slider'] && !Object.hasOwn(sourceControls, 'truss-depth-slider')) {
+    // Before Truss became selectable, saves included dormant roof controls.
+    // Those and current saves both omit depth. Only migrate a legacy signature;
+    // overlapping valid settings already have their intended modern meaning.
+    const panels = Number(sourceControls['truss-segments-slider']);
+    const weight = Number(sourceControls['truss-thickness-slider']);
+    const bracing = sourceControls['truss-family-select'];
+    const bracingOptions = manifest['truss-family-select']?.options;
+    const legacyTruss = (bracing !== undefined && !bracingOptions?.includes(bracing))
+      || panels > 32 || panels % 2 === 1 || weight > 2;
+    if (bracingOptions && legacyTruss && !Object.hasOwn(sourceControls, 'truss-depth-slider')) {
       const oldFamilies = ['flat', 'king-post', 'queen-post', 'howe', 'scissor', 'fink', 'attic',
         'mono', 'hip', 'gable', 'cathedral', 'fan', 'raised-tie', 'cross', 'warren', 'pratt', 'vierendeel'];
       const family = sourceControls['truss-family-select'];
@@ -154,7 +160,6 @@
         sourceControls['truss-family-select'] = migrated.family;
         sourceControls['truss-segments-slider'] = String(migrated.segments);
         sourceControls['truss-thickness-slider'] = String(migrated.thickness);
-        sourceControls['truss-depth-slider'] = String(migrated.depth);
       }
     }
     const controls = {};

@@ -50,6 +50,11 @@ RPI_SITE_URL=http://127.0.0.1:8000 RPI_BROWSER=chromium node scripts/marqueeHome
 RPI_SITE_URL=http://127.0.0.1:8000 RPI_BROWSER=webkit node scripts/marqueeHomeSmoke.js
 ```
 
+The [desktop](review-images/marquee-mono-label/desktop.png) and
+[phone](review-images/marquee-mono-label/phone.png) label crops show visible
+width alignment with project-generated samples in Chromium. The release uses
+the bundled RPIGeist Mono font and keeps the existing catalog.
+
 The [desktop crop](review-images/horizontal-marquee/desktop.png) and
 [phone crop](review-images/horizontal-marquee/phone.png) show the
 December 8 horizontal layout at 1200 × 720 and 390 × 844 in Chromium.

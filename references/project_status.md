@@ -6,7 +6,33 @@ artwork and rises into the nearest gap. The selected row holds steady,
 and the label links to the configured sample in the generator. Touch
 and keyboard visitors can reveal the same link. Reduced motion bypasses
 the reveal animation. At reference scale, the ten row speeds range from
-8 to 29.6 CSS px/s and average 19.68 CSS px/s.
+8 to 29.6 CSS px/s and average 19.68 CSS px/s. The owner requested release
+with Geist Mono after providing the label reference on December 8.
+
+## December 8 RPI Brand Hub release handoff
+
+The [release guide](frontify_integration.md) covers Pages, private Content Block
+publication, the RPI Account Admin’s Marketplace update, and live guideline
+checks. The [maintenance handoff](maintenance_handoff.md#rpi-brand-hub-access-and-source)
+tracks successor access and custody of the wrapper source, which is outside
+this repository. The RPI-controlled source location, successor access, and
+current installed version still need confirmation.
+
+## December 8 local preview status updates
+
+Agents report when a shared preview starts, changes URL or expiration, or
+stops. The final handoff records its latest verified status.
+
+## December 8 generator issue review
+
+Circles keeps natural edge gaps at low density (#210). Reference rows retain
+their radius progression across 28, 29 and 30 columns, and offset rows omit
+out-of-frame dots (#204). The secondary color help action names its subject and
+uses larger, heavier type (#206). Randomize uses a short rocking motion and
+simplified dice faces (#209). Owner visual acceptance is pending.
+
+Truss now fills the full bar height for all four families (#205). Depth is
+retired. Old links and saved designs retain bracing, panels and stroke weight.
 
 ## December 8 full-screen Home marquee
 

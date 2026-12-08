@@ -145,6 +145,8 @@ async function atRest(page) {
     const generatorLink = details.getByRole('link');
     await generatorLink.waitFor();
     assert.equal(await generatorLink.evaluate(link => link.href), point.href);
+    assert.match(await generatorLink.evaluate(link => getComputedStyle(link).fontFamily), /RPIGeistMono/);
+    assert.equal(await generatorLink.locator('[aria-hidden="true"]').textContent(), '→');
     await page.mouse.down();
     await page.mouse.move(point.x + 2, point.y + 1); await page.mouse.up();
     await page.waitForURL(point.href); await generatorReady(page);

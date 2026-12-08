@@ -4066,7 +4066,7 @@ body { min-height: 0; }
   background: none;
   box-shadow: none;
   color: var(--rpi-red);
-  font: 400 0.75rem/1.5 'RPIGeistMono', monospace;
+  font: 700 0.875rem/1.5 'RPIGeist', sans-serif;
   text-align: left;
   text-transform: none;
   cursor: pointer;

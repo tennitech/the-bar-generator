@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-08",
   "reviewer": "OpenAI GPT-6 via Codex desktop; implementation and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "ac335361eb048f9501cdacc20a5b5e73a276244f5a130626ad462625a35e6a3d",
+  "changeFingerprint": "cb92ce629eb458db998ae4d4d74cff999da8d1ae618d0f820f89452428294fb6",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -16,7 +16,7 @@
     },
     "copy": {
       "status": "reviewed",
-      "rationale": "The hover card uses the catalog names and brief explanations in the existing bar information record. Full generator descriptions and attribution are retained.",
+      "rationale": "The hover label is the existing catalog name with an inline arrow. The bundled project typeface is reused.",
       "sources": [
         "naming-conventions",
         "voice-tone"
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "Plain text and a small pointer rise into the gap beside the selected artwork. The text centers over the visible bar and the pointer faces the artwork. Underlined keyboard focus and reduced motion are preserved. Autoplay runs at 8 to 29.6 CSS px/s at reference scale.",
+      "rationale": "The RPIGeist Mono name and inline right arrow rise into the gap and align with the visible bar\u2019s left edge. Keyboard focus, touch, and reduced-motion behavior are preserved. Autoplay runs at 8 to 29.6 CSS px/s at reference scale.",
       "sources": [
         "design-principles",
         "color",
@@ -78,7 +78,7 @@
   "approvalStatus": "not-required-for-home-hover-card",
   "approvalRationale": "The card describes existing samples and opens their existing generator routes. It adds no new artwork, lockup or palette.",
   "approvalEvidence": "No formal institutional approval claimed.",
-  "publicationScope": "Local preview for user review.",
+  "publicationScope": "Owner instructed Codex to ship the marquee label in Geist Mono after supplying the visual reference. Public release covers the marquee only. The PR includes two cropped screenshots of project-generated samples. The separate generator header change is outside this release.",
   "checks": [
     {
       "name": "preview-export-parity",
@@ -88,17 +88,17 @@
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Chromium and Playwright WebKit verified both routes with pointer and touch, exact visible-width alignment, no artwork overlap, a transparent borderless reveal, pointer travel into the details area, top-edge placement, pinned lane, Escape, underlined keyboard focus and reduced motion. A desktop screenshot was visually inspected. Chromium measured autoplay at 8 to 29.6 CSS px/s on both routes and verified viewport fit at 1440\u00d7900 and 390\u00d7844. White and brand gray text retain high contrast on black. Physical devices and screen readers were not tested. The final Chromium and WebKit checks verified that the label is centered and that its arrow points to the bar in both placements without overlapping artwork. The updated desktop crop was visually inspected."
+      "evidence": "Chromium and WebKit checked both routes for loaded RPIGeist Mono, left alignment, right arrow, transparent placement, neighboring-row clearance, touch, Escape, keyboard focus, reduced motion and exact configured links. Desktop and phone label crops were visually inspected. Chromium measured the 8 to 29.6 CSS px/s range on both routes."
     },
     {
       "name": "user acceptance",
-      "result": "pending",
-      "evidence": "The centered label, arrow and slower row presets are ready for local review."
+      "result": "passed",
+      "evidence": "December 8: after previous local previews through 2ca02d1, the owner supplied a specific marquee label reference and asked to ship it in Geist Mono. This approves the screenshot-directed release. No separate device-specific owner test was reported for the exact final commit."
     },
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "All 1277 Jest tests passed in 106 suites, including the catalog summaries, motion and focus behavior, and sample parity."
+      "evidence": "All 1277 Jest tests passed in 106 suites on the integrated state. Chromium’s marquee smoke also passed drag, native navigation, touch and keyboard behavior."
     },
     {
       "name": "brand-policy",
