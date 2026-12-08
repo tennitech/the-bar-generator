@@ -19,7 +19,7 @@ const RELEASE_PROJECTION_SECONDS = 0.28;
 const RELEASE_SPRING_FREQUENCY = 10;
 const RELEASE_SPRING_DAMPING = 0.6;
 const RELEASE_STOP_DISTANCE = 0.5;
-const BASE_SPEEDS = [18, 32, 24, 37, 21, 27, 30, 20, 35, 29];
+const BASE_SPEEDS = [10, 32, 22, 37, 13, 25, 30, 16, 35, 26];
 const AUTOPLAY_SPEED_FACTOR = 0.8;
 // CSS-pixel viewport dimensions already incorporate browser/OS display scaling.
 // DPR affects raster sharpness, never the composition's physical size twice.
@@ -873,6 +873,7 @@ function bindMarqueeDetails(stage, rowStates) {
     panel.style.top = `${useAbove ? artwork.top - gap - height : artwork.bottom + gap}px`;
     panel.style.width = `${width}px`;
     panel.style.height = `${height}px`;
+    panel.dataset.placement = useAbove ? 'above' : 'below';
     panel.dataset.compact = String(width < 256);
   }
 

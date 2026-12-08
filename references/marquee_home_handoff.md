@@ -9,13 +9,13 @@ use authored default controls, reduced motion, white source mode and the
 canonical initial packing seed 1. The Artemis still retains its supplied vector
 source. The splash uses exact black, without a radial gradient. The Home
 route and its marquee alias fit horizontal lanes to the visible viewport and
-vary autoplay speed from 14.4 to 29.6 CSS px/s at the reference scale.
-The ten speeds preserve the slower Home marquee’s mean pace. The clip
+vary autoplay speed from 8 to 29.6 CSS px/s at the reference scale.
+The gentlest rows drift at 8, 10.4 and 12.8 CSS px/s. The clip
 applies at the viewport edge. The individual SVG design viewports and export timing are
 independent of lane placement and scroll speed.
 
-Hover a bar to show its name and a short description in the gap next to it.
-The card uses the visible width of the selected artwork and links to its
+Hover a bar to reveal its name and, where there is room, a short description.
+The text fits in the gap at the visible width of the artwork and links to its
 existing generator URL. Mouse clicks on the bar still open the generator
 directly. Touch users tap to open the card and tap it to navigate. Keyboard
 users Tab to Browse bar designs, use the left and right arrow keys to choose

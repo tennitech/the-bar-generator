@@ -1,12 +1,13 @@
-## December 8 marquee hover cards
+## December 8 marquee hover text and slower rows
 
-On both Home routes, hovering a bar reveals an aligned card in the gap
-between rows. The card follows the bar's visible width and uses the space
-below when there is insufficient room above. The shallow folder tab keeps
-the name on one line and shows the description when there is room. The
-selected row holds steady, and the card links to
-that sample in the generator. Touch and keyboard visitors can open the card
-without hovering. Reduced motion bypasses the reveal animation.
+On both Home routes, hovering a bar reveals text aligned with its
+visible width and next to its artwork. The name stays on one line with
+the description when there is room. When the space above is too small,
+the text appears just below the bar. The selected row holds steady, and
+the text links to that sample in the generator. Touch and keyboard
+visitors can reveal the same details. Reduced motion bypasses the reveal
+animation. At reference scale, the ten row speeds range from 8 to
+29.6 CSS px/s and average 19.68 CSS px/s.
 
 ## December 8 full-screen Home marquee
 
