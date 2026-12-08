@@ -7,6 +7,8 @@ rows scroll at 14.4–29.6 CSS px/s, with a mean of 21.84 CSS px/s across the
 ten speed presets. A short fade introduces the bars. The RCOS credit and logo
 markup remain in HTML comments. Space and the device’s reduced-motion
 setting still pause scrolling.
+The owner requested release after the final varied-speed preview for
+revision `fcb5d32`.
 
 # December 8 parameter change feedback
 

@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-08",
   "reviewer": "OpenAI GPT-6 via Codex desktop; implementation and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "d92ebb9052eb919c4e22c364bf275852fe4d4b59a2cfc4465295ae252813f7f1",
+  "changeFingerprint": "9149be3300ccc4171be4dd8adb30efb5ca4383bd016f1b014ec8258283280b92",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -78,7 +78,7 @@
   "approvalStatus": "not-required-for-home-layout-and-scroll",
   "approvalRationale": "The change lays out and scrolls the existing Home samples. It adds no new artwork, institutional lockup, palette or scientific encoding.",
   "approvalEvidence": "No formal institutional approval claimed.",
-  "publicationScope": "Local review on the feature branch. Public publication and user acceptance are pending.",
+  "publicationScope": "Owner authorized the live release from the final varied-speed local preview. The PR includes two cropped screenshots made from project-generated samples. No new source captures or runtime assets are distributed.",
   "checks": [
     {
       "name": "preview-export-parity",
@@ -88,12 +88,12 @@
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Measured all ten autoplay speeds and alternating directions on both routes in Chromium and Playwright WebKit at 1440 × 900. Measured range was 14.4–29.6 CSS px/s. Space pause passed in both engines. After incorporating main 956c187, Chromium verified both phone layouts and keyboard navigation to a painted generator preview. Previous horizontal layout checks covered phone through 4K viewports, keyboard navigation, drag and reduced motion. White on black has 21:1 contrast. Physical-device and photosensitivity safety evaluation are outside this check."
+      "evidence": "Measured all ten autoplay speeds and alternating directions on both routes in Chromium and Playwright WebKit at 1440 × 900. Measured range was 14.4–29.6 CSS px/s. Space pause passed in both engines. After incorporating main 956c187, Chromium verified both phone layouts and keyboard navigation to a painted generator preview. Previous horizontal layout checks covered phone through 4K viewports, keyboard navigation, drag and reduced motion. White on black has 21:1 contrast. Physical-device and photosensitivity safety evaluation are outside this check. Reviewed desktop and phone screenshot crops for the PR."
     },
     {
       "name": "user acceptance",
-      "result": "pending",
-      "evidence": "Local handoff for owner testing."
+      "result": "passed",
+      "evidence": "The owner requested “make this live!” on December 8 after the varied-speed preview handoff for fcb5d32. This is owner acceptance and release authorization. Device-specific user test steps were not reported."
     },
     {
       "name": "unit-tests",

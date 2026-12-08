@@ -43,6 +43,13 @@ RPI_SITE_URL=http://127.0.0.1:8000 RPI_BROWSER=chromium node scripts/marqueeHome
 RPI_SITE_URL=http://127.0.0.1:8000 RPI_BROWSER=webkit node scripts/marqueeHomeSmoke.js
 ```
 
+The [desktop crop](review-images/horizontal-marquee/desktop.png) and
+[phone crop](review-images/horizontal-marquee/phone.png) show the
+December 8 horizontal layout at 1200 × 720 and 390 × 844 in Chromium.
+Both capture the live preview with reduced motion. The selected crops
+contain project-generated samples. See the recorded browser checks for
+full-viewport coverage and speed measurements.
+
 Omit `RPI_MARQUEE_CHECK` only when intentionally refreshing representative product
 samples after reviewed default/geometry changes. Verification requires identical
 SVG structure/text; numeric coordinates allow only 1e-10 reference-unit drift
