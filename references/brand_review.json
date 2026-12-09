@@ -3,11 +3,11 @@
   "reviewedOn": "2026-12-09",
   "reviewer": "OpenAI GPT-6 via Codex, implementation, testing and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "504025596c097f10ebb4f65515ce114574440865f245f136bc47fc93eafd2349",
+  "changeFingerprint": "42ed559db10b077dba22fabafacff51c9b78651ef9dcad815a61a6a10e4f2860",
   "areas": {
     "foundations": {
       "status": "reviewed",
-      "rationale": "The launcher displays actual current editor work. Each sample opens its captured generator settings, rewarding exploration of the implemented designs.",
+      "rationale": "The launcher supports exploration with distinct editor samples. The editor keeps direct controls for experimentation and removes redundant change indicators.",
       "sources": [
         "home",
         "about-our-brand",
@@ -16,7 +16,7 @@
     },
     "copy": {
       "status": "reviewed",
-      "rationale": "Short labels and the setup-first order make composition and file choices easy to scan. Format blockers keep their recovery language.",
+      "rationale": "The launcher handoff and project status describe generation, limits and navigation. Removing the default count leaves the existing action labels and concise field defaults.",
       "sources": [
         "naming-conventions",
         "voice-tone"
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "Composition, Background and Size are equally identified sections. Background has two native radio choices, with larger separation between settings and paired actions. Official silhouette geometry and neutral palette are reused. Size choices use full-width rows with larger labels and padding. A tinted surface, inset outline and bold radio label identify selections. Download and Copy share one resting style and invert on pointer hover.",
+      "rationale": "The bounded launcher window preserves artwork and links, motion preferences and navigation. Editor groups drop the count and accent rule, retain accessible default descriptions, and use the existing Reset, Undo, Randomize and focus treatments.",
       "sources": [
         "design-principles",
         "color",
@@ -34,7 +34,7 @@
     },
     "bar-and-exports": {
       "status": "reviewed",
-      "rationale": "The display rearranges existing controls. Geometry, clear space, theme pairing, frame timing, encoding and clipboard MIME stay in their existing paths.",
+      "rationale": "Launcher variations use the existing still renderer and exact snapshots. Removing editor change indicators leaves parameter values, reset and undo state, scientific geometry and output rendering intact.",
       "sources": [
         "logo-system",
         "the-bar",
@@ -44,17 +44,17 @@
     },
     "media": {
       "status": "not-applicable",
-      "rationale": "Desktop and phone screenshots show the existing application artwork as release evidence. No new runtime media or special marks are introduced.",
+      "rationale": "Two documentation-only screenshots show the existing editor controls. No runtime media or institutional artwork are introduced.",
       "sources": []
     },
     "assets-and-approvals": {
       "status": "not-applicable",
-      "rationale": "Runtime images use the existing editor renderer and supplied fixed vectors. There are no new source assets, vector modifications or expanded redistribution permissions.",
+      "rationale": "Fixed artwork retains its supplied source. Runtime variants use existing configurable controls and geometry. No source files, rights or asset distribution scope change.",
       "sources": []
     },
     "governance": {
       "status": "not-applicable",
-      "rationale": "This record covers the launcher implementation. The policy, source archive and review checks are not modified.",
+      "rationale": "This record covers the launcher and editor changes. The policy, source archive and review checks are unchanged.",
       "sources": []
     }
   },
@@ -72,38 +72,53 @@
       "B09",
       "B10"
     ],
-    "disposition": "B01\u2013B10 remain open. Circles Gradient continues to show its canonical treatment, and the supplied Artemis vector remains fixed. No disputed appearance, permission or experimental category is expanded."
+    "disposition": "B01\u2013B10 remain open. Circles Gradient stays in its canonical reference treatment and supplied Artemis artwork remains fixed."
   },
   "requiresFormalApproval": false,
-  "approvalStatus": "not-required-for-launcher-snapshot-pipeline",
-  "approvalRationale": "Presentation of existing RPI export options. No new brand artwork or logo geometry.",
+  "approvalStatus": "not-required-for-launcher-and-editor-controls",
+  "approvalRationale": "Additional launcher variants use existing parameters and renderer. Editor change indicators are removed without modifying asset permissions, brand treatments or lockups.",
   "approvalEvidence": "No formal institutional approval claimed.",
-  "publicationScope": "Settings-first export UI, generator shell version, documentation and QA screenshots.",
+  "publicationScope": "GitHub Pages release of the launcher and editor update.",
   "checks": [
     {
       "name": "brand-policy",
       "result": "passed",
-      "evidence": "Checked official source archive and final change fingerprint."
+      "evidence": "Verified official source archive and final changed-file fingerprint against main."
     },
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "Full Jest suite on Node.js 22.16.0."
+      "evidence": "All 1,288 Jest tests passed across 106 suites."
     },
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Chromium and WebKit at 320, 390, 844, 900, 901, and 1440 px tested visible controls and bounds. Chromium checked keyboard order. Both checked contrast and format prerequisites. Screenshots inspected. Both engines checked that the Size labels stay on one line and retain row padding across all six widths. Chromium and WebKit compared selected and unselected fills, identical idle action styles and theme-aware hover colors."
+      "evidence": "Chromium and WebKit verified separate initial configurable samples, rerandomization, fresh artwork on successive columns in both directions, unchanged anchors inside the viewport, a bounded column count, current style discovery, and preserved entrance and scrolling speeds. After 32 additional column movements Chrome and WebKit retained a single sampler and fewer object URLs than tiles. Inspected desktop and narrow output. Chromium checked keyboard, touch, pointer, pause and reduced-motion interactions."
     },
     {
       "name": "preview-export-parity",
       "result": "passed",
-      "evidence": "Browser tests verified Ticker downloads including both themed compositions, Waveform GIF dimensions, and PNG/SVG clipboard behavior in Chromium."
+      "evidence": "Chromium and WebKit reopened all 19 current sample types and an incoming variation through the exact editor snapshot and matched the resulting SVG. Export algorithms and formats are unchanged."
     },
     {
-      "name": "user-acceptance",
-      "result": "pending",
-      "evidence": "Settings-first layout is available for review. Physical mobile devices and native design application placement were not tested."
+      "name": "owner-acceptance",
+      "result": "passed",
+      "evidence": "The owner used the local preview at 0e61ad62 and asked to ship on December 9 after checking spacing, keeping Undo and Reset text only."
+    },
+    {
+      "name": "editor-control-feedback",
+      "result": "passed",
+      "evidence": "Chromium and WebKit each passed 16 control checks, including default descriptions, keyboard focus, reduced motion and exact SVG restoration after Undo. On /generator/binary/ both browsers verified edits, Reset and Undo and the absence of indicators at 390, 900, 901 and 1440 CSS px. Inspected WebKit compact output. The separate broader mobile smoke passed the changed control checks at five sizes but failed a pre-existing dark-theme root/body background check, reproduced with assets from the previous revision."
+    },
+    {
+      "name": "editor-owner-acceptance",
+      "result": "passed",
+      "evidence": "The owner used the local preview at 0e61ad62 and asked to ship on December 9 after checking spacing, keeping Undo and Reset text only."
+    },
+    {
+      "name": "release-layout-and-integration",
+      "result": "passed",
+      "evidence": "Chromium and WebKit checked Morse editor at 320, 390, 900, 901 and 1440 CSS px. The actions stayed clear of the section label, with 8 px horizontal padding, gaps of at least 4 px, and 16 px before the first label; touch targets were 44 px tall. Inspected the narrow and wide screenshots and exercised edits, Undo and Reset. Chromium retested all 19 exact launcher links, incoming artwork, and the integrated export menu including PNG downloads. All 1,288 tests passed after integration."
     }
   ]
 }

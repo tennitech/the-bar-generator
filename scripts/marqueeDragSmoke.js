@@ -11,9 +11,10 @@ async function generatorReady(page) {
   await page.waitForFunction(() => document.querySelector('#p5-container canvas')?.dataset.previewReady === 'true');
 }
 async function ready(page) {
-  await page.waitForFunction(() => document.images.length > 100
+  await page.waitForFunction(() => document.images.length > 0
     && [...document.images].every(image => image.complete && image.naturalWidth > 0)
-    && !window.PageEntrance?.isActive());
+    && !window.PageEntrance?.isActive()
+    && !document.querySelector('[data-samples-preparing]'));
   await page.evaluate(() => document.fonts.ready);
 }
 async function target(page, direction = null) {
@@ -37,7 +38,7 @@ async function target(page, direction = null) {
   assert.ok(point, 'reachable interior point');
   return point;
 }
-const position = page => page.locator('#drag-test').evaluate(a => new DOMMatrixReadOnly(a.closest('.marquee_track').style.transform).m41);
+const position = page => page.locator('#drag-test').evaluate(a => a.getBoundingClientRect().left);
 async function move(page, point, distance, steps = 8) {
   for (let i = 1; i <= steps; i++) {
     await page.mouse.move(point.x + distance * i / steps, point.y);
@@ -67,7 +68,7 @@ async function atRest(page) {
     await page.goto(base); await ready(page);
     await page.evaluate(() => document.addEventListener('pointerup', () => {
       const a = document.querySelector('#drag-test');
-      window.dragRelease = { x: new DOMMatrixReadOnly(a.closest('.marquee_track').style.transform).m41,
+      window.dragRelease = { x: a.getBoundingClientRect().left,
         dragging: a.closest('.marquee_row').classList.contains('is-dragging') };
     }, true));
     for (const direction of ['is-forward', 'is-backward']) {

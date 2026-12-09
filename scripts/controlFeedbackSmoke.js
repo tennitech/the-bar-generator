@@ -4,8 +4,7 @@ const { chromium, webkit } = require('playwright');
 const engine = process.env.RPI_BROWSER || 'chromium';
 const base = process.env.RPI_SITE_URL || 'http://127.0.0.1:4460';
 const evidence = process.env.RPI_EVIDENCE_DIR || `/tmp/control-feedback-${engine}`;
-const active = ['ruler', 'binary', 'morse', 'ticker', 'waveform', 'wave-quantum', 'circles', 'numeric',
-  'circles-gradient', 'gradient', 'grid', 'lines', 'point-connect', 'neural-network', 'triangle-grid', 'triangles'];
+const changeIndicators = '[data-parameter-summary], .parameter_marker, .has-parameter-change';
 const ready = page => page.waitForFunction(() => window.barShareController && window.logoExportUI);
 const select = (page, style) => page.selectOption('#style-select', style, { force: true });
 const reset = (page, style) => page.locator(`[data-parameter-style="${style}"][data-parameter-action="reset"]`);
@@ -17,24 +16,24 @@ const reset = (page, style) => page.locator(`[data-parameter-style="${style}"][d
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce' });
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(`${base}/generator/circles/`); await ready(page);
-    for (const style of (process.env.RPI_CONTROLS_PHASE === 'integration' ? [] : active)) {
+    const styles = await page.locator('#style-select option').evaluateAll(options =>
+      options.filter(option => option.parentElement.label !== 'Under Construction'
+        && ParameterControls.supportsActions(option.value)).map(option => option.value));
+    for (const style of (process.env.RPI_CONTROLS_PHASE === 'integration' ? [] : styles)) {
       await select(page, style);
       const before = await page.evaluate(style => {
         const fields = ParameterControls.fieldsFor(style);
         return fields.map(field => ({ id: field.id, described: (field.getAttribute('aria-describedby') || '').includes(`${field.id}-default-note`),
           note: document.getElementById(`${field.id}-default-note`)?.textContent }));
       }, style);
-      assert.ok(before.every(item => item.described && item.note), `${style}: ${JSON.stringify(before)}`);
-      const summary = page.locator(`[data-parameter-actions="${style}"] [data-parameter-summary]`);
-      assert.equal(await summary.textContent(), 'Default settings', style);
-      await page.locator(`[data-parameter-style="${style}"][data-parameter-action="randomize"]`).click();
-      assert.match(await summary.textContent(), /\d+ changed from defaults/);
-      assert.ok(await page.locator(`[data-parameter-actions="${style}"] .has-parameter-change`).count() > 0);
-      await reset(page, style).click();
-      assert.equal(await summary.textContent(), 'Default settings');
-      assert.equal(await page.locator(`[data-parameter-actions="${style}"] .has-parameter-change`).count(), 0);
+      assert.ok(before.every(item => item.described && item.note?.startsWith('Default: ')), `${style}: ${JSON.stringify(before)}`);
       assert.equal(await reset(page, style).isDisabled(), true);
-      results.push(`${style}: defaults, descriptions, Randomize and Reset`);
+      await page.locator(`[data-parameter-style="${style}"][data-parameter-action="randomize"]`).click();
+      assert.equal(await reset(page, style).isEnabled(), true);
+      assert.equal(await page.locator(changeIndicators).count(), 0);
+      await reset(page, style).click();
+      assert.equal(await reset(page, style).isDisabled(), true);
+      results.push(`${style}: default descriptions, Randomize and Reset`);
     }
     await select(page, 'circles');
     const live = await page.evaluate(() => {
@@ -43,14 +42,12 @@ const reset = (page, style) => page.locator(`[data-parameter-style="${style}"][d
       field.value = String(Number(original) + 1);
       field.dispatchEvent(new Event('input', { bubbles: true }));
       return { value: field.value, label: document.getElementById('circles-density-display').textContent,
-        summary: document.querySelector('#circles-group [data-parameter-summary]').textContent,
         url: new URL(URLState.pendingURL() || location.href).searchParams.get('circlesDensity'),
         title: document.querySelector('label[for="circles-density-slider"]').title };
     });
     assert.equal(live.value, live.label);
     assert.equal(live.url, live.value, 'URL writer receives the new state immediately; its browser-history throttle is preserved');
-    assert.equal(live.summary, '1 changed from defaults');
-    assert.match(live.title, /^Changed\. Default: /);
+    assert.match(live.title, /^Default: /);
     const display = page.locator('#circles-density-display');
     await display.focus();
     await page.keyboard.press('Tab'); await page.keyboard.press('Shift+Tab');
@@ -59,22 +56,22 @@ const reset = (page, style) => page.locator(`[data-parameter-style="${style}"][d
     await page.locator('.slider_value-input').fill('24');
     await page.locator('.slider_value-input').press('Enter');
     assert.equal(await page.locator('#circles-density-slider').inputValue(), '24');
-    assert.match(await page.locator('#circles-density-slider-default-note').textContent(), /^Changed/);
+    assert.match(await page.locator('#circles-density-slider-default-note').textContent(), /^Default: /);
     const beforeFill = await page.locator('#p5-container canvas').evaluate(canvas => canvas.toDataURL());
     await page.selectOption('#circles-fill-select', 'fill', { force: true });
     await page.waitForFunction(before => document.querySelector('#p5-container canvas').toDataURL() !== before, beforeFill);
-    assert.equal(await page.locator('#circles-group [data-parameter-summary]').textContent(), '2 changed from defaults');
     const undo = page.locator('[data-randomize-undo="circles"]');
     if (await undo.count()) {
       const expected = await page.evaluate(() => captureLogoExportSnapshot().svgSource);
       await page.locator('[data-parameter-style="circles"][data-parameter-action="randomize"]').click();
       await undo.click();
       assert.equal(await page.evaluate(() => captureLogoExportSnapshot().svgSource), expected);
-      assert.equal(await page.locator('#circles-group [data-parameter-summary]').textContent(), '2 changed from defaults');
       assert.equal(await undo.isDisabled(), true);
+      assert.equal(await reset(page, 'circles').isEnabled(), true);
+      assert.equal(await page.locator(changeIndicators).count(), 0);
       await page.waitForFunction(() => document.getElementById('toast-status').textContent === 'Previous variation restored.');
       assert.equal(await page.locator('#toast-container .toast').count(), 0, 'normal Undo has no visible toast');
-      results.push('Undo quietly restores artwork, changed markers and accessible outcome');
+      results.push('Undo quietly restores the exact SVG, with Reset available and an accessible outcome');
     }
     await page.screenshot({ path: `${evidence}/light-controls.png` });
     await page.selectOption('#color-mode-select', 'white', { force: true });
@@ -127,6 +124,7 @@ const reset = (page, style) => page.locator(`[data-parameter-style="${style}"][d
         labels: [...group.querySelectorAll('.control-label')].map(el => Number.parseFloat(getComputedStyle(el).fontSize)) };
     });
     assert.equal(bounds.overflow, false);
+    assert.equal(await mobile.locator(changeIndicators).count(), 0);
     assert.ok(bounds.targets.every(item => item.height >= 44), JSON.stringify(bounds));
     assert.ok(bounds.labels.every(size => size >= 12));
     await mobile.evaluate(() => {

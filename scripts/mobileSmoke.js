@@ -51,14 +51,14 @@ async function main() {
         const panel = document.getElementById('app-sidebar');
         const rect = panel.getBoundingClientRect();
         return { right: rect.right, bottom: rect.bottom, hidden: panel.inert,
-          nativePicker: getComputedStyle(document.getElementById('style-select')).display,
+          pickerVisible: document.querySelector('#style-select + .custom-select-trigger')?.getBoundingClientRect().width > 0,
           targetHeight: document.getElementById('mobile-controls-close').getBoundingClientRect().height,
           overflow: document.documentElement.scrollWidth > innerWidth,
           motion: getComputedStyle(panel).transitionDuration };
       });
       assert.equal(layout.hidden, false);
       assert.equal(layout.overflow, false);
-      assert.equal(layout.nativePicker, 'block');
+      assert.equal(layout.pickerVisible, true);
       assert.ok(layout.targetHeight >= 44);
       assert.ok(layout.right <= viewport.width + 1 && layout.bottom <= viewport.height + 1);
       assert.ok(parseFloat(layout.motion) < 0.001, 'reduced motion must apply to the panel');
@@ -73,22 +73,19 @@ async function main() {
       await editor.fill('12');
       await page.keyboard.press('Enter');
       assert.equal(await page.locator('#ruler-repeats-slider').inputValue(), '12');
-      const changedMarker = page.locator('label[for="ruler-repeats-slider"] .parameter_marker');
-      assert.equal(await changedMarker.evaluate(e => getComputedStyle(e).visibility), 'visible');
+      assert.equal(await page.locator('#ruler-group [data-parameter-summary], #ruler-group .parameter_marker').count(), 0);
       await page.locator('#mobile-controls-close').tap();
       assert.equal(await page.locator('#mobile-menu-toggle').getAttribute('aria-expanded'), 'false');
-      assert.equal(await changedMarker.evaluate(e => getComputedStyle(e).visibility), 'hidden',
-        'changed markers must inherit the closed sheet visibility, rather than paint over the preview');
       await page.locator('#mobile-menu-toggle').tap();
-      assert.equal(await changedMarker.evaluate(e => getComputedStyle(e).visibility), 'visible',
-        'reopening keeps the changed-setting feedback');
+      assert.equal(await page.locator('#ruler-repeats-slider').inputValue(), '12',
+        'reopening the sheet preserves the edited value');
       await page.locator('#mobile-controls-close').tap();
       await page.locator('#zoom-level').tap();
       assert.equal(await page.locator('#zoom-level').evaluate(e => getComputedStyle(e).boxShadow), 'none');
       await page.keyboard.press('ArrowRight');
       assert.equal(await page.locator('#zoom-level').evaluate(e => getComputedStyle(e).outlineStyle), 'solid');
       await page.keyboard.press('Escape');
-      console.log(`${browserName} ${viewport.width}x${viewport.height}: separate preview/panel, native picker, touch editor, keyboard ring`);
+      console.log(`${browserName} ${viewport.width}x${viewport.height}: separate preview/panel, bar picker, touch editor, keyboard ring`);
     }
 
     await page.setViewportSize({ width: 390, height: 664 });
