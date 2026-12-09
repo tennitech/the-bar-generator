@@ -1,4 +1,4 @@
-/* Home arrives as one composition; generator artwork keeps its print reveal. */
+/* Home reveals its marquee lanes; generator artwork keeps its print reveal. */
 (function (scope) {
   const root = document.documentElement;
   const motion = scope.matchMedia('(prefers-reduced-motion: reduce)');
@@ -11,10 +11,14 @@
   // Read in the head, before Home's first paint. This does not rely on body markup
   // that has not been parsed yet, or on View Transition support.
   const selectorPage = document.currentScript?.dataset.entryKind === 'selector';
+  const stagger = selectorPage && document.currentScript.dataset.entryStagger !== undefined;
+  const navigation = performance.getEntriesByType('navigation')[0]?.type;
+  const returning = stagger && navigation !== 'reload'
+    && document.referrer.startsWith(new URL('generator/', document.baseURI).href);
   // The saved Home preference pauses lane travel, not the one-time reveal.
   // Only the device's reduced-motion preference suppresses all entrance motion.
-  let stopped = motion.matches || (!selectorPage && !supported && !scope.AsciiEntrance)
-    || performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+  let stopped = motion.matches || returning || navigation === 'back_forward'
+    || (!selectorPage && !supported && !scope.AsciiEntrance);
   let selectorPending = selectorPage && !stopped;
   let readinessTimer = 0;
 
@@ -32,6 +36,7 @@
     pass.ascii?.cleanup();
     clearTimeout(pass.timer);
     pass.reveal?.removeEventListener('transitionend', pass.onTransitionEnd);
+    pass.lastRow?.removeEventListener('animationend', pass.onAnimationEnd);
     clearTimeout(readinessTimer);
     pass.plane.classList.add('is-entry-complete');
     pass.styles.forEach(([element, previous]) => { element.style.viewTransitionName = previous; });
@@ -40,7 +45,7 @@
     active = null;
     stopped = true;
     selectorPending = false;
-    root.classList.remove('has-page-entrance', 'has-selector-entrance', 'is-selector-entering', 'has-ascii-entrance');
+    root.classList.remove('has-page-entrance', 'has-selector-entrance', 'is-selector-entering', 'has-staggered-entrance', 'has-ascii-entrance');
   }
   function cancel() {
     stopped = true;
@@ -67,8 +72,11 @@
       cancel();
       return;
     }
-    const repeat = remember('selector');
-    const duration = repeat ? 400 : 580;
+    const repeat = !stagger && remember('selector');
+    const rows = stagger ? Array.from(plane.querySelectorAll('[data-entrance-row]')) : [];
+    const rowFade = 220;
+    const delayStep = Math.min(40, 320 / Math.max(1, rows.length - 1));
+    const duration = rows.length ? Math.ceil(rowFade + delayStep * (rows.length - 1)) : repeat ? 400 : 580;
     const asciiDuration = repeat ? 440 : 640;
     const pass = { plane, kind: 'selector', frame: 0, styles: [], hold: true, timer: 0,
       reveal: document.querySelector('[data-entrance-page="selector"]') };
@@ -80,7 +88,17 @@
     selectorPending = false;
     Object.assign(plane.dataset, { entryKind: 'selector', entryMode: 'fade', entryDuration: String(duration), entryBuffer: '0', entryActive: 'true' });
     root.style.setProperty('--selector-entry-duration', `${duration}ms`);
-    if (scope.AsciiEntrance) {
+    if (rows.length) {
+      plane.dataset.entryMode = 'stagger';
+      root.classList.add('has-staggered-entrance');
+      rows.forEach((row, index) => row.style.setProperty('--selector-row-delay', `${index * delayStep}ms`));
+      root.style.setProperty('--selector-row-duration', `${rowFade}ms`);
+      pass.lastRow = rows.at(-1);
+      pass.onAnimationEnd = event => {
+        if (event.target === pass.lastRow && event.animationName === 'selectorRowReveal') finish(pass);
+      };
+      pass.lastRow.addEventListener('animationend', pass.onAnimationEnd);
+    } else if (scope.AsciiEntrance) {
       pass.frame = requestAnimationFrame(() => {
         pass.frame = requestAnimationFrame(() => {
           if (active !== pass) return;
@@ -105,13 +123,12 @@
       return;
     }
     // Two frames commit the concealed state even with memory-cached SVGs/fonts.
-    // The whole composition fades together without a captured page-sized image.
     pass.frame = requestAnimationFrame(() => {
       if (active !== pass) return;
       pass.frame = requestAnimationFrame(() => {
         if (active !== pass) return;
         root.classList.add('is-selector-entering');
-        // Follow the actual painted transition. A deadline still reveals the page
+        // Follow the actual painted reveal. A deadline still reveals the page
         // if a browser drops transition events or styles are unavailable.
         pass.timer = setTimeout(() => finish(pass), duration + 250);
       });
@@ -258,7 +275,7 @@
     observer.observe(root, { childList: true, subtree: true });
   }
   motion.addEventListener('change', () => { if (motion.matches) cancel(); });
-  // Home uses live layout, not a fixed snapshot; browser chrome/font resize is harmless.
+  // Cancel a running reveal if the viewport changes the row layout.
   scope.addEventListener('resize', () => {
     // A sampled ASCII frame must not outlive its layout. Pending Home assets
     // can still settle naturally before the entrance has actually started.

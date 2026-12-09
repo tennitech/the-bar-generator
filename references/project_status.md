@@ -1,3 +1,13 @@
+## December 9 launcher welcome animation
+
+On both launcher routes, marquee lanes fade in from top to bottom. Each
+lane takes 220 ms, with starts spaced up to 40 ms apart and the full reveal
+capped at 540 ms. Horizontal travel holds during the reveal and eases into
+the existing row speeds afterward. The Back to launcher link and browser
+history restore the gallery directly. Reloads replay the welcome. Reduced
+motion shows the still gallery as soon as the artwork loads. Input can end
+the reveal immediately, and Space continues to control scrolling.
+
 ## December 9 single Randomize die at every width
 
 Randomize uses the same outlined 20 px die and 6 px label gap on phones,

@@ -627,6 +627,7 @@ function bindRowWheel(state) {
 function createRow(index) {
   const row = document.createElement('div');
   row.className = `marquee_row ${index % 2 === 0 ? 'is-backward' : 'is-forward'}`;
+  row.dataset.entranceRow = '';
   row.style.setProperty('--row-height', 'var(--marquee-row-height)');
   row.style.setProperty('--row-gap', 'var(--marquee-row-gap)');
 
@@ -1061,6 +1062,8 @@ function initMarqueeScene() {
 
   let animationFrame = 0;
   let lastTime = performance.now();
+  // After the reveal, use the same acceleration as a manually resumed lane.
+  if (window.PageEntrance?.isHoldingArtwork?.()) rowStates.forEach(state => { state.currentFactor = 0; });
   function animateRows(now) {
     animationFrame = 0;
     // A browser can update matches before delivering its change event.

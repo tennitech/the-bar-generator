@@ -1,4 +1,4 @@
-/* Home first paint, coordinated reveal, slow loading and interrupted navigation. */
+/* Home first paint, staggered lane reveal, slow loading and interrupted navigation. */
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const path = require('node:path');
@@ -16,7 +16,7 @@ function observe() {
       window.__entrySamples.push({ time: now, opacity: Number(getComputedStyle(page).opacity),
         active: Boolean(window.PageEntrance?.isActive()), hold: Boolean(window.PageEntrance?.isHoldingArtwork()),
         mode: document.querySelector('[data-entrance-plane]')?.dataset.entryMode,
-        ready: [...document.images].every(image => image.complete), fonts: document.fonts?.status,
+        rows: [...document.querySelectorAll('[data-entrance-row]')].map(row => Number(getComputedStyle(row).opacity)),
         tracks: [...document.querySelectorAll('.marquee_track')].slice(0, 3).map(item => item.style.transform) });
     }
     if (now - start < 6000) requestAnimationFrame(sample);
@@ -26,22 +26,21 @@ function observe() {
 async function finished(page) {
   await page.waitForFunction(() => window.PageEntrance && !PageEntrance.isActive() && document.querySelector('[data-entrance-plane].is-entry-complete'));
 }
-async function verifyFade(page) {
+async function verifyStagger(page) {
   await finished(page);
   const samples = await page.evaluate(() => window.__entrySamples);
-  assert.equal(samples[0].opacity, 0, 'first painted Home is concealed as a single composition');
-  // Emulated WebKit may deliver only a few rAF callbacks while its compositor
-  // continues the transition. Require real intermediate paint, not a hardware FPS.
-  const faded = samples.filter(s => s.opacity > 0 && s.opacity < 1);
-  assert.ok(faded.length >= 1, `must paint intermediate opacity frames, not pop (${faded.length})`);
-  assert.ok(faded.every(s => s.active && s.hold), 'lane/model clocks hold throughout entrance');
-  const stable = faded.filter(s => s.tracks.length === 3);
-  assert.ok(stable.length >= 1); stable.forEach(s => assert.deepEqual(s.tracks, stable[0].tracks));
-  assert.equal(await page.locator('[data-entrance-plane]').getAttribute('data-entry-mode'), 'fade');
-  assert.equal(await page.locator('[data-entrance-page]').evaluate(e => getComputedStyle(e).opacity), '1');
-  assert.equal(await page.locator('[data-entrance-plane]').evaluate(e => getComputedStyle(e).maskImage), 'none');
+  assert.equal(samples[0].opacity, 0, 'the pending gallery stays concealed while artwork settles');
+  const revealed = samples.filter(s => s.rows.length > 1 && s.rows[0] > 0 && s.rows[0] > s.rows.at(-1));
+  assert.ok(revealed.length, 'upper lanes must appear before lower lanes');
+  assert.ok(revealed.every(s => s.active && s.hold && s.opacity === 1), 'only lanes fade, while horizontal travel holds');
+  revealed.forEach(s => assert.deepEqual(s.tracks, revealed[0].tracks));
+  const plane = page.locator('[data-entrance-plane]');
+  assert.equal(await plane.getAttribute('data-entry-mode'), 'stagger');
+  assert.ok(Number(await plane.getAttribute('data-entry-duration')) <= 540);
+  assert.equal(await plane.evaluate(e => getComputedStyle(e).maskImage), 'none');
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
-  return { frames: faded.length, firstFade: faded[0].time, complete: samples.find(s => s.opacity === 1)?.time };
+  await page.waitForFunction(initial => document.querySelector('.marquee_track').style.transform !== initial, revealed[0].tracks[0]);
+  return { frames: revealed.length, firstFade: revealed[0].time };
 }
 (async () => {
   await fs.mkdir(evidence, { recursive: true });
@@ -57,12 +56,29 @@ async function verifyFade(page) {
     for (const width of [1440, 390]) {
       const ctx = await context({viewport:{width,height:width === 390 ? 844 : 900}}), page = await ctx.newPage();
       await page.goto(base, {waitUntil:'domcontentloaded'});
-      const cold = await verifyFade(page);
+      const cold = await verifyStagger(page);
       await page.screenshot({path:path.join(evidence, `${engine}-${width}-complete.png`)});
-      await page.reload({waitUntil:'domcontentloaded'}); const warm = await verifyFade(page);
-      assert.equal(await page.locator('[data-entrance-plane]').getAttribute('data-entry-duration'), '400');
+      await page.reload({waitUntil:'domcontentloaded'}); const warm = await verifyStagger(page);
+      await page.goto(base + '/generator/solid/');
+      await page.locator('#brand-title').click();
+      await finished(page);
+      assert.equal(await page.locator('[data-entrance-plane]').getAttribute('data-entry-mode'), 'bypass');
       results.push({kind:'cold-and-cached',width,cold,warm}); await ctx.close();
     }
+    const direct = await context();
+    const directPage = await direct.newPage();
+    await directPage.goto(base + '/generator/solid/');
+    await directPage.locator('#brand-title').click();
+    await finished(directPage);
+    assert.equal(await directPage.locator('[data-entrance-plane]').getAttribute('data-entry-mode'), 'bypass');
+    results.push({ kind: 'direct-generator-back-to-launcher' });
+    await direct.close();
+
+    const alternate = await context();
+    const alternatePage = await alternate.newPage();
+    await alternatePage.goto(base + '/marquee-ui.html', { waitUntil: 'domcontentloaded' });
+    results.push({ kind: 'alternate-home', ...await verifyStagger(alternatePage) });
+    await alternate.close();
     // Force the previously unanimated fallback and a harmless resize before load.
     const slow = await context({viewport:{width:1230,height:1470}});
     await slow.addInitScript(() => { document.startViewTransition = undefined; });
@@ -76,17 +92,18 @@ async function verifyFade(page) {
     // cadence can miss this narrow screenshot window; verify its recorded
     // intermediate frames below rather than imposing a hardware FPS limit.
     if (engine === 'chromium') {
-      await page.waitForFunction(()=>{ const e=document.querySelector('[data-entrance-page]'); const opacity=e&&Number(getComputedStyle(e).opacity); return opacity>0.05&&opacity<0.95; });
+      await page.waitForFunction(()=>{ const rows = [...document.querySelectorAll('[data-entrance-row]')];
+        return rows.length > 1 && Number(getComputedStyle(rows[0]).opacity) > 0.5 && Number(getComputedStyle(rows.at(-1)).opacity) < 0.25; });
       await page.screenshot({path:path.join(evidence,`${engine}-mid-reveal.png`)});
     }
-    results.push({kind:'delayed-fonts-assets-no-native-resize',...await verifyFade(page)});
+    results.push({kind:'delayed-fonts-assets-no-native-resize',...await verifyStagger(page)});
     await slow.close();
     // A never-resolving decode must not hide Browse/identity forever. Its image
     // remains a graceful fallback; no optional animation is required to navigate.
     const stalled = await context();
     await stalled.addInitScript(()=>{ HTMLImageElement.prototype.decode = () => new Promise(()=>{}); });
     const stalledPage=await stalled.newPage(); await stalledPage.goto(base,{waitUntil:'domcontentloaded'});
-    const bounded=await verifyFade(stalledPage); assert.ok(bounded.firstFade<3500);
+    const bounded=await verifyStagger(stalledPage); assert.ok(bounded.firstFade<3500);
     assert.equal(await stalledPage.locator('.marquee_skip-link').count(),1);
     results.push({kind:'bounded-unresolved-decode',...bounded}); await stalled.close();
     for (const mode of ['reduced','interaction','live-reduced','history']) {
@@ -99,7 +116,11 @@ async function verifyFade(page) {
       await finished(page);
       assert.equal(await page.locator('[data-entrance-page]').evaluate(e=>getComputedStyle(e).opacity),'1');
       if(mode==='interaction') assert.equal(await page.locator('.marquee_skip-link').evaluate(e=>e===document.activeElement),true);
-      if(mode==='reduced') assert.ok((await page.evaluate(()=>window.__entrySamples)).every(s=>s.opacity===1));
+      if (mode === 'reduced') {
+        const samples = await page.evaluate(() => window.__entrySamples);
+        assert.ok(samples.every(s => s.opacity === 1 && s.rows.every(opacity => opacity === 1)));
+        assert.equal(await page.locator('html').getAttribute('data-marquee-motion-paused'), 'true');
+      }
       await page.waitForTimeout(900); assert.equal(await page.evaluate(()=>PageEntrance.isActive()),false);
       results.push({kind:mode,visible:true,noReplay:true}); await ctx.close();
     }
