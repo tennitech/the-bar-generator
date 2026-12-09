@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-09",
   "reviewer": "OpenAI GPT-6 via Codex, implementation and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "9fb83e6e2644e7d6be71259aa390e4a04157e87edb32a8077c593072b7f53fa8",
+  "changeFingerprint": "41a2be9f85c20253a06041f28dcd842a501779b5bb2b1cdc8bf54553583801cf",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -78,7 +78,7 @@
   "approvalStatus": "not-required-for-picker-and-export-availability",
   "approvalRationale": "The owner requested current bar thumbnails in the existing picker and set Mission Control to preview only.",
   "approvalEvidence": "No institutional approval claimed.",
-  "publicationScope": "Local worktree and preview for owner review.",
+  "publicationScope": "Owner-authorized publication of the Mission Control picker and export changes, supporting project documentation, and two picker-only review images in tennitech/the-bar-generator.",
   "checks": [
     {
       "name": "brand-policy",
@@ -88,22 +88,22 @@
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "1,289 Jest tests in 106 suites passed on Node.js 22.23.0 on the integrated revision. These include snapshot blocking, export job and disclosure state, and routed cache alignment."
+      "evidence": "1,289 Jest tests in 106 suites passed on Node.js 22.23.0 after integrating d8b47183 from main."
     },
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Chromium desktop pointer and keyboard plus WebKit mobile touch and keyboard matched the active Triangle Grid configuration, refreshed after an edit, captured a Ticker frame, and displayed the appropriate Artemis source in Mission Control. Visually inspected desktop and mobile thumbnails. Chromium color smoke verified exact row colors, geometry, accessible focus, contrast and viewport fit. The legacy style-picker count and WebKit guidance focus assertions also fail on the preceding build. At 320 and 1440 CSS px, Chromium and WebKit verified that the counter, hovered or keyboard-focused label, and rendered thumbnail use exact #D6001C. The large bold label and thumbnail fit on one line at both widths. The Chromium color smoke verified at least 3:1 contrast for the large label on navy."
+      "evidence": "Chromium desktop pointer and keyboard plus WebKit mobile touch and keyboard matched the active Triangle Grid configuration, refreshed after an edit, captured a Ticker frame, and displayed the appropriate Artemis source in Mission Control. Visually inspected desktop and mobile thumbnails. Chromium color smoke verified exact row colors, geometry, accessible focus, contrast and viewport fit. The legacy style-picker count and WebKit guidance focus assertions also fail on the preceding build. At 320 and 1440 CSS px, Chromium and WebKit verified that the counter, hovered or keyboard-focused label, and rendered thumbnail use exact #D6001C. The large bold label and thumbnail fit on one line at both widths. The Chromium color smoke verified at least 3:1 contrast for the large label on navy. The final Chromium color smoke passed after integrating d8b47183. The two review images show the exact-red label and Triangle Grid picker."
     },
     {
       "name": "preview-export-parity",
       "result": "passed",
-      "evidence": "Focused browser checks compared SVG thumbnails directly against the preview fragments and verified standalone clipping references. Chromium and WebKit both blocked the PNG download and clipboard quick actions in Mission Control and restored real PNG downloads in another theme. The integrated WebKit Mission Control header smoke covered seven standalone widths plus two embed widths and checked normal-theme SVG and PNG actions. Chromium export menu smoke verified six viewport bounds and both disclosures."
+      "evidence": "Focused browser checks compared SVG thumbnails directly against the preview fragments and verified standalone clipping references. Chromium and WebKit both blocked the PNG download and clipboard quick actions in Mission Control and restored real PNG downloads in another theme. The integrated WebKit Mission Control header smoke covered seven standalone widths plus two embed widths and checked normal-theme SVG and PNG actions. Chromium export menu smoke verified six viewport bounds and both disclosures. The final WebKit Mission Control header smoke and Chromium embed smoke passed after integrating d8b47183."
     },
     {
       "name": "user-acceptance",
-      "result": "pending",
-      "evidence": "Local preview is ready for owner review."
+      "result": "passed",
+      "evidence": "On December 9, the owner confirmed testing the final exact-red Mission Control hover in preview revision 6173d5b2 and authorized release."
     }
   ]
 }
