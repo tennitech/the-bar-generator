@@ -48,11 +48,30 @@ Open http://127.0.0.1:8000/. Check for an existing server before starting anothe
 1. Read [AGENTS.md](AGENTS.md) for the stack, naming, accessibility, and brand rules. These rules apply to all contributors and AI services, even when a tool does not automatically load the file.
 2. Fork the repo if you do not have write access. Work on a branch, not `main`.
 3. Keep the change focused. Preserve the text filter and official logo geometry.
-4. Run the tests. For site changes, start the [local preview](README.md#local-preview-for-site-changes) before browser validation and leave the verified URL running for handoff. For UI changes, check phone and desktop widths and keyboard access. Check affected exports.
+4. Run the tests. For site changes, start the [local preview](README.md#local-preview-for-site-changes) before browser validation and leave the verified URL running for handoff. For UI changes, follow [responsive review and handoff](#responsive-review-and-handoff) and check keyboard access. Check affected exports.
 5. Open a pull request into `main`. State the problem, the change, and the checks you ran. Include images for visible changes.
 6. Update `references/project_status.md` for material changes, architecture decisions, and known issues. Do not edit the historical project proposal.
 
 The fast Unit tests check is the only required automated check. It runs only on ready pull requests targeting main. Use a draft pull request while work is in progress; marking it ready starts the check. New pushes to that ready pull request replace older runs. There is no duplicate test run after merge. Contributors and reviewers perform the relevant UI, keyboard, accessibility, motion, and export checks. Optional browser and motion scripts are available in [README.md](README.md); run them locally when useful. They do not run in CI and are not merge requirements.
+
+## Responsive review and handoff
+
+1. Before editing a shared control or layout, identify the routes and layouts
+   it serves. Treat a requested replacement as applying wherever that control
+   appears unless the request limits its scope. If you plan to keep a different
+   variant on wide or compact screens, state that before asking the user to
+   approve the preview. Resolve any scope mismatch before merging.
+2. Check what actually renders in the browser at compact and wide widths and
+   on both sides of any affected breakpoint. For a reported mismatch, use the
+   user's route, viewport width, and viewing surface when available. If the
+   change replaces a variant, verify the replacement is visible and the old
+   variant is absent in each affected layout. Record the route, width, and
+   observed result in the PR. When a check can distinguish the variants
+   reliably, add it to the relevant browser smoke test.
+3. Give the user the exact preview URL and what to expect at their width.
+   Approval of one layout covers that layout. If the release intentionally
+   differs across layouts, show or describe those differences before requesting
+   release approval.
 
 ## Parallel work
 
@@ -122,7 +141,7 @@ See [Git worktrees](https://git-scm.com/docs/git-worktree) and
 2. For changes to the running site, generated bars, or exports, hand off the tested preview and record the user's acceptance and the revision they tested. For documentation and internal tooling, run the checks relevant to the change. Apply the [release handoff rules](AGENTS.md#release-handoff) for conversational sign-off and merge authorization.
 3. Mark the PR ready once it meets the handoff requirements. Confirm conversations are resolved and verify that **Unit tests** succeeded for the latest revision against current `main`. If the PR changes, check the new revision. Once authorized, squash-merge the verified revision by default and preserve the final `AI-Assistance` trailers. Keep the feature branch.
 4. Confirm the PR merged and verify that GitHub closed the fully resolved issues. If an expected closure is missing, verify the issue's scope and close it as completed with the PR link when authorized. Leave partial issues open with their remaining work visible in the PR.
-5. For site changes, confirm the GitHub Pages deployment contains the merged commit, then smoke-test the affected public route or interaction. If deployment or the live check fails, report the failure and keep it visible in the release handoff. Stop the preview you started after confirming the merge. For releases that affect the Brand Hub, follow the [RPI Brand Hub release guide](references/frontify_integration.md) and verify the embedded page.
+5. For site changes, confirm the GitHub Pages deployment contains the merged commit, then smoke-test the affected public route or interaction. Repeat the applicable [responsive checks](#responsive-review-and-handoff) on the same route the user reviewed when it is available publicly. When a preview closes, give the matching verified live URL in the handoff. If the user still sees the old UI, check the tab's URL, viewport, and loaded revision or asset versions before attributing it to cache. Compare the same route and layout on the published site. If deployment or the live check fails, report the failure and keep it visible in the release handoff. Stop the preview you started after confirming the merge. For releases that affect the Brand Hub, follow the [RPI Brand Hub release guide](references/frontify_integration.md) and verify the embedded page.
 6. In the final reply, summarize what changed and which checks passed. Link the PR and give its status. Include the merged commit and verified live URL when applicable. Link each related issue by number and say which closed, which remain open, and what remains to be done. Report any deployment or issue status still awaiting verification. Use [one status indicator](AGENTS.md#release-handoff) for the requested outcome.
 
 ## Prepare the complete release package
