@@ -5,6 +5,10 @@ Reset still reflects whether the current parameters are at their defaults.
 Undo and Randomize keep their existing behavior and layout. Field descriptions
 continue to provide default values.
 
+The owner reviewed the launcher and editor previews and requested release of
+revision `0e61ad62` on December 9, with a final spacing check and text-only
+Undo and Reset. The release integrates the settings-first export menu.
+
 ## December 9 fresh tiles throughout the launcher
 
 The launcher now gives each visible configurable tile its own editor
@@ -20,6 +24,15 @@ hovering or receiving focus. Scrolling still moves one transform per
 lane between column boundaries. The SVG-only editor frame stays available
 for serialized requests and obsolete image URLs are released with their
 tiles. See the [launcher handoff](marquee_home_handoff.md).
+
+## December 9 settings-first export menu
+
+Composition, Background and Size appear first, followed by shared pixel
+dimensions and the file actions. All controls are visible. The menu uses two
+compact composition cards, a full Background choice with Transparent and
+Theme color options, three full-width size choices, and paired PNG and SVG
+actions. JPG and available GIF actions show disabled reasons in place.
+Geometry and encoding use the existing export snapshot.
 
 ## December 9 generated launcher samples and wider scroll range
 

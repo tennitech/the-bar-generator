@@ -11,13 +11,13 @@ const rule = selector => {
 };
 const choices = [...html.matchAll(/<label class="([^"]*export_choice[^"]*)">([\s\S]*?)<\/label>/g)];
 
-test('all five export choices share native radios and one visual-state class', () => {
-  expect(choices).toHaveLength(5);
+test('all seven export choices share native radios and one visual-state class', () => {
+  expect(choices).toHaveLength(7);
   expect(choices.map(([, , body]) => body.match(/id="([^"]+)"/)[1])).toEqual([
-    'export-composition-logo', 'export-composition-bar', 'export-size-large', 'export-size-medium', 'export-size-standard'
+    'export-composition-logo', 'export-composition-bar', 'export-background-transparent', 'export-include-background', 'export-size-large', 'export-size-medium', 'export-size-standard'
   ]);
   for (const [, , body] of choices) {
-    expect(body).toMatch(/<input [^>]*type="radio" name="export-(composition|size)"/);
+    expect(body).toMatch(/<input [^>]*type="radio" name="export-(composition|background|size)"/);
     expect(body).not.toMatch(/tabindex=|role="(button|radio)"|aria-checked=/);
   }
 });
@@ -30,7 +30,7 @@ test('bold-footprint copies are inaccessible and exactly match the visible label
     expect(reserve).toBe(visible);
     labels.push(visible);
   }
-  expect(labels).toEqual(['Bar + RPI', 'Bar only', 'High resolution', 'Medium', 'Smaller file']);
+  expect(labels).toEqual(['Bar + RPI', 'Bar only', 'Transparent', 'Theme color', 'High resolution', 'Medium', 'Smaller file']);
   expect(rule('.export_choice-label > span')).toContain('grid-area: 1 / 1');
   expect(rule('.export_choice-reserve')).toContain('visibility: hidden');
   expect(rule('.export_choice-reserve')).toContain('font-weight: 700');
@@ -40,8 +40,9 @@ test('bold-footprint copies are inaccessible and exactly match the visible label
 test('selection uses a neutral border without changing box dimensions', () => {
   const selected = rule('.export_choice:has(input:checked)');
   expect(selected).toContain('border-color: var(--text-primary)');
-  expect(selected).not.toContain('background:');
-  expect(selected).not.toMatch(/border-width|padding|margin|box-shadow|font-size|transform/);
+  expect(selected).toContain('background: var(--control-surface-hover)');
+  expect(selected).toContain('box-shadow: inset 0 0 0 1px var(--text-primary)');
+  expect(selected).not.toMatch(/border-width|padding|margin|font-size|transform/);
   expect(rule('.export_choice')).toContain('border: 1px solid var(--control-border)');
 });
 
@@ -52,15 +53,15 @@ test('radio glyphs and outside focus rings share the same rules across choice ty
   const focus = rule('.export_choice:has(input:focus-visible), .export_menu :is(.save-option, .export_cancel):focus-visible');
   expect(focus).toContain('outline: 2px solid var(--text-primary)');
   expect(focus).toContain('outline-offset: 2px');
-  expect(css).not.toMatch(/\.export_(composition|size)-option:has\(input:(?:checked|focus-visible)\)/);
+  expect(css).not.toMatch(/\.export_(composition|background|size)-option:has\(input:(?:checked|focus-visible)\)/);
   expect(css).toContain('.export_choice input { appearance: auto; accent-color: auto; }');
 });
 
 test('disabled controls cannot acquire enabled hover or pressed colors', () => {
   expect(css).toContain('.export_choice:not(:has(input:disabled)):hover');
   for (const selector of ['.export_menu .save-option', '.export_cancel']) {
-    expect(rule(`${selector}:not(:disabled):hover`)).toContain('var(--control-surface-hover)');
-    expect(rule(`${selector}:not(:disabled):active`)).toContain('var(--menu-option-selected-bg)');
+    expect(rule(`${selector}:not(:disabled):hover`)).toContain(selector.includes('.save-option') ? 'background: var(--text-primary)' : 'var(--control-surface-hover)');
+    expect(rule(`${selector}:not(:disabled):active`)).toContain(selector.includes('.save-option') ? 'background: var(--text-primary)' : 'var(--menu-option-selected-bg)');
   }
   expect(rule('.export_menu .save-option:disabled')).toContain('border-style: dashed');
 });

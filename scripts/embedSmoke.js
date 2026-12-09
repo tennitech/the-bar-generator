@@ -53,7 +53,6 @@ const evidence = process.env.RPI_EVIDENCE_DIR;
       assert.match(await frame.locator('#copy-png').getAttribute('aria-label'), /embed permissions/);
     }
     let downloads = 0; const countDownload = () => { downloads++; }; page.on('download', countDownload);
-    await frame.locator('#export-more-formats > summary').click();
     await frame.locator('#save-svg').click();
     await frame.waitForFunction(() => !logoExportUI.isBusy());
     await page.waitForTimeout(500);
@@ -66,7 +65,6 @@ const evidence = process.env.RPI_EVIDENCE_DIR;
 
     frame = await open('allowed');
     assert.equal(await frame.locator('#copy-png').isDisabled(), false);
-    await frame.locator('#export-more-formats > summary').click();
     for (const format of ['svg', 'png']) {
       const waiting = page.waitForEvent('download');
       await frame.locator(`#save-${format}`).click();
@@ -114,9 +112,7 @@ const evidence = process.env.RPI_EVIDENCE_DIR;
       style.value = 'ticker'; style.dispatchEvent(new Event('change', { bubbles: true }));
     });
     if (!await frame.locator('#save-menu').isVisible()) await frame.locator('#save-button').click();
-    await frame.locator('#export-settings > summary').click();
     await frame.locator('#export-size-medium').check();
-    await frame.locator('#export-more-formats > summary').click();
     const gifWaiting = page.waitForEvent('download');
     await frame.locator('#save-loop-gif').click();
     const gif = await fs.readFile(await (await gifWaiting).path());

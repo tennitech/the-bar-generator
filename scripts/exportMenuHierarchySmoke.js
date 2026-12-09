@@ -1,4 +1,4 @@
-// Verify the default menu and both disclosure panels at real browser widths.
+// Verify settings precede actions and all controls are exposed at real browser widths.
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const { chromium, webkit } = require('playwright');
@@ -11,7 +11,7 @@ const evidence = process.env.RPI_EVIDENCE_DIR;
   try {
     if (evidence) await fs.mkdir(evidence, { recursive: true });
     for (const [width, height, theme] of [[320, 568, 'black'], [390, 844, 'gray-on-red'],
-      [900, 850, 'white'], [901, 850, 'white'], [844, 390, 'black'], [1440, 900, 'gray-on-red']]) {
+      [900, 850, 'white'], [901, 850, 'white'], [844, 390, 'black'], [1440, 900, 'white-on-red']]) {
       const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' });
       const errors = [];
       page.on('pageerror', error => errors.push(error.message));
@@ -19,18 +19,28 @@ const evidence = process.env.RPI_EVIDENCE_DIR;
       await page.waitForFunction(() => window.logoExportUI && typeof captureLogoExportSnapshot === 'function');
       await page.locator('#save-button').click();
       const menu = page.locator('#save-menu');
-      const settings = page.locator('#export-settings > summary');
-      const more = page.locator('#export-more-formats > summary');
       const actions = () => menu.locator('.save-option:visible .option-label').allTextContents();
+      assert.equal(await menu.locator('details').count(), 0);
+      const sizeRows = await menu.locator('.export_size-option').evaluateAll(rows => rows.map(row => {
+        const range = document.createRange();
+        range.selectNodeContents(row.querySelector('.export_choice-text'));
+        return {
+          width: row.offsetWidth,
+          top: row.offsetTop,
+          lines: range.getClientRects().length,
+          padding: Number.parseFloat(getComputedStyle(row).paddingInlineStart)
+        };
+      }));
+      assert(sizeRows.every((row, index) => row.lines === 1 && row.padding >= 12
+        && row.width === sizeRows[0].width && (index === 0 || row.top > sizeRows[index - 1].top)));
+
       const fit = async () => {
         const box = await menu.boundingBox();
         assert(box.x >= 0 && box.x + box.width <= width + 1);
         assert(box.y >= 0 && box.y + box.height <= height + 1);
         assert(await menu.evaluate(el => el.scrollWidth <= el.clientWidth));
       };
-      assert.deepEqual(await actions(), ['Download PNG', 'Copy PNG']);
-      assert.match(await page.locator('#export-current').innerText(), /Bar \+ RPI · Transparent/);
-      assert(await menu.evaluate(el => el.scrollHeight <= el.clientHeight));
+      assert.deepEqual(await actions(), ['Download PNG', 'Copy PNG', 'Download SVG', 'Copy SVG', 'Download JPG', 'Download GIF']);
       await fit();
       const contrast = await menu.evaluate(menu => {
         const luminance = color => color.match(/[\d.]+/g).slice(0, 3).map(Number)
@@ -41,8 +51,8 @@ const evidence = process.env.RPI_EVIDENCE_DIR;
           return (Math.max(...values) + .05) / (Math.min(...values) + .05);
         };
         return [
-          ratio(menu.querySelector('#export-current-size'), menu),
-          ratio(menu.querySelector('summary'), menu),
+          ratio(menu.querySelector('#export-dimensions'), menu),
+          ratio(menu.querySelector('legend'), menu),
           ...['#save-png', '#copy-png'].map(selector => {
             const button = menu.querySelector(selector);
             return ratio(button.querySelector('.option-label'), button);
@@ -50,23 +60,54 @@ const evidence = process.env.RPI_EVIDENCE_DIR;
         ];
       });
       assert(contrast.every(ratio => ratio >= 4.5), JSON.stringify(contrast));
-      if (evidence) await menu.screenshot({ path: `${evidence}/${engine}-${width}-quick.png` });
-      await more.focus();
-      await page.keyboard.press('Enter');
-      assert.deepEqual(await actions(), ['Download PNG', 'Copy PNG', 'Download SVG', 'Copy SVG', 'Download JPG', 'Download GIF']);
+      if (evidence) await menu.screenshot({ path: `${evidence}/${engine}-${width}-default.png` });
+      const look = locator => locator.evaluate(node => {
+        const { backgroundColor, borderColor, color, boxShadow } = getComputedStyle(node);
+        return { backgroundColor, borderColor, color, boxShadow };
+      });
+      const choice = await look(menu.locator('.export_choice:has(input:checked)').first());
+      const unselected = await look(menu.locator('.export_choice:not(:has(input:checked))').first());
+      assert.notEqual(choice.backgroundColor, unselected.backgroundColor);
+      assert.notEqual(choice.boxShadow, 'none');
+      const png = page.locator('#save-png');
+      const copy = page.locator('#copy-png');
+      const idle = await look(png);
+      for (const action of [copy, page.locator('#save-svg')]) assert.deepEqual(await look(action), idle);
+      if (width >= 900) {
+        const menuSurface = (await look(menu)).backgroundColor;
+        for (const action of [png, copy]) {
+          await action.hover();
+          await action.evaluate(async node => { await Promise.allSettled(node.getAnimations().map(animation => animation.finished)); });
+          const hovered = await look(action);
+          assert.equal(hovered.backgroundColor, idle.color);
+          assert.equal(hovered.color, menuSurface);
+        }
+        await page.mouse.move(2, height - 2);
+      }
+
+      assert(await menu.evaluate(element => {
+        const controls = ['#export-composition-logo', '#export-background-transparent', '#export-size-large', '#save-png']
+          .map(selector => element.querySelector(selector));
+        return controls.slice(1).every((control, index) => controls[index].compareDocumentPosition(control) & Node.DOCUMENT_POSITION_FOLLOWING);
+      }));
+      if (engine === 'chromium') {
+        await page.locator('#export-composition-logo').focus();
+        await page.keyboard.press('Tab');
+        assert.equal(await page.evaluate(() => document.activeElement.id), 'export-background-transparent');
+        await page.keyboard.press('Tab');
+        assert.equal(await page.evaluate(() => document.activeElement.id), 'export-size-large');
+        await page.keyboard.press('Tab');
+        assert.equal(await page.evaluate(() => document.activeElement.id), 'save-png');
+      }
       assert(await page.locator('#save-jpg').isDisabled());
       assert.equal(await page.locator('#save-jpg').evaluate(button => getComputedStyle(button).borderTopStyle), 'dashed');
-      await settings.click();
-      assert.equal(await page.locator('#save-jpg').isVisible(), false);
       await page.locator('#export-include-background').check();
       await page.locator('#export-size-medium').check();
-      assert.match(await page.locator('#export-current').textContent(), /Theme background/);
-      assert.equal(await page.locator('#export-current-size').textContent(), '2314 × 1677 px');
-      await more.click();
+      assert.equal(await page.locator('#export-dimensions').textContent(), 'PNG / JPG / GIF · 2314 × 1677 px');
       assert(await page.locator('#save-jpg').isEnabled());
       assert(await page.locator('#save-loop-gif').isEnabled());
       await fit();
-      if (evidence) await menu.screenshot({ path: `${evidence}/${engine}-${width}-formats.png` });
+      if (evidence) await menu.screenshot({ path: `${evidence}/${engine}-${width}-themed.png` });
       if (width === 390 || width === 1440) {
         const waiting = page.waitForEvent('download');
         await page.locator('#save-png').click();
@@ -85,15 +126,13 @@ const evidence = process.env.RPI_EVIDENCE_DIR;
         assert.deepEqual([...jpg.subarray(0, 3)], [255, 216, 255]);
         assert.match(download.suggestedFilename(), /bg-d6001c-2314x1677\.jpg$/);
         await page.waitForFunction(() => !logoExportUI.isBusy());
-        await settings.click();
         await page.locator('#export-composition-bar').check();
-        assert.equal(await page.locator('#export-current-size').textContent(), '2314 × 829 px');
+        assert.equal(await page.locator('#export-dimensions').textContent(), 'PNG / JPG / GIF · 2314 × 829 px');
         const barWaiting = page.waitForEvent('download');
         await page.locator('#save-png').click();
         const bar = await fs.readFile(await (await barWaiting).path());
         assert.deepEqual([bar.readUInt32BE(16), bar.readUInt32BE(20)], [2314, 829]);
         await page.waitForFunction(() => !logoExportUI.isBusy());
-        await more.click();
         const vectorWaiting = page.waitForEvent('download');
         await page.locator('#save-svg').click();
         const vector = await fs.readFile(await (await vectorWaiting).path(), 'utf8');
@@ -106,6 +145,6 @@ const evidence = process.env.RPI_EVIDENCE_DIR;
       assert.deepEqual(errors, []);
       await page.close();
     }
-    console.log(`PASS ${engine}: compact default, native disclosures, contrast, disabled recovery, keyboard, PNG downloads and six viewport bounds`);
+    console.log(`PASS ${engine}: settings-first flow, visible controls, contrast, disabled recovery, keyboard, PNG downloads and six viewport bounds`);
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });
