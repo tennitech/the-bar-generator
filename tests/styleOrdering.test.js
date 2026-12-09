@@ -1,10 +1,17 @@
 const fs = require('node:fs');
 const html = fs.readFileSync(require.resolve('../generator/index.html'), 'utf8');
-test('style dropdown stays alphabetical within Dynamic and Static without duplicate values', () => {
+test('style dropdown pins Rensselaer Union and keeps the other styles alphabetical within their groups', () => {
   const seen = [];
-  for (const match of html.matchAll(/<optgroup label="(Dynamic|Static)">([\s\S]*?)<\/optgroup>/g)) {
+  const groups = [...html.matchAll(/<optgroup label="(Dynamic|Static|Organizations)">([\s\S]*?)<\/optgroup>/g)];
+  expect(groups.map(group => group[1])).toEqual(['Dynamic', 'Static', 'Organizations']);
+  for (const match of groups) {
     const options = [...match[2].matchAll(/<option value="([^"]+)"[^>]*>([^<]+)<\/option>/g)];
-    const names = options.map(option => option[2]);
+    const [first, ...rest] = options;
+    if (match[1] === 'Organizations') {
+      expect(first.slice(1)).toEqual(['union', 'RENSSELAER UNION']);
+    }
+    const alphabetized = match[1] === 'Organizations' ? rest : options;
+    const names = alphabetized.map(option => option[2]);
     expect(names).toEqual([...names].sort((a,b)=>a.localeCompare(b,'en')));
     seen.push(...options.map(option=>option[1]));
     expect(options.map(option=>option[1])).not.toContain('gradient');
@@ -14,6 +21,5 @@ test('style dropdown stays alphabetical within Dynamic and Static without duplic
       expect(options.map(option=>option[1])).toContain('triangle-grid');
     }
   }
-  expect(seen.length).toBeGreaterThan(0);
   expect(new Set(seen).size).toBe(seen.length);
 });
