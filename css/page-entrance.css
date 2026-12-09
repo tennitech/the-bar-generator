@@ -10,10 +10,10 @@ html.has-staggered-entrance.is-selector-entering [data-entrance-page="selector"]
   transition: none;
 }
 html.has-selector-entrance.is-selector-entering [data-entry-mode="stagger"] [data-entrance-bar="active"] {
-  animation: selectorBarReveal var(--selector-bar-duration, 250ms) ease-out var(--selector-bar-delay, 0ms) both;
+  animation: selectorBarReveal var(--selector-bar-duration, 220ms) ease-out var(--selector-bar-delay, 0ms) both;
 }
 @keyframes selectorBarReveal {
-  from { opacity: 0.2; }
+  from { opacity: 0; }
   to { opacity: 1; }
 }
 

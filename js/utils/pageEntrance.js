@@ -82,8 +82,8 @@
       return right > 0 && left < innerWidth && bottom > 0 && top < innerHeight;
     }) : [];
     // Interleave nearby samples so the sequence has no travelling front.
-    const delays = [0, 120, 60, 180, 60, 0, 120];
-    const barDuration = 250;
+    const delays = [0, 340, 170, 510, 170, 0, 340];
+    const barDuration = 220;
     const duration = bars.length ? barDuration + Math.max(...delays.slice(0, bars.length)) : repeat ? 400 : 580;
     const asciiDuration = repeat ? 440 : 640;
     const pass = { plane, kind: 'selector', frame: 0, styles: [], hold: true, timer: 0,

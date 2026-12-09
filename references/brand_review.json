@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-09",
   "reviewer": "OpenAI GPT-6 via Codex, implementation, testing and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "8f0f5f704b327cb152b227f2c361ad26ecef5f7770ccefc9e444ae13304db2be",
+  "changeFingerprint": "7c5a4108b2271745c396cd98308ee9dd72c6eb16f8a7f78b06b8d93b4750cd6c",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "Individual visible samples brighten once in interleaved groups without a fade sweeping across the gallery. Layout, color and text styles, keyboard access, reduced motion and native navigation are preserved.",
+      "rationale": "Visible samples fade in once in four interleaved groups. Layout, color and text styles, keyboard access, reduced motion and native navigation are preserved.",
       "sources": [
         "design-principles",
         "color",
@@ -93,7 +93,7 @@
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Chromium and WebKit each passed 13 real-HTTP cases covering interleaved bar opacity, clean handoff to scroll, desktop and narrow viewports, both launcher routes, new loads and reloads, slow and stalled assets, keyboard cancellation and navigation, history, return from the editor, and reduced motion. Visually inspected a frame during playback. Focus and text contrast use existing styles."
+      "evidence": "Chromium and WebKit each passed 13 real-HTTP cases. Verified the first group reaches full opacity while a later group remains fully hidden, followed by the handoff to the usual scroll. Checks also covered both routes, desktop and narrow viewports, keyboard, history, return from the editor, stalled asset recovery, and initial and live reduced motion. Visually inspected a frame during playback."
     },
     {
       "name": "preview-export-parity",
