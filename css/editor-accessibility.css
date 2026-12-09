@@ -34,7 +34,7 @@ html[data-editor-size="large"] {
   --control-label-gap: 0.625rem;
 }
 html[data-editor-size="large"] #app-sidebar :is(.control-label, .control-header-label, .control_row-label,
-  .custom-option-group-label, .control-hint, .parameter_summary, .color_guidance-button,
+  .custom-option-group-label, .control-hint, .color_guidance-button,
   .neural_model-details, .control_help-tooltip, .control_limit-message, .motion_speed-mark, .bar_information p,
   .bar_information-details summary, .bar_information-people a, .bar_information-people span,
   .sidebar_scroll-cue, .editor_size-description, .editor_size-indicator) {

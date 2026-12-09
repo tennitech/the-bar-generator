@@ -8,16 +8,30 @@ const sampleRequest = /\/generator\/index\.html\?launcherSamples=/;
 
 async function inventory(page, route = '/') {
   await page.goto(base + route);
-  await page.waitForFunction(() => document.querySelector('[data-bar-style]') && !PageEntrance.isActive());
+  await page.waitForFunction(() => document.querySelector('[data-bar-style]') && !PageEntrance.isActive()
+    && !document.querySelector('[data-samples-preparing]'));
   return page.evaluate(async () => {
     const stage = document.querySelector('[data-marquee-stage]');
-    const byStyle = new Map(Array.from(stage.querySelectorAll('[data-bar-style]'), link =>
-      [link.dataset.barStyle, { href: link.href, image: link.querySelector('img').src }]));
+    const links = Array.from(stage.querySelectorAll('[data-entrance-bar]'));
+    const visible = links.filter(link => {
+      const { left, top, right, bottom } = link.getBoundingClientRect();
+      return left < innerWidth && right > 0 && top < innerHeight && bottom > 0;
+    });
+    const sampler = document.querySelector('iframe');
+    const byStyle = new Map(links.map(link => [link.dataset.barStyle, { href: link.href, image: link.querySelector('img').src }]));
     const samples = await Promise.all(Array.from(byStyle, async ([value, entry]) =>
       ({ value, ...entry, svg: await fetch(entry.image).then(response => response.text()) })));
+    const configurable = visible.filter(link => {
+      const editor = sampler.contentWindow;
+      const style = link.dataset.barStyle;
+      const option = Array.from(editor.document.getElementById('style-select').options).find(option => option.value === style);
+      return editor.ParameterControls.supportsActions(style) && !option.hasAttribute('data-launcher-fixed');
+    });
+    const visibleImages = configurable.map(link => link.querySelector('img').src);
+    const pixels = await Promise.all(visibleImages.map(image => fetch(image).then(response => response.text())));
     return { samples, samplerCount: document.querySelectorAll('iframe').length,
-      uniqueImages: new Set(Array.from(stage.querySelectorAll('img'), image => image.src)).size,
-      ready: Array.from(stage.querySelectorAll('img')).every(image => image.complete && image.naturalWidth > 0) };
+      visibleImages, distinctVisibleArtwork: new Set(pixels).size,
+      ready: visible.every(link => link.firstElementChild.complete && link.firstElementChild.naturalWidth > 0) };
   });
 }
 
@@ -77,6 +91,64 @@ async function verifyScrolling(page) {
   return magnitudes;
 }
 
+async function verifyIncomingTiles(page) {
+  await page.waitForTimeout(650);
+  const result = await page.evaluate(async () => {
+    const rows = Array.from(document.querySelectorAll('.marquee_row'));
+    const isVisible = link => {
+      const box = link.getBoundingClientRect();
+      return box.right > 0 && box.left < innerWidth;
+    };
+    // Consecutive one-column wheel movements exercise recycling while
+    // preserving the same visible anchors across each coordinate rebase.
+    const row = rows[Math.floor(rows.length / 2)];
+    const items = () => Array.from(row.querySelectorAll('[data-entrance-bar]'));
+    const artworkByStyle = new Map();
+    const linksSeen = new Set();
+    let fresh = 0;
+    let stable = 0;
+    let changedWhileVisible = 0;
+    let incomingSample;
+    async function record(link, countNew) {
+      if (linksSeen.has(link.href)) return;
+      linksSeen.add(link.href);
+      const style = link.dataset.barStyle;
+      const previous = artworkByStyle.get(style) || new Set();
+      const svg = await fetch(link.firstElementChild.src).then(response => response.text());
+      if (countNew && previous.size && !previous.has(svg)) {
+        fresh++;
+        incomingSample ||= { value: style, href: link.href, svg };
+      }
+      previous.add(svg);
+      artworkByStyle.set(style, previous);
+    }
+    for (const link of items().filter(isVisible)) await record(link, false);
+    const slotWidth = row.querySelector('.marquee_item').offsetWidth;
+    for (const direction of [1, 1, 1, 1, 1, 1, 1, 1, 1, -1, -1, -1]) {
+      const visibleBefore = new Map(items().filter(isVisible)
+        .map(link => [link, { href: link.href, src: link.firstElementChild.src }]));
+      row.dispatchEvent(new WheelEvent('wheel', { deltaX: direction * slotWidth,
+        bubbles: true, cancelable: true }));
+      await new Promise(resolve => setTimeout(resolve, 350));
+      for (const link of items().filter(isVisible)) {
+        const old = visibleBefore.get(link);
+        if (old) {
+          if (old.href === link.href && old.src === link.firstElementChild.src) stable++;
+          else changedWhileVisible++;
+        }
+        await record(link, true);
+      }
+    }
+    return { fresh, stable, changedWhileVisible, count: items().length, incomingSample };
+  });
+  const { incomingSample, ...counts } = result;
+  assert.ok(counts.fresh >= 2, JSON.stringify(counts));
+  assert.ok(counts.stable >= 20, JSON.stringify(counts));
+  assert.equal(counts.changedWhileVisible, 0, JSON.stringify(counts));
+  assert.ok(counts.count <= 10, 'recycled lanes keep a bounded tile count');
+  return incomingSample;
+}
+
 async function main() {
   const browser = await { chromium, webkit }[engine].launch();
   try {
@@ -93,13 +165,18 @@ async function main() {
     }, expected);
     assert.deepEqual(first.samples.map(sample => sample.value).sort(), published.sort());
     assert.ok(first.ready);
-    assert.equal(first.samplerCount, 0);
+    assert.equal(first.samplerCount, 1);
     assert.deepEqual(rendererRequests, [], 'The launcher never downloads the live p5 renderer.');
-    assert.equal(first.uniqueImages, published.length);
+    assert.equal(new Set(first.visibleImages).size, first.visibleImages.length,
+      'each visible configurable tile has a separately captured image');
+    assert.ok(first.distinctVisibleArtwork > published.length,
+      'visible artwork varies beyond one sample per style');
     assert.ok(first.samples.every(sample => sample.image.startsWith('blob:')));
 
     const editor = await browser.newPage({ reducedMotion: 'reduce' });
     await verifyLinks(editor, first.samples);
+    const incomingSample = await verifyIncomingTiles(page);
+    await verifyLinks(editor, [incomingSample]);
 
     const second = await inventory(page, '/marquee-ui.html');
     const previousByStyle = new Map(first.samples.map(sample => [sample.value, sample.svg]));

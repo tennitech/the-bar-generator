@@ -121,6 +121,8 @@ img {
   z-index: 0;
 }
 
+[data-marquee-stage][data-samples-preparing] { visibility: hidden; }
+
 .marquee_stage {
   position: absolute;
   inset: 0;

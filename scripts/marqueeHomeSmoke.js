@@ -30,7 +30,7 @@ async function main() {
       const page = await context.newPage();
       const errors=[]; page.on('pageerror', error => errors.push(error.message));
       await page.goto(base);
-      await page.waitForFunction(() => document.querySelectorAll('.marquee_item:not(.is-measure) img').length>100
+      await page.waitForFunction(() => document.querySelectorAll('.marquee_item:not(.is-measure) img').length>0 && !document.querySelector('[data-samples-preparing]')
         && [...document.images].every(image => image.complete && image.naturalWidth>0));
       const inventory = await page.evaluate(() => ({
         styles:[...new Set([...document.querySelectorAll('[data-bar-style]')].map(e => e.dataset.barStyle))],

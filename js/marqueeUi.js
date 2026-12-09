@@ -63,6 +63,7 @@ const marqueeCatalog = marqueeCatalogApi?.entries || [];
 const samplesByPath = new Map(marqueeCatalogApi?.samples.map(sample => [sample.path, sample]));
 let rowPatterns;
 let rowSpeeds;
+let marqueeStream;
 
 function shuffle(values) {
   const result = [...values];
@@ -227,7 +228,7 @@ function createAssetElement(path) {
   image.draggable = false;
   image.dataset.assetPath = path;
 
-  if (window.PageEntrance) window.PageEntrance.revealAsset(image);
+  if (!marqueeStream) window.PageEntrance?.revealAsset(image);
   asset.append(image);
   return asset;
 }
@@ -646,6 +647,8 @@ function createRow(index) {
   const state = {
     element: row,
     track,
+    stream: marqueeStream,
+    columnBlocks: new Map(),
     pattern: rowPatterns[index % rowPatterns.length],
     direction: index % 2 === 0 ? -1 : 1,
     baseSpeed: rowSpeeds[index % rowSpeeds.length],
@@ -674,15 +677,183 @@ function createRow(index) {
   return state;
 }
 
-function updateRowLayout(state) {
-  if (!state.slotWidth || !state.patternSpan || !state.items.length) {
+function removeRowItem(state, item) {
+  if (state.hoveredAsset === item.asset) {
+    setHoveredAsset(state, null);
+    state.isHovered = false;
+  }
+  if (state.pressedAsset === item.asset) {
+    state.pressedAsset = null;
+    state.isPressed = false;
+  }
+  if (state.focusedAsset === item.asset) state.focusedAsset = null;
+  item.element.remove();
+  if (item.generatedPath) URL.revokeObjectURL(item.generatedPath);
+}
+
+function isStreamTileVisible(state, item) {
+  const left = item.column * state.slotWidth + state.travel * state.direction;
+  return left < state.rowWidth && left + state.slotWidth > 0;
+}
+
+function prepareIncomingStreamTiles(state) {
+  const low = state.firstColumn + 1;
+  const high = state.firstColumn + state.items.length - 2;
+  for (const item of state.items) {
+    if (item.column >= low && item.column <= high && !isStreamTileVisible(state, item)) {
+      prepareStreamTile(state, item);
+    }
+  }
+}
+
+function prepareStreamTile(state, item, initial = false) {
+  if (item.prepared || item.pending || !item.sample.variable) return;
+  const { stream } = state;
+  const isCurrent = () => item.element.isConnected;
+  if (!stream.usedSeeds.has(item.sample.value)) {
+    stream.usedSeeds.add(item.sample.value);
+    item.prepared = true;
     return;
   }
 
-  const phase = wrap(state.travel, state.patternSpan);
-  const startX = state.direction < 0
-    ? -state.patternSpan - phase
-    : -(2 * state.patternSpan) + phase;
+  item.pending = stream.generate(item.sample.value, isCurrent).then(async sample => {
+    if (!sample) return;
+    if (!initial) {
+      // Decode approaching artwork offscreen. Dragging past the buffer keeps
+      // the current artwork and link together until the tile scrolls away.
+      const preview = new Image();
+      try {
+        if (typeof preview.decode === 'function') {
+          preview.src = sample.path;
+          await preview.decode();
+        } else {
+          await new Promise((resolve, reject) => {
+            preview.onload = resolve;
+            preview.onerror = reject;
+            preview.src = sample.path;
+          });
+        }
+      } catch (_) {
+        URL.revokeObjectURL(sample.path);
+        return;
+      }
+    }
+    if (!isCurrent() || (!stream.preparing && isStreamTileVisible(state, item))) {
+      URL.revokeObjectURL(sample.path);
+      return;
+    }
+    const image = item.asset.firstElementChild;
+    item.asset.href = sample.href;
+    image.src = sample.path;
+    image.dataset.assetPath = sample.path;
+    item.generatedPath = sample.path;
+    item.prepared = true;
+  }).catch(error => console.warn('Unable to prepare an incoming bar.', error))
+    .finally(() => { item.pending = null; });
+  return item.pending;
+}
+
+function pathForStreamColumn(state, column) {
+  const { pattern, columnBlocks } = state;
+  const length = pattern.length;
+  if (length < 3) return pattern[wrap(column, length)];
+
+  const block = Math.floor(column / length);
+  let order = columnBlocks.get(block);
+  if (!order) {
+    order = shuffle(pattern);
+    // Fit the shuffled block between any neighboring blocks already on
+    // the track without repeating a family across either seam.
+    if (order[0] === columnBlocks.get(block - 1)?.at(-1)) {
+      [order[0], order[1]] = [order[1], order[0]];
+    }
+    if (order.at(-1) === columnBlocks.get(block + 1)?.[0]) {
+      [order[length - 1], order[length - 2]] = [order[length - 2], order[length - 1]];
+    }
+    columnBlocks.set(block, order);
+  }
+  return order[wrap(column, length)];
+}
+
+function layoutStreamRow(state) {
+  const { slotWidth, rowWidth, track } = state;
+  const shift = state.travel * state.direction;
+  const first = Math.floor(-shift / slotWidth) - 2;
+  const count = Math.ceil(rowWidth / slotWidth) + 5;
+  if (first !== state.firstColumn || count !== state.items.length || slotWidth !== state.laidOutSlotWidth) {
+    // Keep logical columns that still exist. Rebase their CSS coordinates
+    // only when the window moves a column or the viewport changes size.
+    const previous = new Map(state.items.map(item => [item.column, item]));
+    state.items = Array.from({ length: count }, (_, index) => {
+      const column = first + index;
+      let item = previous.get(column);
+      if (item) {
+        previous.delete(column);
+      } else {
+        const path = pathForStreamColumn(state, column);
+        const element = createTrackItem(state, path);
+        item = { column, element, asset: element.firstElementChild, sample: getMarqueeBarStyle(path) };
+        track.append(element);
+      }
+      item.element.style.left = `${index * slotWidth}px`;
+      return item;
+    });
+    for (const item of previous.values()) removeRowItem(state, item);
+    for (const block of state.columnBlocks.keys()) {
+      const firstInBlock = block * state.pattern.length;
+      if (firstInBlock >= first + count || firstInBlock + state.pattern.length <= first) {
+        state.columnBlocks.delete(block);
+      }
+    }
+    track.style.width = `${count * slotWidth}px`;
+    state.firstColumn = first;
+    state.laidOutSlotWidth = slotWidth;
+    syncRowTargetFactor(state);
+    if (!state.stream.preparing) prepareIncomingStreamTiles(state);
+  }
+  return shift + first * slotWidth;
+}
+
+async function prepareInitialStream(rowStates, stage, stream) {
+  let timer;
+  const prepare = async () => {
+    while (stream.preparing) {
+      const pending = [];
+      for (const state of rowStates) {
+        for (const item of state.items) {
+          if (isStreamTileVisible(state, item) && !item.initialAttempt) {
+            item.initialAttempt = true;
+            pending.push(prepareStreamTile(state, item, true));
+          }
+        }
+      }
+      if (!pending.length) return;
+      await Promise.allSettled(pending);
+    }
+  };
+  await Promise.race([prepare(), new Promise(resolve => { timer = setTimeout(resolve, 2200); })]);
+  clearTimeout(timer);
+  stream.preparing = false;
+  window.PageEntrance?.waitForSelectorAssets();
+  for (const state of rowStates) {
+    for (const item of state.items) window.PageEntrance?.revealAsset(item.asset.firstElementChild);
+    prepareIncomingStreamTiles(state);
+  }
+  stage.removeAttribute('data-samples-preparing');
+}
+
+function updateRowLayout(state) {
+  if (!state.slotWidth || (!state.stream && (!state.patternSpan || !state.items.length))) {
+    return;
+  }
+
+  let startX;
+  if (state.stream) {
+    startX = layoutStreamRow(state);
+  } else {
+    const phase = wrap(state.travel, state.patternSpan);
+    startX = state.direction < 0 ? -state.patternSpan - phase : -(2 * state.patternSpan) + phase;
+  }
 
   // Move one shared lane instead of rewriting every repeated bar each frame.
   // Static slot positions are assigned only when the layout changes.
@@ -710,19 +881,7 @@ function ensureRowItems(state) {
     state.items.push({ element: itemElement, asset });
   }
 
-  while (state.items.length > requiredCount) {
-    const removed = state.items.pop();
-    if (state.hoveredAsset === removed.asset) {
-      setHoveredAsset(state, null);
-      state.isHovered = false;
-    }
-    if (state.pressedAsset === removed.asset) {
-      state.pressedAsset = null;
-      state.isPressed = false;
-    }
-    if (state.focusedAsset === removed.asset) state.focusedAsset = null;
-    removed.element.remove();
-  }
+  while (state.items.length > requiredCount) removeRowItem(state, state.items.pop());
 
   state.track.style.width = `${state.items.length * state.slotWidth}px`;
   state.items.forEach((itemState, index) => {
@@ -765,7 +924,7 @@ function syncRowMeasurements(rowStates) {
       ? (state.travel / previousSlotWidth) * nextSlotWidth
       : state.initialOffset * state.patternSpan;
 
-    ensureRowItems(state);
+    if (!state.stream) ensureRowItems(state);
     updateRowLayout(state);
   });
 }
@@ -794,6 +953,9 @@ function syncRowVerticalLayout(rowStates, stage, bindRowFocus) {
   while (rowStates.length > neededRows) {
     const removed = rowStates.pop();
     resetRowInteraction(removed);
+    if (removed.stream) {
+      for (const item of removed.items) removeRowItem(removed, item);
+    }
     removed.element.remove();
   }
   syncRowMeasurements(rowStates);
@@ -1015,13 +1177,15 @@ function bindMarqueeDetails(stage, rowStates, panel) {
   return position;
 }
 
-function initMarqueeScene(samples) {
+async function initMarqueeScene(samples, stream) {
   const stage = document.querySelector('[data-marquee-stage]');
   const root = document.documentElement;
   if (!stage) {
     return;
   }
 
+  marqueeStream = stream;
+  if (stream) stage.dataset.samplesPreparing = '';
   const entries = samples || marqueeCatalogApi.selectEntries();
   entries.forEach(sample => samplesByPath.set(sample.path, sample));
   rowPatterns = createRowPatterns(entries);
@@ -1055,6 +1219,7 @@ function initMarqueeScene(samples) {
     positionDetails();
   }
   syncLayout();
+  const initialPreparation = stream && prepareInitialStream(rowStates, stage, stream);
 
   let resizeFrame = 0;
   function handleResize() {
@@ -1087,7 +1252,7 @@ function initMarqueeScene(samples) {
     if (document.hidden || motion.paused) return;
     const dt = Math.min(0.04, (now - lastTime) / 1000);
     lastTime = now;
-    if (window.PageEntrance?.isHoldingArtwork?.() || document.body.classList.contains('has-logo-animation')) {
+    if (stream?.preparing || window.PageEntrance?.isHoldingArtwork?.() || document.body.classList.contains('has-logo-animation')) {
       animationFrame = window.requestAnimationFrame(animateRows);
       return;
     }
@@ -1174,6 +1339,7 @@ function initMarqueeScene(samples) {
     syncMotionPreference();
   });
   syncMotionPreference();
+  if (initialPreparation) await initialPreparation;
 }
 
 if (typeof module !== 'undefined' && module.exports) {
@@ -1213,10 +1379,8 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
   }
   if (window.MarqueeSamples) {
     window.PageEntrance?.waitForSelectorContent();
-    window.MarqueeSamples.load().then(samples => {
-      window.PageEntrance?.waitForSelectorAssets();
-      initMarqueeScene(shuffle(samples));
-    }).catch(showMarqueeError);
+    window.MarqueeSamples.load().then(stream =>
+      initMarqueeScene(shuffle(stream.samples), stream)).catch(showMarqueeError);
   } else if (marqueeCatalogApi) {
     initMarqueeScene();
   } else {

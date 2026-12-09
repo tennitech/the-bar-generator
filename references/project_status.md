@@ -20,6 +20,35 @@ clears while a menu is open to keep its trigger visible.
 The focused preset, keyboard and export checks pass in Chromium and WebKit.
 The broader Nucleotide smoke script stopped at the 50-base notice visibility
 assertion in both browsers on main before #269 and on the preset branch.
+On December 9 the owner authorized release of the preview at revision
+`2268423b` after reviewing the Nucleotide controls in the preview.
+
+## December 9 parameter controls
+
+Parameter groups no longer show a changed-settings count or underline.
+Reset still reflects whether the current parameters are at their defaults.
+Undo and Randomize keep their existing behavior and layout. Field descriptions
+continue to provide default values.
+
+The owner reviewed the launcher and editor previews and requested release of
+revision `0e61ad62` on December 9, with a final spacing check and text-only
+Undo and Reset. The release integrates the settings-first export menu.
+
+## December 9 fresh tiles throughout the launcher
+
+The launcher now gives each visible configurable tile its own editor
+sample on a fresh load. Some styles have a small discrete set of
+appearances. The sampler favors a different recent appearance within
+that set. Fixed artwork and the canonical Circles Gradient treatment
+retain their existing sources.
+
+Each lane recycles a bounded window of columns. It shuffles family
+order in successive blocks and prepares upcoming variations offscreen.
+Visible tiles keep their artwork and exact editor link while scrolling,
+hovering or receiving focus. Scrolling still moves one transform per
+lane between column boundaries. The SVG-only editor frame stays available
+for serialized requests and obsolete image URLs are released with their
+tiles. See the [launcher handoff](marquee_home_handoff.md).
 
 ## December 9 settings-first export menu
 

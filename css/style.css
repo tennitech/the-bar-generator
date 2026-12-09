@@ -4150,26 +4150,6 @@ body.theme-lunar .export_menu { min-width: 0; }
   outline-offset: 2px;
   box-shadow: none;
 }
-.parameter_summary {
-  min-height: 1.125rem;
-  margin: -0.5rem 0 1rem;
-  color: var(--text-secondary);
-  font-size: 0.75rem;
-  line-height: 1.5;
-}
-/* A short rule echoes the bar without changing the label’s line box. */
-.parameter_marker {
-  position: absolute;
-  inset-inline-start: 0;
-  inset-block-end: -0.125rem;
-  inline-size: 0.75rem;
-  block-size: 0.125rem;
-  background: var(--accent-color);
-  pointer-events: none;
-  visibility: hidden;
-}
-/* Changed markers must stay hidden with the closed touch controls sheet. */
-.has-parameter-change .parameter_marker { visibility: inherit; }
 #app-sidebar .slider_label-row { column-gap: 0.75rem; }
 #app-sidebar .slider_value-group { gap: 0.25rem; }
 /* Fixed and editable values share a row height when their range changes. */

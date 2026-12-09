@@ -12,7 +12,7 @@ const evidence = process.env.RPI_MARQUEE_EVIDENCE || '/tmp/marquee-artwork-evide
   try {
     const page = await browser.newPage({ reducedMotion: 'reduce' });
     await page.goto(base);
-    await page.waitForFunction(() => document.querySelector('[data-bar-style]') && !PageEntrance.isActive());
+    await page.waitForFunction(() => document.querySelector('[data-bar-style]') && !PageEntrance.isActive() && !document.querySelector('[data-samples-preparing]'));
     const results = await page.evaluate(async () => {
       const results = [];
       const samples = new Map(Array.from(document.querySelectorAll('[data-bar-style]'), link =>

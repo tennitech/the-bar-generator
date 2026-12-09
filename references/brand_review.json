@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-09",
   "reviewer": "OpenAI GPT-6 via Codex, research, implementation, testing and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "3e5650dc51a5075131443c8c6be05a1ba977d55d218d8e0d31cda4db68c7dc24",
+  "changeFingerprint": "588a20c002fa07081162714732f51316996ace01f519bc94074db4f469d490a6",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -49,7 +49,7 @@
     },
     "assets-and-approvals": {
       "status": "not-applicable",
-      "rationale": "The presets use cited reference sequence data and existing artwork and vectors.",
+      "rationale": "The presets use cited reference sequence data and existing artwork and vectors. The two review screenshots document the editor controls. They contain existing application UI and supplied fonts and introduce no runtime asset or expanded redistribution permission.",
       "sources": []
     },
     "governance": {
@@ -78,12 +78,12 @@
   "approvalStatus": "not-required-for-rpi-research-presets",
   "approvalRationale": "The three research citations and public reference excerpts add data within the existing geometric encoding. This change introduces no official library submission, new artwork, or institutional lockup.",
   "approvalEvidence": "No formal institutional approval claimed.",
-  "publicationScope": "Local preview and feature branch. Repository publication and user acceptance are pending.",
+  "publicationScope": "Public GitHub repository and its existing GitHub Pages deployment. The owner authorized release of the Nucleotide presets and shared dropdown fixes on December 9, 2026.",
   "checks": [
     {
       "name": "brand-policy",
       "result": "passed",
-      "evidence": "Validated source integrity, review coverage and the changed-file fingerprint against the tested main base (96dce3a2, #269). Main advanced during verification."
+      "evidence": "Validated source integrity, review coverage and the changed-file fingerprint after integrating main at 1f436980 (#270)."
     },
     {
       "name": "unit-tests",
@@ -98,12 +98,12 @@
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Chromium and WebKit with reduced motion: keyboard selected all three presets and opened the correct study URLs in new tabs, range links matched full and shortened excerpts, the native mobile select worked at 390 px, default source contrast measured 7.17:1, and older query and snapshot links restored as custom. Randomize, Undo and Reset passed. Reproduced the APP label escaping the 38 px trigger at 780 px. The new browser regression measures all three trigger labels and all four menu rows at this width. It passes in both browsers before the preexisting overflow-notice assertion. Focused layout checks also passed from 280 to 1440 px with a fine pointer, at 320 and 780 px with Larger Controls, and at 320 and 390 px with the native touch select. Chromium and WebKit each passed 44 shared-menu placements across seven styles, including both directions for Nucleotide Structure. Measured the 8 px gap and complete border and checked sidebar containment, keyboard opening and dismissal, and both custom and native touch pickers. Inspected the upward-opening Structure layout at 780 px. Both engines also verified that the sidebar cue clears while open, returns on Escape and that placement refits at an in-place viewport resize."
+      "evidence": "Chromium and WebKit with reduced motion: keyboard selected all three presets and opened the correct study URLs in new tabs, range links matched full and shortened excerpts, the native mobile select worked at 390 px, default source contrast measured 7.17:1, and older query and snapshot links restored as custom. Randomize, Undo and Reset passed. Reproduced the APP label escaping the 38 px trigger at 780 px. The new browser regression measures all three trigger labels and all four menu rows at this width. It passes in both browsers before the preexisting overflow-notice assertion. Focused layout checks also passed from 280 to 1440 px with a fine pointer, at 320 and 780 px with Larger Controls, and at 320 and 390 px with the native touch select. Chromium and WebKit each passed 44 shared-menu placements across seven styles, including both directions for Nucleotide Structure. Measured the 8 px gap and complete border and checked sidebar containment, keyboard opening and dismissal, and both custom and native touch pickers. Inspected the upward-opening Structure layout at 780 px. Both engines also verified that the sidebar cue clears while open, returns on Escape and that placement refits at an in-place viewport resize. Repeated the 44 shared dropdown placements and all three preset selections per engine after integrating #270. Inspected both directions at 780 px and retained sidebar-only screenshots."
     },
     {
       "name": "preview-export-parity",
       "result": "passed",
-      "evidence": "All three presets produced distinct rendered canvases, header and export SVGs with the expected bases, actual SVG downloads, and distinct decoded nonempty PNGs in Chromium and WebKit. The three historical Nucleotide launcher SVGs match their explicit queries byte for byte in Chromium. Both browsers also matched all 19 generated launcher samples to their restored links. Chromium repeated the focused Nucleotide preset export check after the shared menu change. After incorporating #269, Chromium passed the settings-first export smoke at six viewport widths, including PNG downloads and disabled-state recovery."
+      "evidence": "All three presets produced distinct rendered canvases, header and export SVGs with the expected bases, actual SVG downloads, and distinct decoded nonempty PNGs in Chromium and WebKit. The three historical Nucleotide launcher SVGs match their explicit queries byte for byte in Chromium. Both browsers also matched all 19 generated launcher samples to their restored links. Chromium repeated the focused Nucleotide preset export check after the shared menu change. After incorporating #269, Chromium passed the settings-first export smoke at six viewport widths, including PNG downloads and disabled-state recovery. Repeated the actual SVG and decoded PNG checks in Chromium and WebKit after #270, and verified all 19 restored launcher samples in Chromium."
     },
     {
       "name": "legacy-nucleotide-smoke",
@@ -112,8 +112,8 @@
     },
     {
       "name": "owner-acceptance",
-      "result": "pending",
-      "evidence": "The verified local preview is available for owner testing."
+      "result": "passed",
+      "evidence": "On December 9 the owner reviewed the local Nucleotide controls, supplied screenshots of the wrapping and dropdown issues, and authorized release of preview revision 2268423b with “ship it!”. The final integration was reverified in both browsers."
     }
   ]
 }
