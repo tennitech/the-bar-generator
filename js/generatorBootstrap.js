@@ -1,5 +1,5 @@
 (async function bootstrapGeneratorRoute() {
-  const sourcePath = window.__RPI_GENERATOR_PAGE_SOURCE__ || 'generator/index.html?v=20261208-compact-dice-production';
+  const sourcePath = window.__RPI_GENERATOR_PAGE_SOURCE__ || 'generator/index.html?v=20261209-single-randomize-die';
   const descriptionTag = document.querySelector('meta[name="description"]');
 
   function loadScript(src) {

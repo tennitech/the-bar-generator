@@ -1,9 +1,16 @@
+## December 9 single Randomize die at every width
+
+Randomize uses the same outlined 20 px die and 6 px label gap on phones,
+tablets, and desktop. A flick reveals an independently sampled 1–6 result
+at its peak. Repeats remain possible, reduced motion reveals the face
+immediately, and rapid clicks still apply each parameter change.
+
 ## December 9 responsive release verification
 
 The compact Randomize die shipped in #260 while wide screens still showed
 two dice. The user expected one die on desktop too and was also viewing a
 closed local preview. The [review and handoff checklist](../contributing.md#responsive-review-and-handoff)
-now requires checking the expected variant at the user's width, calling out
+requires checking the expected variant at the user's width, calling out
 layout differences before approval, and giving the matching verified live
 route when the preview closes.
 

@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-09",
   "reviewer": "Codex self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "c9bdb9b0ba02e40fbbace79581365e68b963b4025b55d9706eeefc7ff7327d3d",
+  "changeFingerprint": "0d78f58297def41951a61078a25fc095e93f50be2a27f9f06834d96838b2bc46",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -78,7 +78,7 @@
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "All 1,298 Jest tests passed across 106 suites on Node.js 22."
+      "evidence": "All 1,288 Jest tests passed across 106 suites after integrating main at 6c6d16df."
     },
     {
       "name": "documentation-links",

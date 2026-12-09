@@ -11,7 +11,7 @@ const base = process.env.RPI_SITE_URL || 'http://127.0.0.1:8000';
         window.__actionFeedback = [];
         const animate = Element.prototype.animate;
         Element.prototype.animate = function (frames, options) {
-          if (this.matches('[data-die-face], .parameter_action-label')) window.__actionFeedback.push({ face: this.dataset.dieFace, options });
+          if (this.matches('[data-die-face], .parameter_action-label')) window.__actionFeedback.push({ die: this.hasAttribute('data-die-face'), options });
           return animate.call(this, frames, options);
         };
       });
@@ -46,11 +46,9 @@ const base = process.env.RPI_SITE_URL || 'http://127.0.0.1:8000';
       assert.deepEqual(await boxes(), initialBoxes);
       const feedback = await page.evaluate(() => window.__actionFeedback);
       assert.equal(feedback.length > 0, reducedMotion === 'no-preference');
-      assert(feedback.every(event => event.options.duration <= (event.face ? 425 : 220)));
-      if (reducedMotion === 'no-preference') {
-        assert(feedback.some(event => event.face === 'back'));
-        assert(feedback.some(event => event.face === 'front'));
-      }
+      assert(feedback.every(event => event.options.duration <= (event.die ? 310 : 220)));
+      assert.equal(await randomize.locator('[data-die-face]').count(), 1);
+      assert.equal(feedback.some(event => event.die), reducedMotion === 'no-preference');
       await randomize.focus(); await randomize.press('Enter');
       assert.deepEqual(await boxes(), initialBoxes, 'keyboard activation preserves layout');
       await page.emulateMedia({ reducedMotion: 'reduce' });
