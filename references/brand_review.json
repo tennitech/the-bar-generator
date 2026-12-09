@@ -49,7 +49,7 @@
     },
     "assets-and-approvals": {
       "status": "not-applicable",
-      "rationale": "The rounded square and pips reuse the existing original UI icon geometry. The review image is a crop of the generator’s desktop Randomize button.",
+      "rationale": "The rounded square and pips reuse the existing original UI icon geometry. The review image is a crop of the generator\u2019s desktop Randomize button.",
       "sources": []
     },
     "governance": {
@@ -72,13 +72,13 @@
       "B09",
       "B10"
     ],
-    "disposition": "The decorative UI icon does not rely on any interpretation currently open in B01–B10."
+    "disposition": "The decorative UI icon does not rely on any interpretation currently open in B01\u2013B10."
   },
   "requiresFormalApproval": false,
   "approvalStatus": "not-required-for-original-ui-icon",
   "approvalRationale": "The icon is original inline control geometry using existing button ink and surface tokens. It is outside the RPI logo and Bar systems and does not depend on a permission or approval exception.",
   "approvalEvidence": "No formal institutional approval claimed.",
-  "publicationScope": "The public generator, pending acceptance of the all-width single die preview.",
+  "publicationScope": "Public GitHub Pages release of the all-width single die after owner sign-off on preview 4dc99ed.",
   "checks": [
     {
       "name": "unit-tests",
@@ -102,8 +102,8 @@
     },
     {
       "name": "user acceptance",
-      "result": "pending",
-      "evidence": "The all-width single die preview awaits owner testing."
+      "result": "passed",
+      "evidence": "The owner opened the Nucleotide preview for revision 4dc99ed and said \u201cship it\u201d after the handoff asking for a desktop preview check."
     }
   ]
 }
