@@ -8,8 +8,10 @@ A browser tool for Rensselaer Polytechnic Institute (RPI) bar designs. Choose a 
 
 Choose **Bar + RPI** (the default complete mark) or **Bar only** in the export menu. **High resolution · Recommended** is selected by default. PNG exports and copies contain 4096 px of artwork width, on a 4752 × 3121 px complete-mark canvas or 4752 × 951 px bar-only canvas. **Smaller file** retains 1000 px artwork width on 1160 × 762 / 1160 × 232 px canvases. GIF keeps its separate 2000/1000 px artwork limits; its actual dimensions appear before download. All include proportional clear space and a transparent background. SVG remains vector at either size. GIF uses binary transparency; PNG preserves smooth partial alpha. See [export sizes, timing, and measured cost](references/transparent_gif_exports.md) and [high-resolution verification](references/high_resolution_exports.md).
 
-On Home, press **Space** to pause or resume the scrolling rows. Hover or keyboard
-focus holds an individual lane; your device’s reduced-motion setting is respected.
+On Home, click or tap a bar to open its sample in the editor. Swipe to browse a
+row on touchscreens. Press **Space** to pause or resume the scrolling rows.
+Hover or keyboard focus holds an individual lane. The launcher respects your
+device’s reduced-motion setting.
 
 Public Share controls are currently unavailable. Existing snapshot links still
 load. Downloads and image copying stay in the embedded generator; access

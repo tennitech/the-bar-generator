@@ -1,8 +1,15 @@
+## December 9 launcher touch navigation
+
+Tapping a bar on either launcher opens that sample's exact editor link.
+Horizontal swipes browse the lane. Mouse hover reveals the title, and
+keyboard activation still opens the named details link.
+
 ## December 9 generator navigation
 
 The editor's top surface matches the selected preview background. Back to
-launcher uses regular-weight RPIGeist as a standalone link. Hovering
-underlines the label, and keyboard focus outlines the whole link.
+launcher uses regular-weight RPIGeist as a standalone link. On dark
+preview backgrounds its text and arrow turn white on mouse hover.
+Keyboard focus outlines the whole link.
 GitHub, Export, and the design controls toggle form a group at the upper
 right.
 In compact layouts, the launcher shows a named arrow and the bottom

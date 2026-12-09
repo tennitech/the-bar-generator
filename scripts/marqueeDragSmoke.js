@@ -273,10 +273,6 @@ async function atRest(page) {
     const tap = await target(touch);
     console.log(`Checking touch sample ${tap.href}`);
     await touch.touchscreen.tap(tap.x, tap.y);
-    const touchLink = touch.getByRole('dialog').getByRole('link');
-    await touchLink.waitFor();
-    assert.equal(await touchLink.evaluate(link => link.href), tap.href);
-    await touchLink.tap();
     await touch.waitForURL(tap.href); await generatorReady(touch);
     results.push({ nativeTouchTap: 'passed', physicalTouchPinch: 'not tested' });
     assert.deepEqual(errors, []);

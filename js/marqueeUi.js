@@ -1019,7 +1019,6 @@ function bindMarqueeDetails(stage, rowStates, panel) {
   const link = panel.querySelector('[data-marquee-details-link]');
   const fineHover = window.matchMedia?.('(hover: hover) and (pointer: fine)');
   let selection = null;
-  let pressedAsset = null, pressType = '';
 
   stage.tabIndex = 0;
   stage.setAttribute('role', 'group');
@@ -1117,9 +1116,7 @@ function bindMarqueeDetails(stage, rowStates, panel) {
     if (focus) (asset.isConnected ? asset : stage).focus({ preventScroll: true });
   });
   document.addEventListener('pointerdown', event => {
-    pressedAsset = event.target.closest('.bar_asset_wrap');
-    pressType = event.pointerType;
-    if (!panel.contains(event.target) && (pressType === 'mouse' || !pressedAsset)) panel.hidePopover();
+    if (!panel.contains(event.target)) panel.hidePopover();
   });
   window.addEventListener('pagehide', () => {
     panel.hidePopover();
@@ -1144,15 +1141,11 @@ function bindMarqueeDetails(stage, rowStates, panel) {
   });
 
   stage.addEventListener('click', event => {
-    const asset = event.target.closest('.bar_asset_wrap');
-    // WebKit can dispatch a mouse-typed click after a touch pointer sequence.
-    const pointerType = asset === pressedAsset ? pressType : event.pointerType;
-    if (!asset || event.defaultPrevented || event.button !== 0 || (event.detail && pointerType === 'mouse')
+    // Pointer activation follows the native anchor. Keyboard activation opens its named details.
+    if (event.defaultPrevented || event.button !== 0 || event.detail || event.pointerType
       || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    if (event.detail && selection?.asset === asset) {
-      event.preventDefault();
-      panel.hidePopover();
-    } else if (open(asset, true)) event.preventDefault();
+    const asset = event.target.closest('.bar_asset_wrap');
+    if (asset && open(asset, true)) event.preventDefault();
   });
   stage.addEventListener('focusin', event => {
     if (!event.target.matches('.bar_asset_wrap')) return;

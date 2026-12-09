@@ -28,8 +28,8 @@ Artwork geometry and export timing use their existing generators.
 Hover a bar to reveal a Geist Mono label and right arrow beside its left
 edge. The label fits in the gap and links to the sample's generator URL.
 A horizontal trackpad swipe dismisses the hover label and moves that lane,
-including its native momentum. Mouse clicks on the bar open the generator directly. Touch users
-tap to open the label and tap it to navigate. Keyboard users Tab to Browse
+including its native momentum. Click or tap a bar to open that sample in
+the generator. On touchscreens, swipe to browse the rows. Keyboard users Tab to Browse
 bar designs, use the left and right arrow keys to choose a sample, then
 press Enter. Escape dismisses the label.
 
