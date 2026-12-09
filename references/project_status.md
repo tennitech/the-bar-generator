@@ -1,3 +1,10 @@
+## December 9 parameter controls
+
+Parameter groups no longer show a changed-settings count or underline.
+Reset still reflects whether the current parameters are at their defaults.
+Undo and Randomize keep their existing behavior and layout. Field descriptions
+continue to provide default values.
+
 ## December 9 fresh tiles throughout the launcher
 
 The launcher now gives each visible configurable tile its own editor

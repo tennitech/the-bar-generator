@@ -3,11 +3,11 @@
   "reviewedOn": "2026-12-09",
   "reviewer": "OpenAI GPT-6 via Codex, implementation, testing and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "7c1e20c2acd902c6dc85eb88bdf562287e259d91ddbe51358e41033b4385e63c",
+  "changeFingerprint": "4756c54ed46f3dfc1d4cd77286aaf1a370f8915ef0bb3236e9702d2aa96a2ca7",
   "areas": {
     "foundations": {
       "status": "reviewed",
-      "rationale": "The launcher supports exploration by showing distinct examples of configurable bar designs and linking to their current generator settings.",
+      "rationale": "The launcher supports exploration with distinct editor samples. The editor keeps direct controls for experimentation and removes redundant change indicators.",
       "sources": [
         "home",
         "about-our-brand",
@@ -16,7 +16,7 @@
     },
     "copy": {
       "status": "reviewed",
-      "rationale": "The launcher handoff and project status describe sample generation, artwork limits and navigation. Runtime labels continue to come from the editor.",
+      "rationale": "The launcher handoff and project status describe generation, limits and navigation. Removing the default count leaves the existing action labels and concise field defaults.",
       "sources": [
         "naming-conventions",
         "voice-tone"
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "A bounded column window prepares new SVGs before they enter the viewport. Art and links remain paired and stable while visible. Existing welcome, speed range, contrast, keyboard and touch navigation, and reduced-motion preferences are preserved.",
+      "rationale": "The bounded launcher window preserves artwork and links, motion preferences and navigation. Editor groups drop the count and accent rule, retain accessible default descriptions, and use the existing Reset, Undo, Randomize and focus treatments.",
       "sources": [
         "design-principles",
         "color",
@@ -34,7 +34,7 @@
     },
     "bar-and-exports": {
       "status": "reviewed",
-      "rationale": "Each variation is made through the editor Randomize and SVG renderer and linked by its exact snapshot. The renderer freezes motion for still artwork. Scrolling and sample lifecycle do not alter scientific coordinates or generator outputs.",
+      "rationale": "Launcher variations use the existing still renderer and exact snapshots. Removing editor change indicators leaves parameter values, reset and undo state, scientific geometry and output rendering intact.",
       "sources": [
         "logo-system",
         "the-bar",
@@ -54,7 +54,7 @@
     },
     "governance": {
       "status": "not-applicable",
-      "rationale": "This record covers the launcher implementation. The policy, source archive and review checks are not modified.",
+      "rationale": "This record covers the launcher and editor changes. The policy, source archive and review checks are unchanged.",
       "sources": []
     }
   },
@@ -75,10 +75,10 @@
     "disposition": "B01\u2013B10 remain open. Circles Gradient stays in its canonical reference treatment and supplied Artemis artwork remains fixed."
   },
   "requiresFormalApproval": false,
-  "approvalStatus": "not-required-for-launcher-snapshot-pipeline",
-  "approvalRationale": "The launcher runs the existing Randomize and renderer on additional samples within current published designs. It leaves approved treatment limits in place and creates no new lockup.",
+  "approvalStatus": "not-required-for-launcher-and-editor-controls",
+  "approvalRationale": "Additional launcher variants use existing parameters and renderer. Editor change indicators are removed without modifying asset permissions, brand treatments or lockups.",
   "approvalEvidence": "No formal institutional approval claimed.",
-  "publicationScope": "Local launcher preview for owner testing.",
+  "publicationScope": "Local launcher and editor preview for owner testing.",
   "checks": [
     {
       "name": "brand-policy",
@@ -104,6 +104,16 @@
       "name": "owner-acceptance",
       "result": "pending",
       "evidence": "The local launcher preview awaits review."
+    },
+    {
+      "name": "editor-control-feedback",
+      "result": "passed",
+      "evidence": "Chromium and WebKit each passed 16 control checks, including default descriptions, keyboard focus, reduced motion and exact SVG restoration after Undo. On /generator/binary/ both browsers verified edits, Reset and Undo and the absence of indicators at 390, 900, 901 and 1440 CSS px. Inspected WebKit compact output. The separate broader mobile smoke passed the changed control checks at five sizes but failed a pre-existing dark-theme root/body background check, reproduced with assets from the previous revision."
+    },
+    {
+      "name": "editor-owner-acceptance",
+      "result": "pending",
+      "evidence": "The editor preview awaits review."
     }
   ]
 }

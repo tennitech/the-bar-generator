@@ -21,9 +21,8 @@
   </svg>`;
   let callbacks = {};
   let runtimeReady = false;
-  const preparedFeedback = new WeakSet();
+  const preparedResetButtons = new WeakSet();
   const pendingActions = [];
-  const fieldFeedback = new WeakMap();
   let transitionBound = false;
   // Every available family is intentional: fixed artwork has no parameter actions.
   const capabilities = Object.freeze({
@@ -169,17 +168,14 @@
     if (['neural-network-input-slider', 'circles-density-slider', 'circles-size-variation-slider'].includes(field.id)) return `${value}%`;
     return value === '' ? 'Empty' : String(value);
   }
-  function prepareFieldFeedback(field, group) {
-    if (fieldFeedback.has(field) || !field.labels) return;
-    const label = Array.from(field.labels).find(item => item.classList.contains('control-label'));
+  function prepareDefaultDescription(field, group) {
+    const label = Array.from(field.labels || []).find(item => item.classList.contains('control-label'));
     if (!label) return;
-    const marker = document.createElement('span');
-    marker.className = 'parameter_marker';
-    marker.setAttribute('aria-hidden', 'true');
-    (label.querySelector('.slider_label-text') || label).appendChild(marker);
     const note = document.createElement('span');
     note.id = `${field.id}-default-note`;
     note.className = 'u-sr-only';
+    note.textContent = `Default: ${defaultValueLabel(field)}.`;
+    label.title = note.textContent;
     group.appendChild(note);
     const targets = [field, label.querySelector('[data-slider-value]'),
       field.closest('.select-wrapper, .control')?.querySelector('.custom-select-trigger')].filter(Boolean);
@@ -188,43 +184,17 @@
       ids.add(note.id);
       target.setAttribute('aria-describedby', [...ids].join(' '));
     }
-    fieldFeedback.set(field, { marker, note, label });
   }
   function isDefaultSeed() {
     return callbacks.isDefaultSeed ? callbacks.isDefaultSeed()
       : (scope.GeneratorInitialState?.getInitialSeed?.() ?? 1) === 1;
   }
-  function refreshFeedback(style, fields, root) {
-    const group = root.querySelector(`[data-parameter-actions="${style}"]`);
-    if (!group) return;
-    let changed = 0;
-    for (const field of fields) {
-      const pristine = isDefaultField(field);
-      if (!pristine) changed++;
-      const feedback = fieldFeedback.get(field);
-      if (!feedback) continue;
-      const text = `${pristine ? 'Default setting.' : 'Changed.'} Default: ${defaultValueLabel(field)}.`;
-      if (feedback.note.textContent !== text) feedback.note.textContent = text;
-      feedback.label.classList.toggle('has-parameter-change', !pristine);
-      feedback.marker.title = text;
-      // The title also makes the default discoverable without opening an editor.
-      feedback.label.title = text;
-    }
-    const seedChanged = style === 'circles' && !isDefaultSeed();
-    if (seedChanged) changed++;
-    const summary = group.querySelector('[data-parameter-summary]');
-    if (summary) {
-      const text = changed ? `${changed} changed from defaults` : 'Default settings';
-      if (summary.textContent !== text) summary.textContent = text;
-      summary.title = seedChanged ? 'Includes the circle arrangement.' : '';
-    }
-  }
   function refreshButton(button, root) {
     // First-paint controls already contain the validated saved state. Renderer
     // setup temporarily reapplies query defaults before restoring that snapshot.
-    // Keep its truthful initial feedback until the complete runtime is bound.
-    if (!runtimeReady && preparedFeedback.has(button)) return;
-    preparedFeedback.add(button);
+    // Keep its initial Reset state until the complete runtime is bound.
+    if (!runtimeReady && preparedResetButtons.has(button)) return;
+    preparedResetButtons.add(button);
     const style = button.dataset.parameterStyle;
     const fields = fieldsFor(style, root);
     const pristine = fields.every(isDefaultField)
@@ -232,7 +202,6 @@
     if (button.disabled !== pristine) button.disabled = pristine;
     const title = pristine ? 'Parameters are at their defaults' : 'Restore default parameters';
     if (button.title !== title) button.title = title;
-    refreshFeedback(style, fields, root);
   }
   function refresh(root = document) {
     root.querySelectorAll('[data-parameter-action="reset"]').forEach(button => refreshButton(button, root));
@@ -345,11 +314,7 @@
         actions.appendChild(button);
       }
       header.replaceChildren(label, actions);
-      const summary = document.createElement('p');
-      summary.className = 'parameter_summary';
-      summary.dataset.parameterSummary = '';
-      header.after(summary);
-      fieldsFor(style, root).forEach(field => prepareFieldFeedback(field, group));
+      fieldsFor(style, root).forEach(field => prepareDefaultDescription(field, group));
     });
     scope.SidebarSections?.prepare(root);
     prepareGroupTransition(root);
