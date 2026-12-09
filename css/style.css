@@ -2640,6 +2640,14 @@ body.has-logo-animation {
   --toggle-knob-active: #ffffff;
 }
 
+/* Shared with the Mission Control color option preview. */
+:root {
+  --lunar-canvas-color: #03060d;
+  --lunar-sidebar-color: #0b1422;
+  --lunar-divider-strong: color-mix(in srgb, var(--rpi-blue) 46%, #243752 54%);
+  --lunar-grid-major: rgba(0, 129, 206, 0.105);
+}
+
 /* Mission Control is an intentional illustrated environment. */
 :is(html, body).theme-lunar {
   --bg-sidebar: #1b232c;
@@ -2676,7 +2684,6 @@ body.has-logo-animation {
   --lunar-red-rgb: 214, 0, 28;
   --lunar-blue-rgb: 0, 129, 206;
   --lunar-divider: color-mix(in srgb, var(--rpi-blue) 32%, #243752 68%);
-  --lunar-divider-strong: color-mix(in srgb, var(--rpi-blue) 46%, #243752 54%);
   --lunar-divider-muted: color-mix(in srgb, var(--lunar-divider) 62%, transparent);
   --lunar-panel: rgba(3, 6, 13, 0.86);
   --lunar-panel-strong: rgba(5, 9, 20, 0.96);
@@ -2685,12 +2692,11 @@ body.has-logo-animation {
   --lunar-grid-major-x: 320px;
   --lunar-grid-major-y: 320px;
   --lunar-grid-line: rgba(0, 129, 206, 0.055);
-  --lunar-grid-major: rgba(0, 129, 206, 0.105);
   --lunar-red-glow: rgba(214, 0, 28, 0.28);
   --lunar-blue-glow: rgba(0, 129, 206, 0.22);
   --bg-app: #060b16;
-  --bg-canvas: #03060d;
-  --bg-sidebar: #0b1422;
+  --bg-canvas: var(--lunar-canvas-color);
+  --bg-sidebar: var(--lunar-sidebar-color);
   --bg-header: #050914;
   --text-primary: #f7f9fc;
   --text-secondary: #b0bfd1;
@@ -4505,6 +4511,54 @@ body .color_theme-select .color_theme-option.is-active {
   visibility: hidden;
 }
 .color_theme-option:is(:hover, .selected, .is-active) .color_theme-ink { visibility: visible; }
+
+body .color_theme-select .color_theme-option[data-color-theme="lunar"]:is(:hover, .selected, .is-active) {
+  background: var(--lunar-sidebar-color);
+}
+.color_theme-option[data-color-theme="lunar"] .color_theme-ink {
+  position: relative;
+  flex-basis: 3.375rem;
+  height: 1.875rem;
+  overflow: hidden;
+  border: 1px solid var(--lunar-divider-strong);
+  border-radius: var(--control-radius);
+  background:
+    radial-gradient(circle, transparent 0 0.375rem, var(--lunar-divider-strong) 0.375rem 0.4375rem, transparent 0.4375rem 0.6875rem, var(--lunar-divider-strong) 0.6875rem 0.75rem, transparent 0.75rem),
+    linear-gradient(90deg, var(--lunar-grid-major) 1px, transparent 1px) center / 0.5rem 0.5rem,
+    linear-gradient(var(--lunar-grid-major) 1px, transparent 1px) center / 0.5rem 0.5rem,
+    var(--lunar-canvas-color);
+}
+.color_theme-option[data-color-theme="lunar"] .color_theme-ink::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.75rem;
+  height: 1px;
+  background: var(--theme-option-foreground);
+  transform: rotate(-40deg);
+  transform-origin: left center;
+}
+.color_theme-option[data-color-theme="lunar"] .color_theme-ink::after {
+  content: "";
+  position: absolute;
+  top: 25%;
+  left: 62%;
+  width: 0.25rem;
+  height: 0.25rem;
+  background: var(--rpi-red);
+  border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .color_theme-option[data-color-theme="lunar"]:is(:hover, .is-active) .color_theme-ink::before {
+    animation: missionControlSweep 900ms var(--ease-out-expo) both;
+  }
+  @keyframes missionControlSweep {
+    from { transform: rotate(-400deg); }
+    to { transform: rotate(-40deg); }
+  }
+}
+
 @media (forced-colors: active) {
   body .color_theme-select .color_theme-option.is-active {
     outline: 2px solid Highlight;

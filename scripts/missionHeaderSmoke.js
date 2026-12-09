@@ -1,4 +1,4 @@
-/* Mission Control keeps real exports in the header and credits in About this bar. */
+/* Mission Control blocks export. Standard Artemis II themes keep exports and About credits. */
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const path = require('node:path');
@@ -7,6 +7,18 @@ const engine = process.env.RPI_BROWSER || 'chromium';
 const base = process.env.RPI_SITE_URL || 'http://127.0.0.1:8000';
 const evidence = process.env.RPI_HEADER_EVIDENCE || '/tmp/rpi-header-order-evidence';
 const ready = target => target.locator('#p5-container canvas[data-preview-ready="true"]').waitFor();
+
+async function checkExportBlocked(target, activate) {
+  const trigger = target.locator('#save-button');
+  assert.equal(await trigger.getAttribute('aria-disabled'), 'true');
+  await activate(trigger);
+  assert.equal(await target.locator('#save-menu').isVisible(), false);
+  const note = target.locator('#export-blocked-note');
+  assert.equal(await note.isVisible(), true);
+  assert.match(await note.textContent(), /Choose another color theme/);
+  assert.deepEqual(await target.locator('#save-menu button.save-option').evaluateAll(buttons =>
+    buttons.filter(button => !button.disabled).map(button => button.id)), []);
+}
 
 (async () => {
   const browser = await ({ chromium, webkit }[engine]).launch();
@@ -25,22 +37,32 @@ const ready = target => target.locator('#p5-container canvas[data-preview-ready=
       await page.evaluate(() => { noLoop(); return document.fonts.ready; });
       assert.equal(await page.locator('#save-button-label').innerText(), 'Export');
       assert.equal(await page.locator('#save-button .icon-download').isVisible(), true);
-      const expectedSVG = await page.evaluate(() => captureLogoExportSnapshot().svgSource);
+      const activateBlockedTrigger = touch ? trigger => trigger.tap({ force: true }) : trigger => trigger.press('Enter');
+      await checkExportBlocked(page, activateBlockedTrigger);
+      await page.keyboard.press('Escape');
+      await page.selectOption('#color-mode-select', 'black', { force: true });
+      assert.equal(await page.locator('#save-button').getAttribute('aria-disabled'), 'false');
+      const expected = await page.evaluate(() => {
+        const { svgSource, dimensions } = captureLogoExportSnapshot();
+        return { svgSource, dimensions };
+      });
       for (const format of ['svg', 'png']) {
-        await page.locator('#save-button').click();
+        if (!await page.locator('#save-menu').isVisible()) await page.locator('#save-button').click();
         assert.equal(await page.locator('#export-settings').isVisible(), true);
         assert.equal(await page.locator('#save-loop-gif').isVisible(), false);
         const download = page.waitForEvent('download');
         await page.locator(`#save-${format}`).click();
         const bytes = await fs.readFile(await (await download).path());
-        if (format === 'svg') assert.equal(bytes.toString('utf8'), expectedSVG);
+        if (format === 'svg') assert.equal(bytes.toString('utf8'), expected.svgSource);
         else {
           assert.equal(bytes.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
-          assert.equal(bytes.readUInt32BE(16), 1160); assert.equal(bytes.readUInt32BE(20), 762);
+          assert.equal(bytes.readUInt32BE(16), expected.dimensions.width);
+          assert.equal(bytes.readUInt32BE(20), expected.dimensions.height);
         }
         await page.waitForFunction(() => !logoExportUI.isBusy());
       }
       assert.equal(popups, 0, 'export actions must not open former credits links');
+      await page.selectOption('#color-mode-select', 'lunar', { force: true });
       const toggle = page.locator('#mobile-menu-toggle');
       if (await toggle.getAttribute('aria-expanded') !== 'true') await toggle.click();
       await page.locator('#bar-information-toggle').click();
@@ -67,7 +89,7 @@ const ready = target => target.locator('#p5-container canvas[data-preview-ready=
       assert.equal(await details.isVisible(), false);
       await page.selectOption('#style-select', 'lunar', { force: true });
       assert.equal(await details.isVisible(), true); assert.equal(await details.getAttribute('open'), null);
-      assert.deepEqual(errors, []); results.push({ width, height, touch, downloads: ['svg', 'png'], credits: 3 });
+      assert.deepEqual(errors, []); results.push({ width, height, touch, missionControlExportDisabled: true, otherThemeDownloads: ['svg', 'png'], credits: 3 });
       await context.close();
     }
     for (const width of [390, 1440]) {
@@ -75,13 +97,17 @@ const ready = target => target.locator('#p5-container canvas[data-preview-ready=
       await page.setContent(`<iframe style="width:${width}px;height:800px;border:0" sandbox="allow-scripts allow-same-origin" src="${base}/generator/lunar/?colorMode=lunar"></iframe>`);
       const frame = await (await page.locator('iframe').elementHandle()).contentFrame(); await ready(frame);
       assert.equal(await frame.locator('#save-button-label').innerText(), 'Export');
+      await checkExportBlocked(frame, trigger => trigger.click({ force: true }));
+      await frame.locator('#color-mode-select').selectOption('black', { force: true });
       for (const format of ['svg', 'png']) {
-        await frame.locator('#save-button').click(); await frame.locator(`#save-${format}`).click();
+        if (!await frame.locator('#save-menu').isVisible()) await frame.locator('#save-button').click();
+        await frame.locator(`#save-${format}`).click();
         await frame.waitForFunction(() => !logoExportUI.isBusy());
         assert.match(await frame.locator('#export-message').textContent(), /download requested/);
         assert.equal(await frame.locator('#save-menu').isVisible(), true);
         assert.equal(await frame.locator('#save-preview-dialog, #save-preview-image').count(), 0);
-        await page.keyboard.press('Escape');
+        await frame.locator('#save-button').click();
+        assert.equal(await frame.locator('#save-menu').isVisible(), false);
       }
       results.push({ embedded: true, width, requestedFormats: ['svg', 'png'] }); await page.close();
     }

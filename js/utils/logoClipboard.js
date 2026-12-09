@@ -20,10 +20,10 @@
     const group = document.getElementById('clipboard-actions');
     if (!group) return;
     group.hidden = credits;
+    const blocker = root.logoExportUI?.exportBlocker?.();
     for (const format of ['svg', 'png']) {
       const button = document.getElementById(`copy-${format}`), unavailable = mode(format) === 'unavailable';
       const label = `Copy ${format.toUpperCase()}`;
-      const blocker = root.NucleotidePattern?.exportBlocker(document) || '';
       const themed = root.logoExportUI.includeBackground?.();
       const imageLabel = themed ? 'Lossless image' : 'Transparent image';
       const dimensions = root.RPI_LOGO_GEOMETRY && root.logoExportOptions

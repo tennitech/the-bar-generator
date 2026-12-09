@@ -3,13 +3,15 @@ const vm = require('node:vm');
 
 function fixture(clipboard, nucleotide, withOptions = false) {
   const document = { readyState: 'complete', listeners: {}, addEventListener(type, callback) { (this.listeners[type] ||= []).push(callback); }, activeElement: null };
-  const ids = ['save-menu', 'save-button', 'save-png', 'save-svg', 'save-loop-gif', 'export-size-select', 'export-size-large', 'export-size-medium', 'export-size-standard',
+  const ids = ['save-menu', 'save-button', 'save-png', 'save-jpg', 'save-svg', 'save-loop-gif', 'export-size-select', 'export-size-large', 'export-size-medium', 'export-size-standard',
     'export-progress', 'export-message', 'export-meter', 'export-cancel', 'copy-png', 'copy-svg',
     'export-composition-logo', 'export-composition-bar', 'export-composition-preview-logo', 'export-composition-preview-bar', 'export-dimensions', 'export-settings',
     'export-track', 'export-fill', 'export-percent', 'export-detail', 'export-blocked-note', 'export-input-note', 'style-select', 'color-mode-select', 'quantum-speed-slider'];
   const elements = Object.fromEntries(ids.map(id => [id, {
     id, textContent: '', value: 0, listeners: {}, style: {}, attributes: {},
-    children: {}, querySelector(selector) { return this.children[selector] || (this.children[selector] = {}); },
+    children: {}, querySelector(selector) {
+      return this.children[selector] ||= { setAttribute() {} };
+    },
     addEventListener(type, callback) { this.listeners[type] = callback; },
     set disabled(value) {
       this.isDisabled = value;
@@ -26,12 +28,36 @@ function fixture(clipboard, nucleotide, withOptions = false) {
   elements['export-blocked-note'].hidden = true;
   elements['save-menu'].contains = element => element && !['save-menu', 'save-button'].includes(element.id);
   document.getElementById = id => elements[id];
-  const context = { document, AbortController, performance, logoClipboard: clipboard, NucleotidePattern: nucleotide, hideSaveMenu: jest.fn() };
-  if (withOptions) Object.assign(context, { logoExportOptions: require('../js/utils/exportOptions'),
-    RPI_LOGO_GEOMETRY: require('../js/utils/logoGeometry').RPI_LOGO_GEOMETRY });
+  const context = { document, AbortController, performance, logoExportOptions: require('../js/utils/exportOptions'), themeModeUtils: require('../js/utils/themeMode'), logoClipboard: clipboard, NucleotidePattern: nucleotide, hideSaveMenu: jest.fn() };
+  if (withOptions) context.RPI_LOGO_GEOMETRY = require('../js/utils/logoGeometry').RPI_LOGO_GEOMETRY;
   vm.runInNewContext(fs.readFileSync(require.resolve('../js/utils/exportUi'), 'utf8'), context);
   return { ui: context.logoExportUI, elements, document, context, hideSaveMenu: context.hideSaveMenu };
 }
+
+test('Mission Control closes an open export menu and rejects new download or copy jobs', () => {
+  const clipboard = { sync: jest.fn() };
+  const { ui, elements, document, hideSaveMenu } = fixture(clipboard);
+  clipboard.sync.mockImplementation(() => { elements['copy-png'].disabled = Boolean(ui.exportBlocker()); });
+  elements['copy-png'].focus();
+  elements['color-mode-select'].value = 'lunar';
+  ui.sync();
+
+  expect(hideSaveMenu).toHaveBeenCalledTimes(1);
+  expect(document.activeElement).toBe(elements['save-button']);
+  expect(elements['save-button'].attributes['aria-disabled']).toBe('true');
+  for (const action of ['save-svg', 'save-png', 'save-jpg', 'save-loop-gif']) {
+    expect(elements[action].disabled).toBe(true);
+  }
+  expect(ui.begin('png')).toBeNull();
+  expect(ui.explainBlocked()).toBe(true);
+  expect(elements['export-blocked-note'].textContent).toMatch(/Choose another color theme/);
+
+  elements['color-mode-select'].value = 'black';
+  ui.sync();
+  expect(elements['save-button'].attributes['aria-disabled']).toBe('false');
+  expect(elements['save-png'].disabled).toBe(false);
+  expect(elements['export-blocked-note'].hidden).toBe(true);
+});
 
 test.each(['error', 'started', 'cancelled'])('finishing %s restores focus even when hiding Cancel blurs it', outcome => {
   const { ui, elements, document } = fixture();

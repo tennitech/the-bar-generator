@@ -1,3 +1,13 @@
+## December 9 Mission Control color preview and export availability
+
+Hovering or focusing Mission Control in the Artemis II color picker shows a
+radar display with the theme’s navy surfaces, blue lines, silver sweep and
+red marker. The sweep runs once per interaction and stays still when reduced
+motion is requested. Mission Control is preview only. The Export control
+explains how to change themes, and downloads and clipboard copies resume
+when another theme is selected. Transfers requested before a theme change
+keep their captured artwork.
+
 ## December 9 single Randomize die at every width
 
 Randomize uses the same outlined 20 px die and 6 px label gap on phones,

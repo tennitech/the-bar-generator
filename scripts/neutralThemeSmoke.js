@@ -30,11 +30,11 @@ async function themeRowCheck(page, mode, scheme) {
       shadow: css.boxShadow, outline: css.outlineStyle, outlineColor: css.outlineColor,
       outlineWidth: css.outlineWidth, transform: css.textTransform };
   };
-  const expectedBackground = mode === 'lunar' ? '#03060d' : scheme.bg;
+  const expectedBackground = mode === 'lunar' ? '#0b1422' : scheme.bg;
   const selected = await row.evaluate(read);
   assert.equal(selected.bg, rgb(expectedBackground));
   assert.equal(selected.ink, rgb(scheme.fg));
-  assert.equal(selected.markInk, rgb(scheme.fg));
+  assert.equal(selected.markInk, rgb(mode === 'lunar' ? '#03060d' : scheme.fg));
   assert.equal(selected.markVisibility, 'visible');
   assert.equal(await row.locator('.color_theme-ink').getAttribute('aria-hidden'), 'true');
   assert.equal(selected.font, 12);
@@ -57,9 +57,9 @@ async function themeRowCheck(page, mode, scheme) {
   assert.equal(neutral.markVisibility, 'hidden');
   await idle.hover();
   const hover = await idle.evaluate(read);
-  assert.equal(hover.bg, rgb(idleValue === 'lunar' ? '#03060d' : idleScheme.bg));
+  assert.equal(hover.bg, rgb(idleValue === 'lunar' ? '#0b1422' : idleScheme.bg));
   assert.equal(hover.ink, rgb(idleScheme.fg));
-  assert.equal(hover.markInk, rgb(idleScheme.fg)); assert.equal(hover.markVisibility, 'visible');
+  assert.equal(hover.markInk, rgb(idleValue === 'lunar' ? '#03060d' : idleScheme.fg)); assert.equal(hover.markVisibility, 'visible');
   assert.equal(hover.shadow, 'none'); assert.equal(hover.outline, 'none');
   await trigger.hover();
   assert.deepEqual(await idle.evaluate(read), neutral);
@@ -218,34 +218,38 @@ async function guidanceCheck(page) {
       await page.goto(base + '/generator/' + (mode === 'lunar' ? 'lunar' : 'ruler') + '/?colorMode=' + mode);
       await page.locator('#p5-container canvas[data-preview-ready="true"]').waitFor();
       await page.evaluate(() => { noLoop(); return document.fonts.ready; });
-      const data = await page.evaluate(() => {
+      const data = await page.evaluate(mode => {
         const read = selector => getComputedStyle(document.querySelector(selector));
         const control = read('#color-mode-select + .custom-select-trigger');
         const header = read('.app-header');
         const parse = value => (value.match(/[\d.]+/g) || []).slice(0, 3).map(Number);
-        const snapshot = captureLogoExportSnapshot();
+        const snapshot = mode === 'lunar' ? null : captureLogoExportSnapshot();
+        const previewInk = read('body').getPropertyValue('--preview-foreground').trim();
         return {
           stage: read('.logo-container').backgroundColor,
           header: header.backgroundColor,
           sidebar: read('.app-sidebar').backgroundColor,
-          headerInk: read('#header-logo-preview').color,
           headerText: parse(header.color), headerRGB: parse(header.backgroundColor),
           controlBg: parse(control.backgroundColor), controlText: parse(control.color),
-          fg: snapshot.foreground.toLowerCase(), svg: snapshot.svgSource,
+          fg: (snapshot?.foreground || previewInk).toLowerCase(), svg: snapshot?.svgSource,
           label: document.getElementById('color-mode-select-label').textContent,
           selectedLabel: document.querySelector('#color-mode-select + .custom-select-trigger').textContent,
           overflow: document.documentElement.scrollWidth > innerWidth
         };
-      });
+      }, mode);
       assert.equal(data.fg, scheme.fg);
       assert.equal(data.overflow, false);
-      assert.ok(data.svg.toLowerCase().includes('fill="' + scheme.fg + '"'));
+      if (mode === 'lunar') {
+        assert.equal(await page.locator('#save-button').getAttribute('aria-disabled'), 'true');
+        assert.equal(data.stage, rgb('#03060d'));
+      } else {
+        assert.ok(data.svg.toLowerCase().includes('fill="' + scheme.fg + '"'));
+      }
       assert.equal(await page.locator('#secondary-color-help').isVisible(), scheme.secondary);
       await themeRowCheck(page, mode, scheme);
       if (mode !== 'lunar') {
         assert.equal(data.stage, rgb(scheme.bg));
         assert.equal(data.header, data.sidebar);
-        assert.equal(data.headerInk, ['white', 'gray-on-black'].includes(mode) ? rgb('#ffffff') : rgb('#000000'));
         assert.equal(data.label, 'COLOR THEME');
         assert.equal(data.selectedLabel, scheme.label);
         assert.ok(contrast(data.headerText, data.headerRGB) >= 4.5);
@@ -293,7 +297,6 @@ async function guidanceCheck(page) {
     await mobile.locator('#mobile-menu-toggle').click();
     assert.equal(await mobile.locator('.app-header').evaluate(el => getComputedStyle(el).backgroundColor),
       await mobile.locator('.app-sidebar').evaluate(el => getComputedStyle(el).backgroundColor));
-    assert.equal(await mobile.locator('#header-logo-preview').evaluate(el => getComputedStyle(el).color), 'rgb(0, 0, 0)');
     const trigger = mobile.locator('#color-mode-select').locator('..').locator('.custom-select-trigger');
     await trigger.tap();
     const rows = mobile.locator('#color-mode-select').locator('..').locator('.custom-option:not(.is-hidden)');

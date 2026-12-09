@@ -921,6 +921,8 @@ function escapeExportXML(value) {
 }
 
 function captureLogoExportSnapshot(options = {}) {
+  const themeBlocker = window.logoExportOptions?.colorThemeBlocker(currentColorMode);
+  if (themeBlocker) throw new Error(themeBlocker);
   const graphBlocker = window.DataGraphControls?.exportBlocker();
   if (graphBlocker) throw new Error(graphBlocker);
   const nucleotideBlocker = window.NucleotidePattern?.exportBlocker(document);
