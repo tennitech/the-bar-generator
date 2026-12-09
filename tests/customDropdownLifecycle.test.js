@@ -6,7 +6,8 @@ function fixture() {
     const attrs = new Map(), listeners = new Map();
     const element = {
       tagName: tagName.toUpperCase(), className, children: [], dataset: {}, textContent: '',
-      style: { setProperty() {} }, scrollTop: 0, scrollHeight: 100, clientHeight: 100,
+      style: { setProperty(name, value) { this[name] = value; } },
+      scrollTop: 0, scrollHeight: 100, clientHeight: 100, offsetHeight: 100,
       addEventListener(type, listener, capture) {
         const handlers = listeners.get(type) || [];
         handlers.push({ listener, capture }); listeners.set(type, handlers);
@@ -82,6 +83,33 @@ function expectClosed(picker) {
   expect(picker.list.inert).toBe(true);
   expect(picker.wrapper.querySelectorAll('.is-active')).toHaveLength(0);
 }
+
+test('a short menu opens below if it fits and moves above with the same gap when space shrinks', () => {
+  const { window, pickers: [picker], click } = fixture();
+  picker.list.offsetHeight = 110;
+  picker.trigger.getBoundingClientRect = () => ({ top: 622, bottom: 660 });
+  click(picker);
+  expect(picker.list.style.top).toBe('calc(100% + 8px)');
+  expect(picker.list.style.bottom).toBe('auto');
+  expect(picker.list.style['--dropdown-menu-max-height']).toBe('110px');
+
+  window.innerHeight = 740;
+  window.emit('resize');
+  expect(picker.list.style.top).toBe('auto');
+  expect(picker.list.style.bottom).toBe('calc(100% + 8px)');
+  expect(picker.trigger.getAttribute('aria-expanded')).toBe('true');
+});
+
+test('a scrollable menu reserves space for the gap and its frame inside the viewport', () => {
+  const { window, pickers: [picker], click } = fixture();
+  window.innerHeight = 300;
+  picker.list.offsetHeight = 110;
+  picker.trigger.getBoundingClientRect = () => ({ top: 105, bottom: 143 });
+  picker.list.querySelector('.custom-select-options-scroll').scrollHeight = 500;
+  click(picker);
+  expect(picker.list.style.top).toBe('calc(100% + 8px)');
+  expect(picker.list.style['--dropdown-menu-max-height']).toBe('127px');
+});
 
 test('switching pickers clears the previous active descendant and preserves the new picker', () => {
   const { pickers: [first, second], click } = fixture();

@@ -12,6 +12,11 @@ Narrow sidebars exposed a fixed-height dropdown that let the APP name extend
 past the top and bottom of its button. The Gene Snippet trigger now grows
 with wrapped text, and its menu rows use the same readable line spacing.
 
+Editor dropdowns now use a visible gap and a complete border in either opening
+direction. A short menu opens downward if it fits, and menus refit within the
+visible sidebar as the viewport or scroll position changes. The sidebar fade
+clears while a menu is open to keep its trigger visible.
+
 The focused preset, keyboard and export checks pass in Chromium and WebKit.
 The broader Nucleotide smoke script stops at the 50-base notice visibility
 assertion in both browsers on current main and on this change.

@@ -12,12 +12,14 @@ test('every routed entry and Home prefetch use the bootstrap shell version', () 
   const bootstrap = read('js/generatorBootstrap.js');
   const expected = shellURL(bootstrap);
   const version = expected.split('?v=')[1];
+  const dropdownScript = read('generator/index.html').match(/js\/utils\/customDropdowns\.js\?v=[\w-]+/)[0];
   for (const style of fs.readdirSync(path.join(root, 'generator'))) {
     const entry = path.join('generator', style, 'index.html');
     if (!fs.existsSync(path.join(root, entry))) continue;
     const html = read(entry);
     expect(shellURL(html)).toBe(expected);
     expect(html).toContain(`js/generatorBootstrap.js?v=${version}`);
+    expect(html).toContain(dropdownScript);
   }
   expect(shellURL(read('index.html'))).toBe(expected);
 });
