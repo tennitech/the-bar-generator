@@ -610,7 +610,7 @@ function createTrackItem(state, path, isMeasure = false) {
 // Wheel deltas already include the operating system's momentum. Apply them
 // once, without sampling another throw or consuming vertical/pinch gestures.
 function getHorizontalWheelDelta(event, pageWidth) {
-  if (event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented || !event.cancelable) return 0;
+  if (event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented) return 0;
   const x = event.deltaX ?? 0, y = event.deltaY ?? 0;
   if (!Number.isFinite(x) || !Number.isFinite(y)) return 0;
   const horizontal = event.shiftKey && !x ? y : Math.abs(x) > Math.abs(y) ? x : 0;
@@ -620,10 +620,14 @@ function getHorizontalWheelDelta(event, pageWidth) {
 
 function bindRowWheel(state) {
   state.element.addEventListener('wheel', event => {
-    if (state.drag || state.detailsAsset || !state.slotWidth || !state.items.length) return;
+    if (state.drag || !state.slotWidth || !state.items.length) return;
     const delta = getHorizontalWheelDelta(event, window.innerWidth || state.slotWidth);
     if (!delta) return;
-    event.preventDefault();
+    if (state.detailsAsset) {
+      state.dismissHoverDetails?.();
+      if (state.detailsAsset) return;
+    }
+    if (event.cancelable) event.preventDefault();
     state.inertiaVelocity = 0;
     state.inertiaOffset = 0;
     state.inertiaOrigin = null;
@@ -929,10 +933,14 @@ function syncRowMeasurements(rowStates) {
   });
 }
 
-function getMarqueeRowLayout({ height, rowHeight, rowStep }) {
-  const rowCount = Math.max(1, Math.ceil(height / rowStep));
-  const rowStart = (height - rowHeight - (rowCount - 1) * rowStep) / 2;
-  return { rowCount, rowStart };
+function getMarqueeRowLayout({ height, rowHeight, preferredRowStep }) {
+  const fittedCount = Math.floor(height / (rowHeight + 2));
+  const rowCount = Math.max(1, Math.min(Math.round(height / preferredRowStep), fittedCount));
+  const rowStep = height / rowCount;
+  // Centers sit halfway through equal-height lanes, giving both edges
+  // half of the space between adjacent artwork frames.
+  const rowStart = (rowStep - rowHeight) / 2;
+  return { rowCount, rowStart, rowStep };
 }
 
 function syncRowVerticalLayout(rowStates, stage, bindRowFocus) {
@@ -941,9 +949,9 @@ function syncRowVerticalLayout(rowStates, stage, bindRowFocus) {
   }
 
   const { height } = stage.getBoundingClientRect();
-  const rowHeight = rowStates[0].element.offsetHeight;
-  const rowStep = getRowStepPx(height, rowHeight);
-  const { rowCount: neededRows, rowStart } = getMarqueeRowLayout({ height, rowHeight, rowStep });
+  const { height: rowHeight } = rowStates[0].element.getBoundingClientRect();
+  const preferredRowStep = getRowStepPx(height, rowHeight);
+  const { rowCount: neededRows, rowStart, rowStep } = getMarqueeRowLayout({ height, rowHeight, preferredRowStep });
   while (rowStates.length < neededRows) {
     const state = createRow(rowStates.length);
     bindRowFocus(state);
@@ -1067,6 +1075,7 @@ function bindMarqueeDetails(stage, rowStates, panel) {
       if (selection) panel.hidePopover();
       selection = { asset, state, focus };
       state.detailsAsset = asset;
+      state.dismissHoverDetails = dismissHover;
       panel.toggleAttribute('data-hover-preview', !focus);
       syncRowTargetFactor(state);
       asset.setAttribute('aria-expanded', 'true');
@@ -1097,6 +1106,7 @@ function bindMarqueeDetails(stage, rowStates, panel) {
     asset.setAttribute('aria-expanded', 'false');
     stage.dispatchEvent(new Event('marquee-details-change'));
     state.detailsAsset = null;
+    state.dismissHoverDetails = null;
     syncRowTargetFactor(state);
   });
   document.addEventListener('keydown', event => {

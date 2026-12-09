@@ -125,13 +125,12 @@ describe('lane-level marquee rendering', () => {
 });
 
 test.each([[320, 568], [390, 844], [844, 390], [1440, 900], [5120, 1440], [7680, 4320]])(
-  'covers the viewport from top to bottom with the fewest evenly centered lanes at %ix%i', (width, height) => {
+  'leaves half a row gap at each viewport edge at %ix%i', (width, height) => {
     const rowHeight = 78.4 * getResponsiveMarqueeMetrics(width, height).scale;
-    const rowStep = getRowStepPx(height, rowHeight);
-    const { rowCount, rowStart } = getMarqueeRowLayout({ height, rowHeight, rowStep });
-    const topCenter = rowStart + rowHeight / 2;
-    const bottomCenter = topCenter + (rowCount - 1) * rowStep;
-    expect(topCenter - rowStep / 2).toBeLessThanOrEqual(0);
-    expect(bottomCenter + rowStep / 2).toBeGreaterThanOrEqual(height);
-    expect((rowCount - 1) * rowStep).toBeLessThan(height);
+    const preferredRowStep = getRowStepPx(height, rowHeight);
+    const { rowCount, rowStart, rowStep } = getMarqueeRowLayout({ height, rowHeight, preferredRowStep });
+    const lastBottom = rowStart + (rowCount - 1) * rowStep + rowHeight;
+    expect(rowStart).toBeCloseTo((rowStep - rowHeight) / 2);
+    expect(height - lastBottom).toBeCloseTo(rowStart);
+    expect(rowStep).toBeGreaterThanOrEqual(rowHeight);
   });

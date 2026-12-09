@@ -1,3 +1,11 @@
+## December 9 launcher swipe and row spacing
+
+Horizontal trackpad swipes dismiss the hover label and move the row directly.
+Keyboard and tap-opened bar details keep their existing interaction.
+The top and bottom margins use half the gap between rows. This fits the
+complete rows in the viewport while retaining responsive lane density.
+The owner authorized release of preview revision `be7c1585` on December 9.
+
 ## December 9 RPI research presets for Nucleotide
 
 Nucleotide offers verified coding-region excerpts from `frq`, `NRS1` and

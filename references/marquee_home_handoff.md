@@ -21,12 +21,14 @@ The sampler serializes requests and the launcher releases each generated
 SVG URL when its tile leaves the buffer. Between column boundaries,
 steady scrolling updates only one transform per lane. The ten speeds
 are shuffled on each load and span 2.4–20 CSS px/s at the reference scale.
-The viewport clips the scrolling rows. Artwork geometry and export timing
-use their existing generators.
+The viewport clips the rows horizontally. Row centers divide its height into
+equal lanes, with half the gap between bars at each vertical edge.
+Artwork geometry and export timing use their existing generators.
 
 Hover a bar to reveal a Geist Mono label and right arrow beside its left
 edge. The label fits in the gap and links to the sample's generator URL.
-Mouse clicks on the bar still open the generator directly. Touch users
+A horizontal trackpad swipe dismisses the hover label and moves that lane,
+including its native momentum. Mouse clicks on the bar open the generator directly. Touch users
 tap to open the label and tap it to navigate. Keyboard users Tab to Browse
 bar designs, use the left and right arrow keys to choose a sample, then
 press Enter. Escape dismisses the label.

@@ -16,7 +16,7 @@ function fixture(width, height, dpr = 1) {
   const stage = { ...node(), append: jest.fn(), getBoundingClientRect: () => size };
   function makeRow(index) {
     const element = node(), asset = node();
-    Object.defineProperty(element, 'offsetHeight', { get: () => 4.9 * 16 * metrics().scale });
+    element.getBoundingClientRect = () => ({ height: 4.9 * 16 * metrics().scale });
     return { index, element, asset, items: [{ asset }], direction: index % 2 ? 1 : -1,
       isHovered: false, isPressed: false, hoveredAsset: null, focusedAsset: null, pressedAsset: null,
       drag: null, inertiaVelocity: 0, inertiaOrigin: null, currentFactor: 1, targetFactor: 1 };

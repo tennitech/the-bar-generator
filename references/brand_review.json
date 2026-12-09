@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "reviewedOn": "2026-12-09",
-  "reviewer": "OpenAI GPT-6 via Codex, research, implementation, testing and self-review",
+  "reviewer": "OpenAI GPT-6 via Codex, implementation, testing and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "588a20c002fa07081162714732f51316996ace01f519bc94074db4f469d490a6",
+  "changeFingerprint": "fe96595e02b7feb63264a55fab75fda6134f9359448373ebad167ad1d1693e63",
   "areas": {
     "foundations": {
       "status": "reviewed",
-      "rationale": "Three verified transcript excerpts connect the existing Nucleotide encoding to published work by RPI researchers and collaborators.",
+      "rationale": "The launcher keeps the bars available for direct exploration on trackpads and uses even framing at the viewport edges.",
       "sources": [
         "home",
         "about-our-brand",
@@ -16,7 +16,7 @@
     },
     "copy": {
       "status": "reviewed",
-      "rationale": "Labels identify each gene and study context. The study link credits RPI research, while the versioned RefSeq link identifies the exact selected range. Documentation records which residues the two internal excerpts encode and which sequence is the reference allele.",
+      "rationale": "Project status and the launcher handoff describe the wheel interaction and row placement. User-facing controls and labels retain their existing wording.",
       "sources": [
         "naming-conventions",
         "voice-tone"
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "The existing keyboard dropdown and mobile native select offer three presets plus custom input. The enhanced trigger and option rows grow when their labels wrap, keeping the font size, focus and source controls readable in the narrow sidebar. Links below the dropdown follow the matched sequence and its actual length. Shared custom dropdowns use an 8 px offset, a complete frame and inset options in either direction. Placement considers the rendered menu height, sidebar bounds and visual viewport. Native touch selects keep their existing system presentation. The sidebar scroll fade clears while a dropdown is open so its anchor remains readable.",
+      "rationale": "A horizontal swipe can dismiss hover details and move the lane, with tap and keyboard details preserved. Equal-height lanes place half the internal gap at each edge.",
       "sources": [
         "design-principles",
         "color",
@@ -34,7 +34,7 @@
     },
     "bar-and-exports": {
       "status": "reviewed",
-      "rationale": "The three excerpts feed the fixed preview, header and export geometry. Randomize keeps the next length inside the selected excerpt. Explicit historical sequences and archived launcher artwork retain their renderings.",
+      "rationale": "Only launcher wheel handling and row positions change. The same artwork frames, renderer, exact snapshots and export geometry are used.",
       "sources": [
         "logo-system",
         "the-bar",
@@ -44,17 +44,17 @@
     },
     "media": {
       "status": "not-applicable",
-      "rationale": "The preset update adds no photography, video, or other runtime media.",
+      "rationale": "Two documentation screenshots show the existing launcher UI. No runtime media or new artwork are introduced.",
       "sources": []
     },
     "assets-and-approvals": {
       "status": "not-applicable",
-      "rationale": "The presets use cited reference sequence data and existing artwork and vectors. The two review screenshots document the editor controls. They contain existing application UI and supplied fonts and introduce no runtime asset or expanded redistribution permission.",
+      "rationale": "There are no changes to source assets, color treatments or rights.",
       "sources": []
     },
     "governance": {
       "status": "not-applicable",
-      "rationale": "The review covers a preset correction. Governing rules and captured source records are unchanged.",
+      "rationale": "No brand source, interpretation or policy tooling changes.",
       "sources": []
     }
   },
@@ -72,48 +72,38 @@
       "B09",
       "B10"
     ],
-    "disposition": "B01–B10 remain open. The sequence correction leaves existing scope boundaries and stricter app controls in place."
+    "disposition": "B01\u2013B10 remain open. Circles Gradient stays in its canonical reference treatment and supplied Artemis artwork remains fixed."
   },
   "requiresFormalApproval": false,
-  "approvalStatus": "not-required-for-rpi-research-presets",
-  "approvalRationale": "The three research citations and public reference excerpts add data within the existing geometric encoding. This change introduces no official library submission, new artwork, or institutional lockup.",
+  "approvalStatus": "not-required-for-launcher-interaction-layout",
+  "approvalRationale": "The change concerns layout and wheel input. Existing artwork, permissions and lockups are preserved.",
   "approvalEvidence": "No formal institutional approval claimed.",
-  "publicationScope": "Public GitHub repository and its existing GitHub Pages deployment. The owner authorized release of the Nucleotide presets and shared dropdown fixes on December 9, 2026.",
+  "publicationScope": "GitHub Pages release of the launcher swipe and spacing fixes, with two UI screenshots for review.",
   "checks": [
     {
       "name": "brand-policy",
       "result": "passed",
-      "evidence": "Validated source integrity, review coverage and the changed-file fingerprint after integrating main at 1f436980 (#270)."
+      "evidence": "Reviewed the official page archive and the changed-file fingerprint."
     },
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "1,291 Jest tests across 106 suites on Node 22.23.0. Includes short-menu direction, resize refitting, reserved frame space, and matching cache versions in all routed generator shells."
-    },
-    {
-      "name": "refseq-excerpts",
-      "result": "passed",
-      "evidence": "Compared the exact ORIGIN slices against the annotated CDS in versioned NCBI GenBank records: frq XM_011396823.1 3363–3410, NRS1 NM_001181940.1 1–50, APP NM_000484.4 2269–2316. Confirmed the frq and APP residue mappings in the RefSeq translations."
+      "evidence": "All 1,293 tests across 106 suites passed after integration with current main, including row centering, hover dismissal and non-cancelable wheel packets."
     },
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Chromium and WebKit with reduced motion: keyboard selected all three presets and opened the correct study URLs in new tabs, range links matched full and shortened excerpts, the native mobile select worked at 390 px, default source contrast measured 7.17:1, and older query and snapshot links restored as custom. Randomize, Undo and Reset passed. Reproduced the APP label escaping the 38 px trigger at 780 px. The new browser regression measures all three trigger labels and all four menu rows at this width. It passes in both browsers before the preexisting overflow-notice assertion. Focused layout checks also passed from 280 to 1440 px with a fine pointer, at 320 and 780 px with Larger Controls, and at 320 and 390 px with the native touch select. Chromium and WebKit each passed 44 shared-menu placements across seven styles, including both directions for Nucleotide Structure. Measured the 8 px gap and complete border and checked sidebar containment, keyboard opening and dismissal, and both custom and native touch pickers. Inspected the upward-opening Structure layout at 780 px. Both engines also verified that the sidebar cue clears while open, returns on Escape and that placement refits at an in-place viewport resize. Repeated the 44 shared dropdown placements and all three preset selections per engine after integrating #270. Inspected both directions at 780 px and retained sidebar-only screenshots."
+      "evidence": "Chromium and WebKit reproduced hover blocking native wheel input on the previous revision, then verified horizontal wheel movement in both directions, vertical input preservation and keyboard-pinned details on both routes. Both engines measured the artwork frame margins at 1440\u00d7900, 390\u00d7844, 844\u00d7390 and 1230\u00d71470 on both routes, within 0.15 CSS px of half the interior gap. Inspected the phone render. Chromium and WebKit passed the broader drag, touch, keyboard and history smoke. A WebKit run initially failed a coast timing assertion and passed on rerun. Chromium verified exact artwork and links across all 19 launcher styles. Physical trackpad verification remains for the owner."
     },
     {
       "name": "preview-export-parity",
-      "result": "passed",
-      "evidence": "All three presets produced distinct rendered canvases, header and export SVGs with the expected bases, actual SVG downloads, and distinct decoded nonempty PNGs in Chromium and WebKit. The three historical Nucleotide launcher SVGs match their explicit queries byte for byte in Chromium. Both browsers also matched all 19 generated launcher samples to their restored links. Chromium repeated the focused Nucleotide preset export check after the shared menu change. After incorporating #269, Chromium passed the settings-first export smoke at six viewport widths, including PNG downloads and disabled-state recovery. Repeated the actual SVG and decoded PNG checks in Chromium and WebKit after #270, and verified all 19 restored launcher samples in Chromium."
-    },
-    {
-      "name": "legacy-nucleotide-smoke",
-      "result": "pending",
-      "evidence": "The broad smoke script stopped at the immediate 50-base limit notice visibility assertion on main before #269 and on the preset branch in both browsers. Focused preset and placement checks passed independently."
+      "result": "not-applicable",
+      "evidence": "The patch uses the existing editor snapshots and only changes where the images are displayed and how a lane moves."
     },
     {
       "name": "owner-acceptance",
       "result": "passed",
-      "evidence": "On December 9 the owner reviewed the local Nucleotide controls, supplied screenshots of the wrapping and dropdown issues, and authorized release of preview revision 2268423b with “ship it!”. The final integration was reverified in both browsers."
+      "evidence": "The owner requested release of the be7c1585 preview on December 9. No separate physical trackpad result was reported."
     }
   ]
 }
