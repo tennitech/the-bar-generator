@@ -1,4 +1,4 @@
-/* Home reveals its marquee lanes; generator artwork keeps its print reveal. */
+/* Home reveals its bar samples; generator artwork keeps its print reveal. */
 (function (scope) {
   const root = document.documentElement;
   const motion = scope.matchMedia('(prefers-reduced-motion: reduce)');
@@ -36,7 +36,11 @@
     pass.ascii?.cleanup();
     clearTimeout(pass.timer);
     pass.reveal?.removeEventListener('transitionend', pass.onTransitionEnd);
-    pass.lastRow?.removeEventListener('animationend', pass.onAnimationEnd);
+    pass.lastBar?.removeEventListener('animationend', pass.onAnimationEnd);
+    pass.bars?.forEach(bar => {
+      bar.dataset.entranceBar = '';
+      bar.style.removeProperty('--selector-bar-delay');
+    });
     clearTimeout(readinessTimer);
     pass.plane.classList.add('is-entry-complete');
     pass.styles.forEach(([element, previous]) => { element.style.viewTransitionName = previous; });
@@ -73,10 +77,14 @@
       return;
     }
     const repeat = !stagger && remember('selector');
-    const rows = stagger ? Array.from(plane.querySelectorAll('[data-entrance-row]')) : [];
-    const rowDuration = 440;
-    const delayStep = Math.min(40, 280 / Math.max(1, rows.length - 1));
-    const duration = rows.length ? Math.ceil(rowDuration + delayStep * (rows.length - 1)) : repeat ? 400 : 580;
+    const bars = stagger ? Array.from(plane.querySelectorAll('[data-entrance-bar]')).filter(bar => {
+      const { top, right, bottom, left } = bar.getBoundingClientRect();
+      return right > 0 && left < innerWidth && bottom > 0 && top < innerHeight;
+    }) : [];
+    // Interleave nearby samples so the sequence has no travelling front.
+    const delays = [0, 120, 60, 180, 60, 0, 120];
+    const barDuration = 250;
+    const duration = bars.length ? barDuration + Math.max(...delays.slice(0, bars.length)) : repeat ? 400 : 580;
     const asciiDuration = repeat ? 440 : 640;
     const pass = { plane, kind: 'selector', frame: 0, styles: [], hold: true, timer: 0,
       reveal: document.querySelector('[data-entrance-page="selector"]') };
@@ -88,16 +96,21 @@
     selectorPending = false;
     Object.assign(plane.dataset, { entryKind: 'selector', entryMode: 'fade', entryDuration: String(duration), entryBuffer: '0', entryActive: 'true' });
     root.style.setProperty('--selector-entry-duration', `${duration}ms`);
-    if (rows.length) {
+    if (bars.length) {
       plane.dataset.entryMode = 'stagger';
       root.classList.add('has-staggered-entrance');
-      rows.forEach((row, index) => row.style.setProperty('--selector-row-delay', `${index * delayStep}ms`));
-      root.style.setProperty('--selector-row-duration', `${rowDuration}ms`);
-      pass.lastRow = rows.at(-1);
+      pass.bars = bars;
+      bars.forEach((bar, index) => {
+        const delay = delays[index % delays.length];
+        bar.dataset.entranceBar = 'active';
+        bar.style.setProperty('--selector-bar-delay', `${delay}ms`);
+        if (delay === duration - barDuration) pass.lastBar = bar;
+      });
+      root.style.setProperty('--selector-bar-duration', `${barDuration}ms`);
       pass.onAnimationEnd = event => {
-        if (event.target === pass.lastRow && event.animationName === 'selectorRowReveal') finish(pass);
+        if (event.target === pass.lastBar && event.animationName === 'selectorBarReveal') finish(pass);
       };
-      pass.lastRow.addEventListener('animationend', pass.onAnimationEnd);
+      pass.lastBar.addEventListener('animationend', pass.onAnimationEnd);
     } else if (scope.AsciiEntrance) {
       pass.frame = requestAnimationFrame(() => {
         pass.frame = requestAnimationFrame(() => {

@@ -590,6 +590,7 @@ function createTrackItem(state, path, isMeasure = false) {
 
   const asset = createAssetElement(path);
   if (!isMeasure) {
+    asset.dataset.entranceBar = '';
     bindAssetInteractions(asset, state);
   }
   item.append(asset);
@@ -627,7 +628,6 @@ function bindRowWheel(state) {
 function createRow(index) {
   const row = document.createElement('div');
   row.className = `marquee_row ${index % 2 === 0 ? 'is-backward' : 'is-forward'}`;
-  row.dataset.entranceRow = '';
   row.style.setProperty('--row-height', 'var(--marquee-row-height)');
   row.style.setProperty('--row-gap', 'var(--marquee-row-gap)');
 

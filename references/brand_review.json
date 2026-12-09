@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-09",
   "reviewer": "OpenAI GPT-6 via Codex, implementation, testing and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "223f5e033d67e3bf4eb5457ceb4f2e3da230438c7f1601040ae2b2fa15a1369a",
+  "changeFingerprint": "8f0f5f704b327cb152b227f2c361ad26ecef5f7770ccefc9e444ae13304db2be",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "Each lane reveals its full-size artwork with one horizontal clip sweep, alternating edges. Layout, color and text styles, keyboard access, reduced motion and native navigation are preserved.",
+      "rationale": "Individual visible samples brighten once in interleaved groups without a fade sweeping across the gallery. Layout, color and text styles, keyboard access, reduced motion and native navigation are preserved.",
       "sources": [
         "design-principles",
         "color",
@@ -34,7 +34,7 @@
     },
     "bar-and-exports": {
       "status": "reviewed",
-      "rationale": "Clipping is confined to the launcher entrance. Behind the clip, each sample keeps its dimensions and position until scrolling begins. The underlying patterns, vector samples, ratios, generator state and output paths are outside the change.",
+      "rationale": "As samples brighten, each keeps its full geometry and position until scrolling begins. The underlying patterns, vector samples, ratios, generator state and output paths are outside the change.",
       "sources": [
         "logo-system",
         "the-bar",
@@ -76,7 +76,7 @@
   },
   "requiresFormalApproval": false,
   "approvalStatus": "not-required-for-launcher-transition",
-  "approvalRationale": "The change stages the existing launcher gallery using a temporary viewport clip. It creates no artwork or lockup and expands no asset or pattern permission.",
+  "approvalRationale": "The change stages the existing launcher gallery using opacity. It creates no artwork or lockup and expands no asset or pattern permission.",
   "approvalEvidence": "No formal institutional approval claimed.",
   "publicationScope": "Local prototype for owner testing.",
   "checks": [
@@ -93,7 +93,7 @@
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Chromium and WebKit each passed 13 real-HTTP cases covering alternating clip edges and staggered starts, final clip cleanup, desktop and narrow viewports, both launcher routes, new loads and reloads, slow and stalled assets, keyboard interruption and navigation, history, return from the editor, and initial and live reduced motion. Visually inspected the middle of the sweep. Focus and text contrast use existing styles."
+      "evidence": "Chromium and WebKit each passed 13 real-HTTP cases covering interleaved bar opacity, clean handoff to scroll, desktop and narrow viewports, both launcher routes, new loads and reloads, slow and stalled assets, keyboard cancellation and navigation, history, return from the editor, and reduced motion. Visually inspected a frame during playback. Focus and text contrast use existing styles."
     },
     {
       "name": "preview-export-parity",

@@ -1,14 +1,13 @@
 ## December 9 launcher welcome animation
 
-On both launcher routes, a sweep uncovers each lane without shifting the
-bar artwork. The first lane builds from left to right, the next from right
-to left, and the directions alternate down the gallery. Each lane takes
-440 ms, with starts spaced up to 40 ms apart and the full reveal capped at
-720 ms. Horizontal travel holds until all lanes are built, then eases into
-the existing row speeds. The Back to launcher link and browser history
-restore the gallery directly. Reloads replay the welcome. Reduced motion
-shows the still gallery as soon as the artwork loads. Input can end the
-reveal immediately, and Space continues to control scrolling.
+On both launcher routes, visible samples brighten in place. Interleaved
+starts from 0 to 180 ms give nearby samples different timings, and each
+sample takes 250 ms to reach full opacity. Horizontal travel holds until
+the gallery is fully visible, then eases into the existing row speeds.
+The Back to launcher link and browser history restore the gallery
+directly. Reloads replay the welcome. Reduced motion shows the still
+gallery as soon as the artwork loads. Input can end the reveal immediately,
+and Space continues to control scrolling.
 
 ## December 9 single Randomize die at every width
 
