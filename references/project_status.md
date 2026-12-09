@@ -18,8 +18,17 @@ visible sidebar as the viewport or scroll position changes. The sidebar fade
 clears while a menu is open to keep its trigger visible.
 
 The focused preset, keyboard and export checks pass in Chromium and WebKit.
-The broader Nucleotide smoke script stops at the 50-base notice visibility
-assertion in both browsers on current main and on this change.
+The broader Nucleotide smoke script stopped at the 50-base notice visibility
+assertion in both browsers on main before #269 and on the preset branch.
+
+## December 9 settings-first export menu
+
+Composition, Background and Size appear first, followed by shared pixel
+dimensions and the file actions. All controls are visible. The menu uses two
+compact composition cards, a full Background choice with Transparent and
+Theme color options, three full-width size choices, and paired PNG and SVG
+actions. JPG and available GIF actions show disabled reasons in place.
+Geometry and encoding use the existing export snapshot.
 
 ## December 9 generated launcher samples and wider scroll range
 

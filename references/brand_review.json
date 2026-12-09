@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-09",
   "reviewer": "OpenAI GPT-6 via Codex, research, implementation, testing and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "c5395c0be9e6cc2f442430e0c82e0df01bd0bdcacb85d798336656e4c370a27e",
+  "changeFingerprint": "5fd507c37cf7d350a453dbb426075311bcc28e840aec75ba564a77515ab7fd63",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -103,12 +103,12 @@
     {
       "name": "preview-export-parity",
       "result": "passed",
-      "evidence": "All three presets produced distinct rendered canvases, header and export SVGs with the expected bases, actual SVG downloads, and distinct decoded nonempty PNGs in Chromium and WebKit. The three historical Nucleotide launcher SVGs match their explicit queries byte for byte in Chromium. Both browsers also matched all 19 generated launcher samples to their restored links. Chromium repeated the focused Nucleotide preset export check after the shared menu change."
+      "evidence": "All three presets produced distinct rendered canvases, header and export SVGs with the expected bases, actual SVG downloads, and distinct decoded nonempty PNGs in Chromium and WebKit. The three historical Nucleotide launcher SVGs match their explicit queries byte for byte in Chromium. Both browsers also matched all 19 generated launcher samples to their restored links. Chromium repeated the focused Nucleotide preset export check after the shared menu change. After incorporating #269, Chromium passed the settings-first export smoke at six viewport widths, including PNG downloads and disabled-state recovery."
     },
     {
       "name": "legacy-nucleotide-smoke",
       "result": "pending",
-      "evidence": "The broad smoke script stops at the immediate 50-base limit notice visibility assertion on baseline main and on this branch in both browsers. Focused preset tests passed independently."
+      "evidence": "The broad smoke script stopped at the immediate 50-base limit notice visibility assertion on main before #269 and on the preset branch in both browsers. Focused preset and placement checks passed independently."
     },
     {
       "name": "owner-acceptance",
