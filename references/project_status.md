@@ -1,3 +1,12 @@
+## December 9 responsive release verification
+
+The compact Randomize die shipped in #260 while wide screens still showed
+two dice. The user expected one die on desktop too and was also viewing a
+closed local preview. The [review and handoff checklist](../contributing.md#responsive-review-and-handoff)
+now requires checking the expected variant at the user's width, calling out
+layout differences before approval, and giving the matching verified live
+route when the preview closes.
+
 ## December 8 single die for compact Randomize controls
 
 The compact controls layout uses a single outlined Randomize die in a 20 px

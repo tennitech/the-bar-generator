@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "reviewedOn": "2026-12-08",
-  "reviewer": "OpenAI GPT-6 via Codex desktop, implementation and self-review",
+  "reviewedOn": "2026-12-09",
+  "reviewer": "Codex self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "2a6386f02f63da964e9701843779675a9d6d63ec386cebc55006c56d592a158b",
+  "changeFingerprint": "c9bdb9b0ba02e40fbbace79581365e68b963b4025b55d9706eeefc7ff7327d3d",
   "areas": {
     "foundations": {
       "status": "reviewed",
-      "rationale": "The dice are a visible cue for an implemented randomization action.",
+      "rationale": "The review checklist ties the delivered interface to the actual route and layout the contributor tested.",
       "sources": [
         "home",
         "about-our-brand",
@@ -16,45 +16,35 @@
     },
     "copy": {
       "status": "reviewed",
-      "rationale": "The Randomize label and accessible action names stay intact. The project notes describe the observed dice behavior.",
+      "rationale": "The handoff calls for clear expectations and evidence before attributing a mismatch to browser cache.",
       "sources": [
         "naming-conventions",
         "voice-tone"
       ]
     },
     "interface": {
-      "status": "reviewed",
-      "rationale": "The compact die samples any of the six faces on every visual roll, including repeats. It reveals at the existing flick peak, or immediately with reduced motion. The sampled value is decorative.",
-      "sources": [
-        "design-principles",
-        "color",
-        "typography",
-        "pattern"
-      ]
+      "status": "not-applicable",
+      "rationale": "Contributor documentation only. No runtime, brand policy, source archive, or asset changes.",
+      "sources": []
     },
     "bar-and-exports": {
-      "status": "reviewed",
-      "rationale": "The compact face is decorative and updates from the same dice state. Randomize, Undo, scientific rendering and export generation retain their established paths.",
-      "sources": [
-        "logo-system",
-        "the-bar",
-        "color",
-        "pattern"
-      ]
+      "status": "not-applicable",
+      "rationale": "Contributor documentation only. No runtime, brand policy, source archive, or asset changes.",
+      "sources": []
     },
     "media": {
       "status": "not-applicable",
-      "rationale": "No photos, recordings, video, seals or spirit marks are involved.",
+      "rationale": "Contributor documentation only. No runtime, brand policy, source archive, or asset changes.",
       "sources": []
     },
     "assets-and-approvals": {
       "status": "not-applicable",
-      "rationale": "An original rounded square and pips use the stroke convention of existing action icons. No external image or icon asset is introduced. The release screenshot contains only the generator’s compact Randomize button.",
+      "rationale": "Contributor documentation only. No runtime, brand policy, source archive, or asset changes.",
       "sources": []
     },
     "governance": {
       "status": "not-applicable",
-      "rationale": "No source capture, policy, registry or review tooling changes.",
+      "rationale": "Contributor documentation only. No runtime, brand policy, source archive, or asset changes.",
       "sources": []
     }
   },
@@ -72,38 +62,33 @@
       "B09",
       "B10"
     ],
-    "disposition": "The decorative UI icon does not rely on any interpretation currently open in B01–B10."
+    "disposition": "The decorative UI icon does not rely on any interpretation currently open in B01\u2013B10."
   },
   "requiresFormalApproval": false,
-  "approvalStatus": "not-required-for-original-ui-icon",
-  "approvalRationale": "The icon is original inline control geometry using existing button ink and surface tokens. It is outside the RPI logo and Bar systems and does not depend on a permission or approval exception.",
+  "approvalStatus": "not-required-for-contributor-documentation",
+  "approvalRationale": "Contributor verification and handoff text only. No change to the generator or its artwork.",
   "approvalEvidence": "No formal institutional approval claimed.",
-  "publicationScope": "Public GitHub Pages release of the compact Randomize die after owner sign-off on preview c893a7a.",
+  "publicationScope": "Owner-authorized publication of the responsive review and release checklist in the generator repository.",
   "checks": [
-    {
-      "name": "unit-tests",
-      "result": "passed",
-      "evidence": "All 1,298 Jest tests passed across 106 suites, including the reveal timing, cancellation, reduced motion, and repeating each of the six possible faces. Repeated after integration with main 4263ee5."
-    },
     {
       "name": "brand-policy",
       "result": "passed",
-      "evidence": "The source coverage and changed-file fingerprint are exercised by the brand guard."
+      "evidence": "Verified source records and final changed-file fingerprint."
+    },
+    {
+      "name": "unit-tests",
+      "result": "passed",
+      "evidence": "All 1,298 Jest tests passed across 106 suites on Node.js 22."
+    },
+    {
+      "name": "documentation-links",
+      "result": "passed",
+      "evidence": "Verified the responsive checklist link from submission and release steps and project status."
     },
     {
       "name": "rendered-ui",
-      "result": "passed",
-      "evidence": "Chromium and WebKit on 390 px Ticker both displayed the controlled sequence 6, 6, 1, 1, 4 at 105 ms into the flick and after landing. After integrating main, both engines passed at 390, 847 and 1440 px, including spacing, repeat rolls, Undo and the launcher link. Repeated after integrating 4263ee5. Chromium also verified the theme background toggle and JPG control in the export menu."
-    },
-    {
-      "name": "preview-export-parity",
       "result": "not-applicable",
-      "evidence": "The per-die pose and projections only update the decorative SVG within the Randomize button. No asset or parameter is added to export or generated-bar state."
-    },
-    {
-      "name": "user acceptance",
-      "result": "passed",
-      "evidence": "The owner tested the compact die preview, requested independent repeat rolls, and then said “make it all live” after repeat rolls were handed off at c893a7a."
+      "evidence": "No site or runtime changes."
     }
   ]
 }
