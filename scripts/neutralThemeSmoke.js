@@ -58,6 +58,15 @@ async function themeRowCheck(page, mode, scheme) {
   assert.equal(selected.shadow, 'none');
   assert.equal(await wrapper.locator('[data-color-theme-swatch]').count(), 0);
   assert.equal(await row.getAttribute('aria-selected'), 'true');
+  if (mode === 'lunar') {
+    for (const label of [trigger.locator('.color_theme-label'), row.locator('.color_theme-label')]) {
+      const colors = await label.evaluate(el => {
+        const css = getComputedStyle(el);
+        return { text: css.color, background: css.backgroundColor };
+      });
+      assert.deepEqual(colors, { text: rgb('#d6001c'), background: rgb('#e1edf5') });
+    }
+  }
   assert.notEqual(await row.evaluate(el => getComputedStyle(el, '::after').content), 'none');
   assert.equal(await row.locator('.color_theme-indicator').count(), 0);
 

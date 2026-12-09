@@ -4520,6 +4520,14 @@ body .color_theme-select .color_theme-option.is-active {
   outline-offset: -2px;
 }
 .color_theme-option .color_theme-label { flex: 1; }
+.color_theme-option[data-color-theme="lunar"] > .color_theme-label,
+body.theme-lunar .color_theme-select > .custom-select-trigger > .color_theme-label {
+  flex: 0 1 auto;
+  padding-inline: 0.25rem;
+  border-radius: var(--radius-sm, 4px);
+  color: var(--rpi-red);
+  background: var(--rpi-silver);
+}
 .color_theme-ink {
   display: block;
   flex: 0 0 min(32%, 5.5rem);
