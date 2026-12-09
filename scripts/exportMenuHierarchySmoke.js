@@ -21,6 +21,19 @@ const evidence = process.env.RPI_EVIDENCE_DIR;
       const menu = page.locator('#save-menu');
       const actions = () => menu.locator('.save-option:visible .option-label').allTextContents();
       assert.equal(await menu.locator('details').count(), 0);
+      const sizeRows = await menu.locator('.export_size-option').evaluateAll(rows => rows.map(row => {
+        const range = document.createRange();
+        range.selectNodeContents(row.querySelector('.export_choice-text'));
+        return {
+          width: row.offsetWidth,
+          top: row.offsetTop,
+          lines: range.getClientRects().length,
+          padding: Number.parseFloat(getComputedStyle(row).paddingInlineStart)
+        };
+      }));
+      assert(sizeRows.every((row, index) => row.lines === 1 && row.padding >= 12
+        && row.width === sizeRows[0].width && (index === 0 || row.top > sizeRows[index - 1].top)));
+
       const fit = async () => {
         const box = await menu.boundingBox();
         assert(box.x >= 0 && box.x + box.width <= width + 1);

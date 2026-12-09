@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-09",
   "reviewer": "OpenAI GPT-6 via Codex, implementation, testing and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "83b935dcbc75e8ed9d2519fb783129d90dc0aaa309d6481b34fd85e8711de4d9",
+  "changeFingerprint": "ce6938fdb79ea665a710bb1807f309892a7da492f4ad61312d3934a9686b0b4d",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "Composition, Background and Size are equally identified sections. Background has two native radio choices, with larger separation between settings and paired actions. Official silhouette geometry and neutral palette are reused.",
+      "rationale": "Composition, Background and Size are equally identified sections. Background has two native radio choices, with larger separation between settings and paired actions. Official silhouette geometry and neutral palette are reused. Size choices use full-width rows with larger labels and padding.",
       "sources": [
         "design-principles",
         "color",
@@ -93,7 +93,7 @@
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Chromium and WebKit at 320, 390, 844, 900, 901, and 1440 px tested visible controls and bounds. Chromium checked keyboard order. Both checked contrast and format prerequisites. Screenshots inspected."
+      "evidence": "Chromium and WebKit at 320, 390, 844, 900, 901, and 1440 px tested visible controls and bounds. Chromium checked keyboard order. Both checked contrast and format prerequisites. Screenshots inspected. Both engines checked that the Size labels stay on one line and retain row padding across all six widths."
     },
     {
       "name": "preview-export-parity",

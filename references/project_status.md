@@ -3,7 +3,7 @@
 Composition, Background and Size appear first, followed by shared pixel
 dimensions and the file actions. All controls are visible. The menu uses two
 compact composition cards, a full Background choice with Transparent and
-Theme color options, a three-choice size row, and paired PNG and SVG
+Theme color options, three full-width size choices, and paired PNG and SVG
 actions. JPG and available GIF actions show disabled reasons in place.
 Geometry and encoding use the existing export snapshot.
 
