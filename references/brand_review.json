@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-09",
   "reviewer": "OpenAI GPT-6 via Codex, research, implementation, testing and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "5fd507c37cf7d350a453dbb426075311bcc28e840aec75ba564a77515ab7fd63",
+  "changeFingerprint": "3e5650dc51a5075131443c8c6be05a1ba977d55d218d8e0d31cda4db68c7dc24",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -83,7 +83,7 @@
     {
       "name": "brand-policy",
       "result": "passed",
-      "evidence": "Validated archived source integrity, review coverage and the final changed-file fingerprint against origin/main."
+      "evidence": "Validated source integrity, review coverage and the changed-file fingerprint against the tested main base (96dce3a2, #269). Main advanced during verification."
     },
     {
       "name": "unit-tests",
