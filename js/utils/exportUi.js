@@ -2,7 +2,13 @@
   let active = null, nextId = 0, lastProgressAt = 0, selectedComposition = 'logo';
   let lastContext = null, designRevision = 0, creditsContext = false;
   const byId = id => document.getElementById(id);
-  const controls = () => ['save-png', 'save-jpg', 'save-svg', 'save-loop-gif', 'export-size-select', 'export-size-large', 'export-size-medium', 'export-size-standard', 'copy-svg', 'copy-png', 'export-composition-logo', 'export-composition-bar', 'export-background-transparent', 'export-include-background'].map(byId).filter(Boolean);
+  const downloadIds = { png: 'save-png', svg: 'save-svg', jpg: 'save-jpg', gif: 'save-loop-gif' };
+  const availableFormats = () => Object.keys(downloadIds).filter(format => {
+    const button = byId(downloadIds[format]);
+    return button && !button.hidden && !button.disabled;
+  });
+  const downloadLabel = format => format === 'all' ? 'ZIP' : format.toUpperCase();
+  const controls = () => [...Object.values(downloadIds), 'save-all', 'export-size-select', 'export-size-large', 'export-size-medium', 'export-size-standard', 'copy-svg', 'copy-png', 'export-composition-logo', 'export-composition-bar', 'export-background-transparent', 'export-include-background'].map(byId).filter(Boolean);
   const text = (id, value) => { const element = byId(id); if (element) element.textContent = value; };
   function size() { const value = byId('export-size-select')?.value; return value === 'standard' || value === 'medium' ? value : 'large'; }
   function includeBackground() { return Boolean(byId('export-include-background')?.checked); }
@@ -133,11 +139,19 @@
       if (restoreFocus) trigger?.focus({ preventScroll: true });
     }
     root.logoClipboard?.sync(credits);
-    for (const id of ['save-png', 'save-jpg', 'save-svg', 'save-loop-gif']) {
+    for (const id of [...Object.values(downloadIds), 'save-all']) {
       const button = byId(id);
       if (button) {
         button.disabled = Boolean(active || blocker || (id === 'save-jpg' && !includeBackground()) || (id === 'save-loop-gif' && gifBlocker));
         button.setAttribute('aria-disabled', String(button.disabled));
+      }
+    }
+    const bundle = byId('save-all');
+    if (bundle) {
+      bundle.hidden = credits;
+      if (!active) {
+        const formats = availableFormats().map(downloadLabel).join(', ');
+        bundle.setAttribute('aria-label', formats ? `Download all (ZIP): ${formats}` : 'Download all (ZIP)');
       }
     }
   }
@@ -170,7 +184,7 @@
     byId('export-progress').hidden = false;
     byId('export-progress').setAttribute('data-outcome', 'working');
     if (byId('export-track')) byId('export-track').hidden = false;
-    text('export-message', `Preparing ${format.toUpperCase()}…`);
+    text('export-message', `Preparing ${downloadLabel(format)}…`);
     text('export-detail', 'Capturing the current design.');
     meter();
     cancel.hidden = false; cancel.disabled = false; cancel.removeAttribute('aria-disabled'); cancel.textContent = 'Cancel';
@@ -184,7 +198,7 @@
   function describe(job, snapshot) {
     if (active !== job) return;
     const family = root.BarInformation?.descriptions?.[snapshot.family]?.title || snapshot.family;
-    job.sourceLabel = `${family ? `${family} ` : ''}${job.format.toUpperCase()}`;
+    job.sourceLabel = `${family ? `${family} ` : ''}${downloadLabel(job.format)}`;
     job.dimensions = job.format === 'svg' ? 'Scalable vector' : pixelSize(snapshot.dimensions);
     job.compositionLabel = snapshot.composition && root.logoExportOptions?.compositionLabel(snapshot.composition);
     text('export-detail', `${job.compositionLabel ? `${job.compositionLabel} · ` : ''}${job.dimensions} · ${snapshot.background ? 'theme background' : 'transparent background'}${snapshot.gifPolicy?.note ? ` · ${snapshot.gifPolicy.note}` : ''}`);
@@ -303,6 +317,7 @@
       byId(id)?.addEventListener('change', () => sync(false));
     }
     byId('save-jpg')?.addEventListener('click', () => runLogoExport('jpg'));
+    byId('save-all')?.addEventListener('click', () => runLogoExport('all'));
     byId('export-size-select')?.addEventListener('change', () => sync(false));
     byId('export-cancel')?.addEventListener('click', () => {
       if (!active || active.controller.signal.aborted) return;
@@ -327,7 +342,7 @@
     document.addEventListener('keydown', dismiss);
     sync(false);
   }
-  root.logoExportUI = { size, composition, includeBackground, sync, exportBlocker, explainBlocked, begin, describe, report, message, ready, finish, isBusy: () => !!active };
+  root.logoExportUI = { size, composition, includeBackground, availableFormats, sync, exportBlocker, explainBlocked, begin, describe, report, message, ready, finish, isBusy: () => !!active };
   if (typeof document !== 'undefined') {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
     else init();

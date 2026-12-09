@@ -3,11 +3,11 @@
   "reviewedOn": "2026-12-09",
   "reviewer": "OpenAI GPT-6 via Codex, research, implementation, documentation, testing and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "03748e9193a1cb0aa748b9b4fd2d5bf504399bf9788ac7106fd715c8fe5d642d",
+  "changeFingerprint": "5e5071b006ecd3fe5da7359d244da9a689ced1a4ee3a0477ffc94b618b662326",
   "areas": {
     "foundations": {
       "status": "reviewed",
-      "rationale": "Both launchers let users choose a generated example in one pointer activation. The selected example remains the starting point for exploring its parameters.",
+      "rationale": "The generator still lets users explore the existing bar patterns and capture the design they selected. The ZIP collects the same supported files in one action.",
       "sources": [
         "home",
         "about-our-brand",
@@ -16,7 +16,7 @@
     },
     "copy": {
       "status": "reviewed",
-      "rationale": "The existing Back to launcher and bar-title labels are retained. Contributor and user documentation now describe direct tap navigation, swipe browsing, and the separate keyboard details interaction.",
+      "rationale": "Removed the clear-space sentence from the export menu while keeping the raster dimensions. Download all (ZIP) names the action and file type, and its accessible name identifies which formats are included.",
       "sources": [
         "naming-conventions",
         "voice-tone"
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "Mouse hover underlines the Back to launcher label. The arrow, theme ink and existing keyboard focus outline retain their appearance. The launcher keeps native activation for pointer clicks and taps. Drag suppression, named hover labels and the keyboard details link remain available. The title stays hidden during scrolling and is resolved from the settled bar under the current hover point. The same behavior applies after native wheel momentum and after mouse drag. The launchers use a 420 ms fade for each bar on initial load, with the same stagger, motion hold and access to the gallery for reduced-motion users.",
+      "rationale": "Download all (ZIP) uses the existing action style and follows the individual download and copy controls. The native button works with keyboard and touch, and uses the current export progress, cancel and focus behavior. The existing settings and disabled-format explanations remain available in the scrollable menu.",
       "sources": [
         "design-principles",
         "color",
@@ -34,7 +34,7 @@
     },
     "bar-and-exports": {
       "status": "reviewed",
-      "rationale": "The launcher follows each existing anchor to its exact captured sample URL. Editor geometry, preview rendering and export capture stay on the existing paths. The two launchers and generator route stubs point to the updated interaction or styles.",
+      "rationale": "The ZIP stores files made by the individual export paths using the chosen composition, background and size. Capture occurs before yielding and preserves the still and GIF phase rules. The SVG viewport, raster dimensions, clear space, palette, artwork, format eligibility and GIF timing are unchanged.",
       "sources": [
         "logo-system",
         "the-bar",
@@ -44,12 +44,12 @@
     },
     "media": {
       "status": "not-applicable",
-      "rationale": "The review crop shows the desktop hover state using existing app UI. This change uses no new runtime media.",
+      "rationale": "The review image shows the existing export control set and new ZIP button. It contains only interface labels and icons. The app adds no media assets.",
       "sources": []
     },
     "assets-and-approvals": {
       "status": "not-applicable",
-      "rationale": "The change uses the bundled typography and existing logo artwork. No new official-library submission, asset permission or lockup is needed for the link styling or navigation behavior.",
+      "rationale": "Existing renderers and export restrictions apply to every ZIP entry. The change introduces no locked artwork, redistribution permission, new asset, library submission or dependency.",
       "sources": []
     },
     "governance": {
@@ -72,38 +72,38 @@
       "B09",
       "B10"
     ],
-    "disposition": "B01–B10 retain their documented scope. The launcher follows existing sample links and the editor uses existing palette tokens. The change does not add any artwork or expand permissions."
+    "disposition": "B01–B10 retain their documented scope. Packaging the files preserves the existing composition, palette, clearance, and format controls and adds no new artwork or permissions."
   },
   "requiresFormalApproval": false,
-  "approvalStatus": "not-required-for-launcher-interaction",
-  "approvalRationale": "This adjusts interaction and hover colors within the existing editor and launchers, using existing palette and typography. It introduces no new institutional artwork or library submission.",
+  "approvalStatus": "not-required-for-export-packaging",
+  "approvalRationale": "This adds a single download for existing eligible outputs. The export content, logo assets and availability restrictions are unchanged.",
   "approvalEvidence": "No formal institutional approval claimed.",
-  "publicationScope": "Draft review in the existing public repository. User review of the local desktop and touch preview remains pending.",
+  "publicationScope": "Draft review in the existing public repository. Owner testing and release authorization for this change are pending.",
   "checks": [
     {
       "name": "brand-policy",
       "result": "passed",
-      "evidence": "Verified source integrity and the current changed-file fingerprint with the brand guard."
+      "evidence": "The brand guard verifies captured source integrity and the fingerprint of this change."
     },
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "All 1298 Jest tests passed across 106 suites on Node 22.23.0."
+      "evidence": "All 1298 Jest tests in 106 suites passed on Node 22.23.0."
     },
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Reproduced the first-tap title overlay on both launcher routes in Chromium and WebKit. Both then opened the exact sample editor URL on one tap with an emulated iPhone 13. Both passed the launcher drag smoke covering desktop click, hover, trackpad, reduced motion, keyboard details, and navigation history. Chromium also dispatched native touch swipes, vertical cancellation and inertia. Both passed seven editor header cases covering a label-only hover underline, unchanged hover color, visible focus, compact layout and Back navigation. The dark hover screenshot is attached. First-tap entry also passed on both routes in 844 × 390 touch landscape with normal launcher motion enabled. After integrating the Runway label update (#276), both engines verified that consecutive horizontal wheel events keep the title hidden, the settled tile reopens the correct named link without pointer movement, and moving the pointer out leaves it closed. The browser drag smoke also checks title restoration on a reduced-motion release, with separate touch entry checks on both routes. Chromium and WebKit each passed 13 entrance cases, including cold and warm loads at 390 and 1440 px, the alternate launcher, reduced motion, early interaction, history return, slow readiness and the editor entrance. The rendered first-load sequence is 1,070 ms, with individual fades of 420 ms."
+      "evidence": "Chromium and WebKit passed six menu viewports (320, 390, 844, 900, 901 and 1440 px) under reduced motion: the old line is absent, actions stay in the scrollable menu, button labels meet 4.5:1 text contrast, and Enter requests one ZIP from the focused button. Both engines also passed iPhone 13 touch emulation for eligibility, ZIP download, cancel without a file and retry. Native assistive-technology output and an actual phone were not tested."
     },
     {
       "name": "preview-export-parity",
-      "result": "not-applicable",
-      "evidence": "Both launcher routes loaded the selected editor URL and rendered its preview canvas. The change uses the existing sample links and introduces no changes to preview or export geometry, capture, or encoding. The longer fade affects only opacity and the launcher entrance clock, independently of sample geometry and the editor export clock."
+      "result": "passed",
+      "evidence": "Python zipfile independently verified all archive CRCs. Chromium and WebKit archive entries matched the same individual downloads byte for byte for transparent Bar + RPI Triangles (PNG/SVG) and themed Bar only Ticker (PNG/SVG/JPG/GIF). Verified raster dimensions, SVG viewBoxes and background element, and GIF infinite-loop metadata. Existing preview, geometry and renderer paths remain unchanged."
     },
     {
       "name": "owner-acceptance",
       "result": "pending",
-      "evidence": "The owner asked for direct mobile entry, title restoration after swiping, the earlier hover underline, and a longer first-load fade. Acceptance of the updated preview is pending."
+      "evidence": "The owner requested the changes. Testing and acceptance of this revision are pending."
     }
   ]
 }
