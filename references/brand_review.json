@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-09",
   "reviewer": "Codex self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "e2dcff4fe239d597654040b41249c648ae572c4bd0ab2fc635f892a128aded3c",
+  "changeFingerprint": "cd98b27cacc8b876377d042f41d3f7781d00951624637008ab187fd275608a84",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -88,7 +88,7 @@
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "All 1288 tests in 106 suites passed on Node.js 22.16.0."
+      "evidence": "All 1287 tests in 106 suites passed on Node.js 22.16.0."
     },
     {
       "name": "rendered-ui",
