@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-09",
   "reviewer": "OpenAI GPT-6 via Codex, research, implementation, testing and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "c44426d6a3d3da6519437ec7f9a1447cf60df0c62a70859ff247aaefacc58c44",
+  "changeFingerprint": "8fd5a050293f31b488f899b0fa69e5ea1c340b8f6309a5cdd39fd059ced6df72",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "The existing keyboard dropdown and mobile native select offer three presets plus custom input. Keyboard-reachable links below the dropdown open the study and exact RefSeq range. Link destinations follow the matched sequence and its actual displayed length.",
+      "rationale": "The existing keyboard dropdown and mobile native select offer three presets plus custom input. The enhanced trigger and option rows grow when their labels wrap, keeping the font size, focus and source controls readable in the narrow sidebar. Links below the dropdown follow the matched sequence and its actual length.",
       "sources": [
         "design-principles",
         "color",
@@ -98,7 +98,7 @@
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Chromium and WebKit with reduced motion: keyboard selected all three presets and opened the correct study URLs in new tabs, range links matched full and shortened excerpts, the native mobile select worked at 390 px, default source contrast measured 7.17:1, and older query and snapshot links restored as custom. Randomize, Undo and Reset passed."
+      "evidence": "Chromium and WebKit with reduced motion: keyboard selected all three presets and opened the correct study URLs in new tabs, range links matched full and shortened excerpts, the native mobile select worked at 390 px, default source contrast measured 7.17:1, and older query and snapshot links restored as custom. Randomize, Undo and Reset passed. Reproduced the APP label escaping the 38 px trigger at 780 px. The new browser regression measures all three trigger labels and all four menu rows at this width. It passes in both browsers before the preexisting overflow-notice assertion. Focused layout checks also passed from 280 to 1440 px with a fine pointer, at 320 and 780 px with Larger Controls, and at 320 and 390 px with the native touch select."
     },
     {
       "name": "preview-export-parity",

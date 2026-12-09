@@ -8,6 +8,10 @@ that fit the chosen excerpt. Previously saved sequences still open as custom
 input, and historical launcher samples pin their original sequences.
 See [Nucleotide provenance and coordinates](nucleotide_bar.md).
 
+Narrow sidebars exposed a fixed-height dropdown that let the APP name extend
+past the top and bottom of its button. The Gene Snippet trigger now grows
+with wrapped text, and its menu rows use the same readable line spacing.
+
 The focused preset, keyboard and export checks pass in Chromium and WebKit.
 The broader Nucleotide smoke script stops at the 50-base notice visibility
 assertion in both browsers on current main and on this change.
