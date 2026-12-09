@@ -16,6 +16,7 @@ const evidence = process.env.RPI_EVIDENCE_DIR;
       await page.waitForFunction(() => window.logoExportUI && document.getElementById('export-composition-logo'));
       if (large) await page.evaluate(() => { document.documentElement.dataset.editorSize = 'large'; });
       await page.locator('#save-button').click();
+      await page.locator('#export-settings > summary').click();
       const appearance = () => page.locator('.export_choice').evaluateAll(choices => choices.map(el => {
         const style = getComputedStyle(el), input = el.querySelector('input');
         return { id: input.id, checked: input.checked, x: el.offsetLeft, y: el.offsetTop, width: el.offsetWidth, height: el.offsetHeight,
@@ -60,8 +61,7 @@ const evidence = process.env.RPI_EVIDENCE_DIR;
       await page.locator('#export-size-standard').hover();
       assert.equal((await appearance()).find(row => row.id === 'export-size-standard').border, selected[0].border);
       await page.keyboard.press('Tab');
-      assert.equal(await page.evaluate(() => document.activeElement.id), 'save-png');
-      assert.equal(await page.locator('#save-png').evaluate(el => getComputedStyle(el).outlineOffset), '2px');
+      assert.equal(await page.evaluate(() => document.activeElement.parentElement.id), 'export-more-formats');
       assert.equal(await page.locator('#save-menu').evaluate(el => el.scrollWidth <= el.clientWidth), true);
       assert.equal(await page.getByRole('radio', { name: 'Bar + RPI', exact: true }).count(), 1);
       assert.equal(await page.getByRole('radio', { name: 'High resolution', exact: true }).count(), 1);

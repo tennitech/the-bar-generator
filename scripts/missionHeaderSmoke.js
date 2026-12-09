@@ -48,6 +48,9 @@ async function checkExportBlocked(target, activate) {
       });
       for (const format of ['svg', 'png']) {
         if (!await page.locator('#save-menu').isVisible()) await page.locator('#save-button').click();
+        if (format === 'svg' && !await page.locator('#export-more-formats').evaluate(details => details.open)) {
+          await page.locator('#export-more-formats > summary').click();
+        }
         assert.equal(await page.locator('#export-settings').isVisible(), true);
         assert.equal(await page.locator('#save-loop-gif').isVisible(), false);
         const download = page.waitForEvent('download');
@@ -101,6 +104,9 @@ async function checkExportBlocked(target, activate) {
       await frame.locator('#color-mode-select').selectOption('black', { force: true });
       for (const format of ['svg', 'png']) {
         if (!await frame.locator('#save-menu').isVisible()) await frame.locator('#save-button').click();
+        if (format === 'svg' && !await frame.locator('#export-more-formats').evaluate(details => details.open)) {
+          await frame.locator('#export-more-formats > summary').click();
+        }
         await frame.locator(`#save-${format}`).click();
         await frame.waitForFunction(() => !logoExportUI.isBusy());
         assert.match(await frame.locator('#export-message').textContent(), /download requested/);

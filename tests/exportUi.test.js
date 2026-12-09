@@ -71,15 +71,15 @@ test.each(['error', 'started', 'cancelled'])('finishing %s restores focus even w
   expect(ui.isBusy()).toBe(false);
 });
 
-test.each(['save-button', 'save-menu'])('Escape dismisses the visible export dialog from %s and restores trigger focus', target => {
+test('Escape dismisses the visible export dialog even when focus is outside it', () => {
   const { elements, document, hideSaveMenu } = fixture();
   const event = { key: 'Escape', preventDefault: jest.fn(), stopPropagation: jest.fn() };
-  elements[target].listeners.keydown(event);
+  document.listeners.keydown[0](event);
   expect(hideSaveMenu).toHaveBeenCalledTimes(1);
   expect(event.preventDefault).toHaveBeenCalled();
   expect(document.activeElement.id).toBe('save-button');
   elements['save-menu'].classList.contains = () => true;
-  elements[target].listeners.keydown(event);
+  document.listeners.keydown[0](event);
   expect(hideSaveMenu).toHaveBeenCalledTimes(1);
 });
 
@@ -216,12 +216,12 @@ test('custom size choices synchronize the export size and lock during export', (
 
 test('incomplete nucleotide blocks exports, then becomes ready without stale disabled state', () => {
   let reason = 'Add 1 base to export.';
-  const {ui,elements}=fixture(null,{exportBlocker:()=>reason});
+  const {ui,elements,document}=fixture(null,{exportBlocker:()=>reason});
   expect(elements['save-svg'].disabled).toBe(true);
   expect(elements['save-button'].attributes['aria-disabled']).toBe('true');
   expect(ui.explainBlocked()).toBe(true);
   expect(elements['export-blocked-note'].hidden).toBe(false);
-  elements['save-button'].listeners.keydown({key:'Escape',preventDefault(){},stopPropagation(){}});
+  document.listeners.keydown[0]({key:'Escape',preventDefault(){},stopPropagation(){}});
   expect(elements['export-blocked-note'].hidden).toBe(true);
   expect(ui.begin('svg')).toBe(null);
   reason='';ui.sync();

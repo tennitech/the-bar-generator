@@ -138,6 +138,7 @@ async function main() {
   await input.pressSequentially('A');assert.equal(await page.locator('#save-button').getAttribute('aria-disabled'),'false');
   for (const count of [30,31,50]) {
    await input.fill(bases(count));await page.locator('#save-button').click();
+   if (!await page.locator('#export-more-formats').evaluate(section => section.open)) await page.locator('#export-more-formats > summary').click();
    const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#save-svg').click()]);
    const output=await fs.readFile(await download.path(),'utf8');
    assert.equal((output.match(/data-base=/g)||[]).length,count);
@@ -146,6 +147,7 @@ async function main() {
    await page.locator('#save-button').focus();await page.keyboard.press('Escape');
   }
   await input.fill(bases(50));await page.locator('#save-button').click();
+  await page.locator('#export-settings > summary').click();
   await page.locator('#export-size-standard').check();
   await page.evaluate(()=>{const render=createRasterExportBlob;createRasterExportBlob=(snapshot,...args)=>{window.__nucleotidePNGSource=snapshot.svgSource;return render(snapshot,...args)}});
   const [png]=await Promise.all([page.waitForEvent('download'),page.locator('#save-png').click()]);

@@ -123,6 +123,7 @@ async function checkUI(page) {
   await page.locator('#save-button').click();
   await page.evaluate(async () => {
     transparentGifUtils.encode = async () => { throw new Error('Test encoder failure'); };
+    document.getElementById('export-more-formats').open = true;
     document.getElementById('save-loop-gif').focus(); await saveLoopingGIF();
   });
   assert.match(await page.locator('#export-message').innerText(), /Export failed/);
