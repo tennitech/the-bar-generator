@@ -1,3 +1,18 @@
+## December 9 generator navigation
+
+The editor's top surface matches the selected preview background. Back to
+launcher uses regular-weight RPIGeist as a standalone link. Hovering
+underlines the label, and keyboard focus outlines the whole link.
+GitHub, Export, and the design controls toggle form a group at the upper
+right.
+In compact layouts, the launcher shows a named arrow and the bottom
+actions have a reserved row above the safe area. The side rail extends
+to the top and the preview fits beside it. In portrait, a bottom sheet
+keeps the preview above the settings. The toolbar has a separator while
+the sidebar is open, with the footer ending above it. Zoom stays in the
+preview area and is hidden while compact controls are open. Export opens
+above the toolbar and scrolls in short viewports.
+
 ## December 9 Triangle Grid row offset motion
 
 Triangle Grid uses the shared Motion section with Loop and a 0.2–4× Speed control.

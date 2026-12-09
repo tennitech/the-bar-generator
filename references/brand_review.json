@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-09",
   "reviewer": "OpenAI via Codex, research, implementation, testing and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "6c01e0943ca10707ffd9c32d2a940e9e2e8871fb9f4f28f9ef1f4d3b1bfe150f",
+  "changeFingerprint": "c2b478495cd43cd36cacd83ffb423e85026cd87f683efcf886168fa02e20aca4",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -78,7 +78,7 @@
   "approvalStatus": "not-required-for-picker-organization",
   "approvalRationale": "This reorders and renames an existing picker option using the established organization name. It introduces no new mark, club approval request or library submission.",
   "approvalEvidence": "No formal institutional approval claimed.",
-  "publicationScope": "Draft repository PR for the picker, consistent launcher and About labels, ordering regression coverage and a cropped application screenshot. User acceptance and deployment are pending.",
+  "publicationScope": "Owner authorized publication to the existing public repository and GitHub Pages on December 9. Scope covers the picker, consistent launcher and About labels, ordering regression coverage and a cropped application screenshot.",
   "checks": [
     {
       "name": "brand-policy",
@@ -102,8 +102,8 @@
     },
     {
       "name": "user-acceptance",
-      "result": "pending",
-      "evidence": "Awaiting owner testing of the preview."
+      "result": "passed",
+      "evidence": "On December 9 the owner confirmed the preview at b493f404 after being asked to check that Rensselaer Union appears first in Organizations. The release candidate integrates the current navigation layout from #273 and retains the accepted order and label."
     }
   ]
 }

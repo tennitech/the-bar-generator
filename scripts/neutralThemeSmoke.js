@@ -262,7 +262,7 @@ async function guidanceCheck(page) {
           stage: read('.logo-container').backgroundColor,
           header: header.backgroundColor,
           sidebar: read('.app-sidebar').backgroundColor,
-          headerText: parse(header.color), headerRGB: parse(header.backgroundColor),
+          launcherText: parse(read('.header_launcher-link').color), headerRGB: parse(header.backgroundColor),
           controlBg: parse(control.backgroundColor), controlText: parse(control.color),
           fg: (snapshot?.foreground || previewInk).toLowerCase(), svg: snapshot?.svgSource,
           label: document.getElementById('color-mode-select-label').textContent,
@@ -282,10 +282,10 @@ async function guidanceCheck(page) {
       await themeRowCheck(page, mode, scheme);
       if (mode !== 'lunar') {
         assert.equal(data.stage, rgb(scheme.bg));
-        assert.equal(data.header, data.sidebar);
+        assert.equal(data.header, data.stage);
         assert.equal(data.label, 'COLOR THEME');
         assert.equal(data.selectedLabel, scheme.label);
-        assert.ok(contrast(data.headerText, data.headerRGB) >= 4.5);
+        assert.ok(contrast(data.launcherText, data.headerRGB) >= 4.5);
         assert.ok(contrast(data.controlText, data.controlBg) >= 4.5);
       }
       // Mark-only downloads retain alpha; colors change the shared ink, not export geometry.
@@ -329,7 +329,7 @@ async function guidanceCheck(page) {
     await mobile.locator('#p5-container canvas[data-preview-ready="true"]').waitFor();
     await mobile.locator('#mobile-menu-toggle').click();
     assert.equal(await mobile.locator('.app-header').evaluate(el => getComputedStyle(el).backgroundColor),
-      await mobile.locator('.app-sidebar').evaluate(el => getComputedStyle(el).backgroundColor));
+      await mobile.locator('.logo-container').evaluate(el => getComputedStyle(el).backgroundColor));
     const trigger = mobile.locator('#color-mode-select').locator('..').locator('.custom-select-trigger');
     await trigger.tap();
     const rows = mobile.locator('#color-mode-select').locator('..').locator('.custom-option:not(.is-hidden)');

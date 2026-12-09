@@ -108,10 +108,13 @@ async function main() {
       await swipe({ x: rect.x + rect.width * 0.25, y: rect.y + rect.height / 2 },
         { x: rect.x + rect.width * 0.8, y: rect.y + rect.height / 2 });
       assert.notEqual(await slider.inputValue(), beforeValue, 'horizontal touch drag changes the native range');
-      const scrollBefore = await page.locator('#sidebar-scroll').evaluate(e => e.scrollTop);
-      await swipe({ x: 30, y: 580 }, { x: 30, y: 400 });
+      const scroller = page.locator('#sidebar-scroll');
+      await scroller.evaluate(element => { element.scrollTop = 0; });
+      const scrollArea = await scroller.boundingBox();
+      const scrollX = scrollArea.x + 12;
+      await swipe({ x: scrollX, y: scrollArea.y + scrollArea.height - 12 }, { x: scrollX, y: scrollArea.y + 12 });
       await page.waitForTimeout(150);
-      assert.ok(await page.locator('#sidebar-scroll').evaluate(e => e.scrollTop) > scrollBefore,
+      assert.ok(await scroller.evaluate(element => element.scrollTop) > 0,
         'vertical touch swipe scrolls the control sheet');
       await page.locator('#mobile-controls-close').tap();
       await cdp.detach();
