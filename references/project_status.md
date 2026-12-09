@@ -3,8 +3,8 @@
 Hovering or focusing a color option shows a small snapshot of the selected bar
 with its current settings and phase, in that option’s ink. The Mission Control
 row uses the theme’s navy backdrop and the same bar thumbnail as the other
-options. Hover and keyboard focus show the thumbnail in RPI red and use a
-lighter red for small text contrast on navy. Mission Control is preview only. The Export control
+options. Hover and keyboard focus use exact RPI red for both the thumbnail
+and the label. The active label uses large, bold type for contrast on navy. Mission Control is preview only. The Export control
 explains how to change themes, and downloads and clipboard copies resume
 when another theme is selected. Transfers requested before a theme change
 keep their captured artwork.

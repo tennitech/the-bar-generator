@@ -102,14 +102,13 @@ async function themeRowCheck(page, mode, scheme) {
     assert.equal(hovered.bg, rgb('#0b1422'));
     assert.equal(hovered.markInk, rgb('#d6001c'));
     assert.equal(await labelSurface(activeLabel), 'rgba(0, 0, 0, 0)');
-    const renderedInk = await activeLabel.evaluate(el => {
-      const canvas = document.createElement('canvas');
-      const context = canvas.getContext('2d');
-      context.fillStyle = getComputedStyle(el).color;
-      context.fillRect(0, 0, 1, 1);
-      return Array.from(context.getImageData(0, 0, 1, 1).data).slice(0, 3);
+    const labelStyle = await activeLabel.evaluate(el => {
+      const css = getComputedStyle(el);
+      return { ink: css.color, size: parseFloat(css.fontSize), weight: Number(css.fontWeight) };
     });
-    assert.ok(contrast(renderedInk, [11, 20, 34]) >= 4.5);
+    assert.equal(labelStyle.ink, rgb('#d6001c'));
+    assert.ok(labelStyle.size >= 18.67 && labelStyle.weight >= 700);
+    assert.ok(contrast([214, 0, 28], [11, 20, 34]) >= 3);
   }
   if (mode === 'blue') await page.screenshot({ path: path.join(evidence, engine + '-theme-rows.png'), scale: 'css' });
   await trigger.press('Escape');
