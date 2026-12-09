@@ -43,24 +43,42 @@ Primary sources:
 
 ## Presets
 
-Presets are transcript excerpts, not complete genes or unique identifiers.
-Coordinates are one-based inclusive positions within the versioned NCBI record.
-GenBank CDS starts and literal ORIGIN sequences were checked through EFetch.
+The three presets are coding-region excerpts from transcripts studied by
+RPI researchers and collaborators. They follow the source records' DNA-letter
+convention, using T in 5′ to 3′ order. Positions are one-based and inclusive
+within each versioned transcript. NCBI EFetch GenBank records were used to
+verify the annotated CDS and exact sequence for every excerpt on December 9,
+2026.
 
-| Preset | Source | Coordinates | Bases |
-| --- | --- | --- | --- |
-| Human INS | [NM_000207.3](https://www.ncbi.nlm.nih.gov/nuccore/NM_000207.3) | 60–109 | `ATGGCCCTGTGGATGCGCCTCCTGCCCCTGCTGGCGCTGCTGGCCCTCTG` |
-| Human HBB | [NM_000518.5](https://www.ncbi.nlm.nih.gov/nuccore/NM_000518.5) | 51–100 | `ATGGTGCATCTGACTCCTGAGGAGAAGTCTGCCGTTACTGCCCTGTGGGG` |
-| INS RNA letters | Same INS record | 60–109 | Same 50 bases with T replaced by U |
+| Preset | RefSeq and transcript coordinates | Bases |
+| --- | --- | --- |
+| `frq` · Fungal circadian clock | [XM_011396823.1, 3363–3410](https://www.ncbi.nlm.nih.gov/nuccore/XM_011396823.1?report=fasta&from=3363&to=3410) | `GTACTTCCTGACGACCATTTTGTGATGCTCGTCACCACTCGCCGCGTC` |
+| `NRS1` · Baker’s yeast | [NM_001181940.1, 1–50](https://www.ncbi.nlm.nih.gov/nuccore/NM_001181940.1?report=fasta&from=1&to=50) | `ATGGATATGCTTCATAATAAATGTAGTGATGCTATCAAAAGCACCTCCAA` |
+| `APP` · Human amyloid precursor | [NM_000484.4, 2269–2316](https://www.ncbi.nlm.nih.gov/nuccore/NM_000484.4?report=fasta&from=2269&to=2316) | `GTGGGCGGTGTTGTCATAGCGACAGTGATCGTCATCACCTTGGTGATG` |
 
-The table gives the 50-base maximum excerpts. A matching shorter input uses
-the corresponding prefix and displays its actual source coordinates.
+- `frq` covers FRQ residues 770–785 of the long *Neurospora crassa* protein.
+  This includes the pair of arginines at 783–784 implicated in binding FRH.
+  [Hurley and colleagues' circadian-clock study](https://www.nature.com/articles/s41467-024-47761-z)
+- `NRS1` is the first 50 coding bases in the baker's yeast (*Saccharomyces
+  cerevisiae* S288C) RefSeq record. The researchers characterized and named
+  NRS1 for its role in cell-cycle entry under nitrogen limitation.
+  [Study co-authored by Catherine Royer](https://journals.plos.org/plosbiology/article?id=10.1371/journal.pbio.3001548)
+- `APP` covers reference APP770 residues 707–722, including Val715 and Thr719.
+  These correspond to V44 and T48 in the study's amyloid-beta numbering. The
+  reference window records the position studied by the team.
+  [Wang and colleagues' APP study](https://www.nature.com/articles/ncomms4037)
 
-Edits update the preset and source label. Arbitrary sequences are never assigned
-a gene identity. Randomize chooses a different actual length from 30 to 50 and a
-different verified preset, then uses that prefix. Undo restores the preceding
-sequence, including incomplete input. Reset restores 50 bases, INS and separate
-bases. The three Home samples come from the shared renderer.
+The link below the dropdown opens the study, and the adjacent RefSeq link
+identifies the exact displayed bases. Shortening a preset to a matching
+prefix of at least 30 bases updates the RefSeq range. The app treats other
+inputs as custom sequences and makes no gene identification from short text.
+Randomize chooses a different preset and a different available length from
+30 through that preset's full length. Undo restores the preceding sequence,
+including incomplete input. Reset restores the 48-base `frq` excerpt and
+separate bases. Older links that specify a sequence restore those letters as
+custom input if they no longer match a preset. Archived launcher examples
+specify their historical sequence explicitly. The live launcher samples from
+the current editor.
 
 ## Completion and limit feedback
 

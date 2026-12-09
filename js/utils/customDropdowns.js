@@ -64,6 +64,7 @@ function setupCustomDropdowns() {
     const optionsViewport = document.createElement('div');
     optionsViewport.className = 'custom-select-options-scroll';
     optionsList.appendChild(optionsViewport);
+    const sidebarScroll = select.closest('#sidebar-scroll');
 
     const fadeBottom = document.createElement('div');
     fadeBottom.className = 'custom-select-scroll-fade custom-select-scroll-fade-bottom';
@@ -89,17 +90,24 @@ function setupCustomDropdowns() {
       previewsReady = true;
     }
     function fitMenu() {
+      const gap = 8;
+      const edgeClearance = 12;
+      const menuChrome = optionsList.offsetHeight - optionsViewport.offsetHeight;
       const bounds = trigger.getBoundingClientRect();
-      const scrollRegion = select.closest('#sidebar-scroll')?.getBoundingClientRect();
-      const bottom = Math.min(window.innerHeight, window.visualViewport?.height || window.innerHeight, scrollRegion?.bottom || Infinity) - 12;
-      const top = Math.max(12, scrollRegion?.top || 0);
-      const below = bottom - bounds.bottom;
-      const above = bounds.top - top;
-      const flip = below < 176 && above > below;
-      optionsList.style.top = flip ? 'auto' : '100%';
-      optionsList.style.bottom = flip ? '100%' : 'auto';
+      const scrollBounds = sidebarScroll?.getBoundingClientRect();
+      const viewport = window.visualViewport;
+      const viewportTop = viewport?.offsetTop ?? 0;
+      const viewportBottom = viewportTop + (viewport?.height ?? window.innerHeight);
+      const bottom = Math.min(window.innerHeight, viewportBottom, scrollBounds?.bottom ?? Infinity) - edgeClearance;
+      const top = Math.max(viewportTop, scrollBounds?.top ?? 0) + edgeClearance;
+      const below = bottom - bounds.bottom - gap - menuChrome;
+      const above = bounds.top - top - gap - menuChrome;
+      const flip = below < Math.min(176, optionsViewport.scrollHeight) && above > below;
+      const offset = `calc(100% + ${gap}px)`;
+      optionsList.style.top = flip ? 'auto' : offset;
+      optionsList.style.bottom = flip ? offset : 'auto';
       const preferred = select.id === 'style-select' ? 560 : 256;
-      optionsList.style.setProperty('--dropdown-menu-max-height', `${Math.max(44, Math.min(preferred, flip ? above : below))}px`);
+      optionsList.style.setProperty('--dropdown-menu-max-height', `${Math.max(0, Math.min(preferred, flip ? above : below))}px`);
       updateScrollFades();
     }
     let optionIndex = 0;
@@ -298,7 +306,11 @@ function setupCustomDropdowns() {
       window.themeModeUtils.syncCustomSelectState(select, wrapper, select.value, newSelected ? newSelected.textContent : select.value);
     });
 
-    window.addEventListener('resize', () => { if (wrapper.classList.contains('open')) fitMenu(); });
+    const refitOpenMenu = () => { if (wrapper.classList.contains('open')) fitMenu(); };
+    window.addEventListener('resize', refitOpenMenu);
+    window.visualViewport?.addEventListener('resize', refitOpenMenu);
+    window.visualViewport?.addEventListener('scroll', refitOpenMenu);
+    sidebarScroll?.addEventListener('scroll', refitOpenMenu);
     optionsViewport.addEventListener('scroll', updateScrollFades);
     requestAnimationFrame(updateScrollFades);
   });

@@ -25,6 +25,33 @@ async function main() {
   await page.locator('#p5-container.is-entry-complete').waitFor();
  }
  async function select(id,value) { await page.locator(id).selectOption(value,{force:true}); }
+ async function checkGenePickerLayout() {
+  await page.setViewportSize({width:780,height:1000});
+  await open();
+  await page.locator('#mobile-menu-toggle').click();
+  await page.evaluate(() => document.fonts.ready);
+  const trigger = page.getByRole('combobox', { name: /^Gene snippet:/i });
+  const checkLabel = async label => {
+   const fits = await label.evaluate(element => {
+    const text = document.createRange();
+    text.selectNodeContents(element);
+    const bounds = element.getBoundingClientRect();
+    return Array.from(text.getClientRects()).every(line =>
+     line.top >= bounds.top && line.bottom <= bounds.bottom && line.right <= bounds.right);
+   });
+   assert.ok(fits, `Gene snippet label must fit: ${await label.textContent()}`);
+  };
+  for (const value of ['0','1','2']) {
+   await select('#nucleotide-preset',value);
+   await checkLabel(trigger);
+  }
+  await trigger.press('ArrowDown');
+  const options = page.getByRole('listbox', { name: 'GENE SNIPPET' }).getByRole('option');
+  assert.equal(await options.count(), 4);
+  for (const option of await options.all()) await checkLabel(option);
+  await trigger.press('Escape');
+  await page.setViewportSize({width:1440,height:1000});
+ }
  async function triggerExport() {
   const box=await page.locator('#save-button').boundingBox();
   await page.mouse.click(box.x+box.width/2,box.y+box.height/2);
@@ -37,9 +64,10 @@ async function main() {
   },text);
  }
  try {
+  await checkGenePickerLayout();
   await open();
   assert.equal(await page.locator('#nucleotide-length').count(),0);
-  assert.equal((await state()).sequence.length,50);
+  assert.equal((await state()).sequence,await page.evaluate(()=>NucleotidePattern.DEFAULT_SEQUENCE));
   assert.equal(await input.getAttribute('maxlength'),'50');
   for (const variant of ['separate','backbone']) {
    await select('#nucleotide-variant',variant);
@@ -173,7 +201,7 @@ async function main() {
   await page.waitForFunction(()=>typeof buildCurrentBarOnlySVG==='function' && document.querySelector('#p5-container canvas'));
   assert.deepEqual(await state(),randomized);
   await page.locator('[data-parameter-style="nucleotide"][data-parameter-action="reset"]').click();
-  assert.equal((await input.inputValue()).length,50);
+  assert.equal(await input.inputValue(),await page.evaluate(()=>NucleotidePattern.DEFAULT_SEQUENCE));
   assert.equal(await page.locator('#nucleotide-preset').inputValue(),'0');
   await page.screenshot({path:`/tmp/nucleotide-${engine}-desktop.png`,fullPage:true});
   await open('?nucleotideLength=30&nucleotideSequence='+ 'A'.repeat(40));
