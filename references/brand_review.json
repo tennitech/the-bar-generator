@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-09",
   "reviewer": "OpenAI GPT-6 via Codex, implementation, testing and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "e1692e3b2c2113f7b8339de5fb7ea81a2f2224e1ef1fb76344c5a68c5e570979",
+  "changeFingerprint": "65c5cfe85ddbdfed8eff2afdfecb9336c1f7db09a5c75d7833fee63d8ee5b8ca",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "The gallery starts with a brief blank beat so that each displayed sample visibly takes part in the reveal. The four interleaved groups retain their timing, and the reveal respects reduced motion and keyboard navigation.",
+      "rationale": "The gallery starts with a brief blank beat so that each displayed sample visibly takes part in the reveal. The four interleaved groups retain their timing, and the reveal respects reduced motion and keyboard navigation. Steady scrolling now uses a narrower 8\u201318.4 CSS px/s range at the reference viewport.",
       "sources": [
         "design-principles",
         "color",
@@ -34,7 +34,7 @@
     },
     "bar-and-exports": {
       "status": "reviewed",
-      "rationale": "As samples brighten, each keeps its full geometry and position until scrolling begins. The underlying patterns, vector samples, ratios, generator state and output paths are outside the change.",
+      "rationale": "Each sample keeps its artwork, geometry and position during the reveal. The selected speed presets control only horizontal launcher travel. The underlying patterns, scientific encodings, generator state and output paths are outside the change.",
       "sources": [
         "logo-system",
         "the-bar",
@@ -83,7 +83,7 @@
     {
       "name": "brand-policy",
       "result": "passed",
-      "evidence": "Verified the archived source inventory and the final changed-file fingerprint with the repository brand guard."
+      "evidence": "Verified the archived source inventory and final changed-file fingerprint against prototype branch base 7eea361e. The newer main commit #264 changes the export menu outside this local prototype."
     },
     {
       "name": "unit-tests",
@@ -93,7 +93,7 @@
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Chromium and WebKit each passed 13 real-HTTP cases. Verified every bar is hidden on the first frame of the reveal, then the first group reaches full opacity while a later group is still hidden. The gallery then eases into its usual scroll. Checks also covered both routes, desktop and narrow viewports, keyboard, history, return from the editor, stalled asset recovery, and initial and live reduced motion. Captured a frame during playback."
+      "evidence": "Chromium and WebKit each passed 13 real-HTTP cases. Verified every bar is hidden on the first frame of the reveal, then the first group reaches full opacity while a later group is still hidden. The gallery then eases into its usual scroll. Checks also covered both routes, desktop and narrow viewports, keyboard, history, return from the editor, stalled asset recovery, and initial and live reduced motion. Captured a frame during playback. Separately measured all ten steady row speeds and checked their directions, Space pause and resume, and the unchanged 870 ms welcome on both launcher routes in Chromium and WebKit."
     },
     {
       "name": "preview-export-parity",

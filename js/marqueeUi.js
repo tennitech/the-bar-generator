@@ -19,7 +19,7 @@ const RELEASE_PROJECTION_SECONDS = 0.28;
 const RELEASE_SPRING_FREQUENCY = 10;
 const RELEASE_SPRING_DAMPING = 0.6;
 const RELEASE_STOP_DISTANCE = 0.5;
-const BASE_SPEEDS = [10, 32, 22, 37, 13, 25, 30, 16, 35, 26];
+const BASE_SPEEDS = [10, 20, 15, 23, 12, 17, 19, 13, 22, 18];
 const AUTOPLAY_SPEED_FACTOR = 0.8;
 const FOCUS_FADE_RATE = 26;
 // CSS-pixel viewport dimensions already incorporate browser/OS display scaling.

@@ -1,3 +1,9 @@
+## December 9 slower launcher scrolling
+
+The ten launcher row speeds range from 8 to 18.4 CSS px/s at the
+reference viewport, with a mean of 13.52 CSS px/s. The welcome timing,
+row directions, and drag and pause behavior retain their existing paths.
+
 ## December 9 launcher welcome animation
 
 On both launcher routes, the gallery starts blank for 140 ms after the
