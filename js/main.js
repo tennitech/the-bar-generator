@@ -3008,7 +3008,7 @@ function setup() {
   syncLunarColorOptionAvailability();
   syncAllCustomSelects();
 
-  setupLunarSplashdownCounter();
+  if (!launcherSampling) setupLunarSplashdownCounter();
   setupShareLinks();
   if (launcherSampling) return;
   window.randomizeHistory = window.RandomizeHistory?.initialize({
@@ -3997,20 +3997,44 @@ function buildCurrentBarPatternSVGFragment({
   return clipBarSVG(markup, barStartX, barY, exactBarWidth, barHeight);
 }
 
-// The launcher owns one short-lived editor instance. Its artwork and links
+// The launcher owns one SVG-only editor instance. Its artwork and links
 // follow the same controls, randomizer, and snapshot path as the editor.
+const launcherOptions = new Map();
+const recentLauncherArtwork = new Map();
+
 async function captureLauncherSamples(getOptions) {
   if (!launcherSampling || !window.barShareController) throw new Error('The sample renderer did not initialize.');
   const choices = getOptions(styleSelect.options, window.GeneratorRoutes.ROUTABLE_STYLE_VALUES);
   const samples = [];
   for (const option of choices) {
     try {
-      samples.push(await captureLauncherSample(option));
+      launcherOptions.set(option.value, option);
+      samples.push(await captureLauncherVariation(option.value));
     } catch (error) {
       console.warn(`Unable to prepare the launcher sample for ${option.value}.`, error);
     }
   }
   return samples;
+}
+
+async function captureLauncherVariation(style) {
+  const option = launcherOptions.get(style);
+  const variable = !option.hasAttribute('data-launcher-fixed')
+    && window.ParameterControls.supportsActions(style);
+  const recent = recentLauncherArtwork.get(style) || [];
+  let sample;
+  let different;
+  for (let attempt = 0; attempt < (variable ? 5 : 1); attempt++) {
+    sample = await captureLauncherSample(option);
+    if (!recent.includes(sample.svg)) {
+      different = sample;
+      break;
+    }
+    if (sample.svg !== recent[0]) different = sample;
+  }
+  sample = different || sample;
+  if (variable) recentLauncherArtwork.set(style, [sample.svg, ...recent.filter(svg => svg !== sample.svg)].slice(0, 2));
+  return { ...sample, variable };
 }
 
 async function captureLauncherSample(option) {

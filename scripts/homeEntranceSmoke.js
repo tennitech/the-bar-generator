@@ -33,7 +33,8 @@ function observe() {
   requestAnimationFrame(sample);
 }
 async function finished(page) {
-  await page.waitForFunction(() => window.PageEntrance && !PageEntrance.isActive() && document.querySelector('[data-entrance-plane].is-entry-complete'));
+  await page.waitForFunction(() => window.PageEntrance && !PageEntrance.isActive() && document.querySelector('[data-entrance-plane].is-entry-complete')
+    && !document.querySelector('[data-samples-preparing]'));
 }
 async function verifyStagger(page) {
   await finished(page);

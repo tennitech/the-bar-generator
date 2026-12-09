@@ -1,3 +1,19 @@
+## December 9 fresh tiles throughout the launcher
+
+The launcher now gives each visible configurable tile its own editor
+sample on a fresh load. Some styles have a small discrete set of
+appearances. The sampler favors a different recent appearance within
+that set. Fixed artwork and the canonical Circles Gradient treatment
+retain their existing sources.
+
+Each lane recycles a bounded window of columns. It shuffles family
+order in successive blocks and prepares upcoming variations offscreen.
+Visible tiles keep their artwork and exact editor link while scrolling,
+hovering or receiving focus. Scrolling still moves one transform per
+lane between column boundaries. The SVG-only editor frame stays available
+for serialized requests and obsolete image URLs are released with their
+tiles. See the [launcher handoff](marquee_home_handoff.md).
+
 ## December 9 generated launcher samples and wider scroll range
 
 Both launcher routes generate a fresh SVG sample for each published editor

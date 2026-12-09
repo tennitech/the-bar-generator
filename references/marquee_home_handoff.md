@@ -4,18 +4,22 @@
 
 Both launcher routes read the editor's current enabled, routable options.
 Options in Under Construction stay in the editor until they move to a
-released category. A short-lived editor frame uses the same Randomize
+released category. An SVG-only editor frame uses the same Randomize
 action, snapshot serializer and `buildCurrentBarOnlySVG()` renderer as the
-workspace. Each fresh load captures one varied setting per configurable
-published design. Circles Gradient uses its canonical reference treatment
-pending the existing contextual review. Fixed designs and the supplied
-Artemis vector retain their authored artwork.
+workspace. Each fresh load prepares separate settings for the visible
+configurable tiles. The sampler prefers a different recent appearance
+when the style offers a small discrete set of variations. Circles Gradient
+uses its canonical reference treatment pending the existing contextual
+review. Fixed designs and the supplied Artemis vector keep their
+authored artwork.
 
-The sampler keeps motion paused and uses the SVG renderer directly. It
-returns one static SVG and one exact editor link per design, then is
-removed. The launcher skips the p5 download, canvas and WebGL setup.
-The gallery reuses each SVG image URL at every repeat. Frames update only
-lane transforms, with no pattern rendering after startup. The ten speeds
+Lanes keep a small offscreen buffer and shuffle the family order in
+successive blocks. Upcoming tiles receive another editor capture before
+coming into view. A visible tile retains its artwork and editor link
+together, including when a rapid drag overtakes the offscreen buffer.
+The sampler serializes requests and the launcher releases each generated
+SVG URL when its tile leaves the buffer. Between column boundaries,
+steady scrolling updates only one transform per lane. The ten speeds
 are shuffled on each load and span 2.4–20 CSS px/s at the reference scale.
 The viewport clips the scrolling rows. Artwork geometry and export timing
 use their existing generators.

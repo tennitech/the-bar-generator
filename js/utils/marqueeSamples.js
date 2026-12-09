@@ -1,9 +1,15 @@
-/* Capture the current editor once, then reuse one SVG URL per bar design. */
+/* One SVG-only editor serves the initial inventory and incoming tiles. */
 (function (scope) {
   function getLauncherOptions(options, routableStyles) {
     return Array.from(options).filter(option => routableStyles.has(option.value)
       && !option.disabled && !option.parentElement?.disabled
       && option.parentElement?.label !== 'Under Construction');
+  }
+
+  function imageSample({ value, label, href, svg, variable }) {
+    return { value, label, href, variable,
+      path: URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }))
+    };
   }
 
   function load() {
@@ -14,22 +20,37 @@
       frame.setAttribute('aria-hidden', 'true');
       frame.src = 'generator/index.html?launcherSamples=1&colorMode=white';
 
-      const finish = (callback, result) => {
+      function fail(error) {
         clearTimeout(timer);
         frame.remove();
-        callback(result);
-      };
-      const timer = setTimeout(() => finish(reject, new Error('Bar samples timed out.')), 8000);
+        reject(error);
+      }
+      const timer = setTimeout(() => fail(new Error('Bar samples timed out.')), 8000);
       frame.addEventListener('load', async () => {
         try {
-          const samples = await frame.contentWindow.captureLauncherSamples(getLauncherOptions);
+          const editor = frame.contentWindow;
+          const samples = await editor.captureLauncherSamples(getLauncherOptions);
           if (!frame.isConnected) return;
-          finish(resolve, samples.map(({ value, label, href, svg }) => ({
-            value, label, href,
-            path: URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }))
-          })));
+          if (!samples.length) throw new Error('No launcher samples are available.');
+
+          let queue = Promise.resolve();
+          function generate(value, isCurrent) {
+            // Yield between tiles and skip the work if the slot was recycled.
+            // The editor controls can render only one configuration at a time.
+            const request = queue.then(async () => {
+              await new Promise(next => setTimeout(next, 0));
+              if (!isCurrent()) return null;
+              const sample = await editor.captureLauncherVariation(value);
+              return isCurrent() ? imageSample(sample) : null;
+            });
+            queue = request.catch(() => {});
+            return request;
+          }
+
+          clearTimeout(timer);
+          resolve({ samples: samples.map(imageSample), generate, preparing: true, usedSeeds: new Set() });
         } catch (error) {
-          finish(reject, error);
+          fail(error);
         }
       }, { once: true });
       document.body.append(frame);
