@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-09",
   "reviewer": "OpenAI GPT-6 via Codex, implementation, testing and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "f9e678d899601ecb0c45d102a4e2b9b12e6ff1677082172c32cf14129ef2756c",
+  "changeFingerprint": "ac212461765ee6023ba9fcf9f54b6b0b4cd19584b38029f0e307159c60e65e81",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -88,7 +88,7 @@
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "All 1,290 tests across 106 suites passed, including row centering, hover dismissal and non-cancelable wheel packets."
+      "evidence": "All 1,293 tests across 106 suites passed after integration with current main, including row centering, hover dismissal and non-cancelable wheel packets."
     },
     {
       "name": "rendered-ui",

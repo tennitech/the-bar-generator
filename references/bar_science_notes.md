@@ -294,7 +294,10 @@ width 250, teeth are 7 units wide through 30 bases and shrink to 3.67 at 50;
 gaps stay at 1.33 units without overlap or a
 change to official mark geometry. This spacing is a visual density convention, not a molecular
 measurement. Green/red controls and dashed placeholders never enter exports.
-INS/HBB presets retain their recorded versioned CDS prefixes. See nucleotide_bar.md.
+The current presets encode three versioned RefSeq coding-region excerpts
+connected to RPI studies of fungal circadian rhythms, budding yeast cell-cycle
+entry and human amyloid precursor processing. See
+[Nucleotide provenance and coordinates](nucleotide_bar.md).
 
 ## Audible Waveform LFO — November 4, 2026
 

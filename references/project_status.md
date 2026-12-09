@@ -5,6 +5,31 @@ Keyboard and tap-opened bar details keep their existing interaction.
 The top and bottom margins use half the gap between rows. This fits the
 complete rows in the viewport while retaining responsive lane density.
 
+## December 9 RPI research presets for Nucleotide
+
+Nucleotide offers verified coding-region excerpts from `frq`, `NRS1` and
+`APP`, each tied to a study by RPI researchers and collaborators. The dropdown
+links to the corresponding publication and the exact displayed RefSeq range.
+The 48-base fungal clock excerpt is the default. Randomize selects lengths
+that fit the chosen excerpt. Previously saved sequences still open as custom
+input, and historical launcher samples pin their original sequences.
+See [Nucleotide provenance and coordinates](nucleotide_bar.md).
+
+Narrow sidebars exposed a fixed-height dropdown that let the APP name extend
+past the top and bottom of its button. The Gene Snippet trigger now grows
+with wrapped text, and its menu rows use the same readable line spacing.
+
+Editor dropdowns now use a visible gap and a complete border in either opening
+direction. A short menu opens downward if it fits, and menus refit within the
+visible sidebar as the viewport or scroll position changes. The sidebar fade
+clears while a menu is open to keep its trigger visible.
+
+The focused preset, keyboard and export checks pass in Chromium and WebKit.
+The broader Nucleotide smoke script stopped at the 50-base notice visibility
+assertion in both browsers on main before #269 and on the preset branch.
+On December 9 the owner authorized release of the preview at revision
+`2268423b` after reviewing the Nucleotide controls in the preview.
+
 ## December 9 parameter controls
 
 Parameter groups no longer show a changed-settings count or underline.

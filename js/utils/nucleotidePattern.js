@@ -1,12 +1,30 @@
 /* A sequence encoding, not a molecular structure diagram. See nucleotide_bar.md. */
 (function (scope) {
   const MIN_BASES = 30, MAX_BASES = 50;
-  const DEFAULT_SEQUENCE = 'ATGGCCCTGTGGATGCGCCTCCTGCCCCTGCTGGCGCTGCTGGCCCTCTG';
   const presets = Object.freeze([
-    { label: 'Insulin · human INS', sequence: DEFAULT_SEQUENCE, accession: 'NM_000207.3', range: '60–109' },
-    { label: 'Beta-globin · human HBB', sequence: 'ATGGTGCATCTGACTCCTGAGGAGAAGTCTGCCGTTACTGCCCTGTGGGG', accession: 'NM_000518.5', range: '51–100' },
-    { label: 'Insulin · RNA letters', sequence: DEFAULT_SEQUENCE.replace(/T/g, 'U'), accession: 'NM_000207.3', range: '60–109' }
+    {
+      label: 'frq · Fungal circadian clock',
+      sequence: 'GTACTTCCTGACGACCATTTTGTGATGCTCGTCACCACTCGCCGCGTC',
+      accession: 'XM_011396823.1',
+      transcriptStart: 3363,
+      studyUrl: 'https://www.nature.com/articles/s41467-024-47761-z'
+    },
+    {
+      label: 'NRS1 · Baker’s yeast',
+      sequence: 'ATGGATATGCTTCATAATAAATGTAGTGATGCTATCAAAAGCACCTCCAA',
+      accession: 'NM_001181940.1',
+      transcriptStart: 1,
+      studyUrl: 'https://journals.plos.org/plosbiology/article?id=10.1371/journal.pbio.3001548'
+    },
+    {
+      label: 'APP · Human amyloid precursor',
+      sequence: 'GTGGGCGGTGTTGTCATAGCGACAGTGATCGTCATCACCTTGGTGATG',
+      accession: 'NM_000484.4',
+      transcriptStart: 2269,
+      studyUrl: 'https://www.nature.com/articles/ncomms4037'
+    }
   ]);
+  const DEFAULT_SEQUENCE = presets[0].sequence;
   function letters(value) { return String(value ?? '').toUpperCase().replace(/[^ATCGU]/g, ''); }
   function normalize(value) { return letters(value).slice(0, MAX_BASES); }
   function svg({ sequence = DEFAULT_SEQUENCE, variant = 'separate', x = 0, y = 0, width = 250, height = 18, fill = 'currentColor', preview = false } = {}) {
@@ -43,33 +61,38 @@
     return remaining > 0 ? `Add ${remaining} ${remaining === 1 ? 'base' : 'bases'} to export. 30 bases minimum; 50 maximum.` : '';
   }
   function syncControls(root, edited = false) {
-    const model = { normalize, presets };
     const input = root.querySelector('#nucleotide-input');
     if (!input) return;
     clearLimit(root);
     const original = input.value;
     const start = input.selectionStart, end = input.selectionEnd;
-    const normalized = model.normalize(original);
+    const normalized = normalize(original);
     if (normalized !== original) {
       input.value = normalized;
       if (start !== null && end !== null) input.setSelectionRange?.(normalize(original.slice(0,start)).length, normalize(original.slice(0,end)).length);
     }
     input.maxLength = MAX_BASES;
     const count = input.value.length;
-    const index = count >= MIN_BASES ? model.presets.findIndex(preset => preset.sequence.slice(0,count) === input.value) : -1;
+    const index = count >= MIN_BASES ? presets.findIndex(preset => preset.sequence.startsWith(input.value)) : -1;
     root.querySelector('#nucleotide-preset').value = index < 0 ? 'custom' : String(index);
     const source = root.querySelector('#nucleotide-source');
     source.replaceChildren();
     if (index >= 0) {
-      const preset = model.presets[index];
-      const link = (root.ownerDocument || root).createElement('a');
-      link.className = 'nucleotide_source-link';
-      link.href = `https://www.ncbi.nlm.nih.gov/nuccore/${preset.accession}`;
-      const start = Number(preset.range.split('–')[0]);
-      link.textContent = `${preset.accession}, bases ${start}–${start + count - 1} (${count} bases)`;
-      link.target = '_blank'; link.rel = 'noopener noreferrer';
-      source.append(link);
-      if (index === 2) source.append(' · T replaced by U for RNA notation.');
+      const { accession, transcriptStart, studyUrl } = presets[index];
+      const transcriptEnd = transcriptStart + count - 1;
+      const document = root.ownerDocument || root;
+      const study = document.createElement('a');
+      study.href = studyUrl;
+      study.textContent = 'RPI study';
+      const excerpt = document.createElement('a');
+      excerpt.href = `https://www.ncbi.nlm.nih.gov/nuccore/${accession}?report=fasta&from=${transcriptStart}&to=${transcriptEnd}`;
+      excerpt.textContent = `${accession}, bases ${transcriptStart}–${transcriptEnd}`;
+      for (const link of [study, excerpt]) {
+        link.className = 'nucleotide_source-link';
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+      }
+      source.append(study, ' · ', excerpt);
     } else source.textContent = 'Custom sequence; no gene identity is inferred.';
     const status = root.querySelector('#nucleotide-status');
     const remaining = Math.max(0, MIN_BASES - count);

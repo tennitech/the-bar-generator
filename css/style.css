@@ -1163,8 +1163,6 @@ input:checked+.slider:before {
 .custom-select-wrapper.open .custom-select-trigger {
   background: var(--input-focus-bg);
   box-shadow: 0 0 0 2px var(--accent-color);
-  border-bottom-left-radius: 0;
-  border-bottom-right-radius: 0;
 }
 
 .custom-select-wrapper.open .custom-select-trigger::after {
@@ -1178,9 +1176,8 @@ input:checked+.slider:before {
   left: -2px;
   right: -2px;
   border: 2px solid var(--accent-color);
-  border-top: 0;
   background: var(--bg-sidebar);
-  border-radius: 0 0 var(--control-radius) var(--control-radius);
+  border-radius: var(--control-radius);
   padding: 4px;
   /* Fade only the surface; viewport fitting must settle without resizing motion. */
   transition: opacity var(--duration-fast) ease, visibility 0s linear var(--duration-fast);
@@ -2263,15 +2260,14 @@ body.has-logo-animation {
 }
 
 .custom-select-options {
-  left: 0;
-  right: 0;
+  left: -0.375rem;
+  right: -0.375rem;
   border: 1px solid var(--input-border);
-  border-top: 0;
   background: var(--bg-sidebar);
   box-shadow: var(--shadow-soft);
   max-height: none;
   overflow: hidden;
-  padding: 0;
+  padding: 0.25rem;
 }
 
 .custom-select-options-scroll {
@@ -3231,9 +3227,7 @@ body.theme-lunar .lunar_counter {
   box-shadow: var(--menu-shadow);
 }
 
-.custom-select-options {
-  border-top: 0;
-}
+.custom-select-options { border-color: var(--control-border); }
 
 .custom-option:hover {
   background: var(--menu-option-hover-bg);
@@ -4225,6 +4219,21 @@ body.theme-lunar .export_menu { min-width: 0; }
   transform: translateY(-65%) rotate(45deg);
 }
 
+/* Keep wrapped gene names inside the trigger and its options. */
+#nucleotide-preset + .custom-select-trigger,
+#nucleotide-preset-options .custom-option {
+  line-height: 1.4;
+  padding-block: 0.375rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#nucleotide-preset + .custom-select-trigger {
+  height: auto;
+  min-height: 2.375rem;
+  column-gap: 0.5rem;
+}
+#nucleotide-preset-options .custom-option { min-height: 2rem; }
+
 /* Versioned public sequence provenance, kept within the sidebar palette. */
 .nucleotide_source-link { color: inherit; text-underline-offset: .15em; }
 .nucleotide_source-link:focus-visible { outline: 2px solid var(--accent-color); outline-offset: 2px; }
@@ -4400,6 +4409,8 @@ body:is(.theme-white, .theme-silver, .theme-gray, .theme-lunar) { --color-ready:
   );
 }
 .sidebar_scroll-cue[hidden] { display: none; }
+/* Keep the open dropdown's anchor visible at the bottom of the sidebar. */
+#app-sidebar:has(.custom-select-wrapper.open) .sidebar_scroll-cue { visibility: hidden; }
 .sidebar_scroll-cue-icon { width: 1rem; height: 1rem; }
 .sidebar-scroll:focus-visible { outline: 2px solid var(--accent-color); outline-offset: -2px; }
 

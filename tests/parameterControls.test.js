@@ -282,17 +282,18 @@ test('default descriptions reflect authored values, not the current edited value
 test.each([0, .5, .999])('nucleotide Randomize varies the entered length from 30 to 50 (random %s)', random => {
   const h=fixture(random);
   const model=require('../js/utils/nucleotidePattern');
-  for (const previousLength of [30,40,50]) {
-    h.fields['nucleotide-input'].value=model.DEFAULT_SEQUENCE.slice(0,previousLength);
-    h.fields['nucleotide-preset'].value='0';
-    h.context.randomizeStyleParameters('nucleotide');
-    const sequence=h.fields['nucleotide-input'].value;
-    const target=sequence.length;
-    expect(target).toBeGreaterThanOrEqual(30);
-    expect(target).toBeLessThanOrEqual(50);
-    expect(target).not.toBe(previousLength);
-    expect(sequence).toHaveLength(target);
-    expect(model.presets.slice(1).some(preset=>preset.sequence.slice(0,target)===sequence)).toBe(true);
+  for (const [index, preset] of model.presets.entries()) {
+    for (const previousLength of [30, 40, 48, preset.sequence.length]) {
+      h.fields['nucleotide-input'].value = preset.sequence.slice(0, previousLength);
+      h.fields['nucleotide-preset'].value = String(index);
+      h.context.randomizeStyleParameters('nucleotide');
+      const sequence = h.fields['nucleotide-input'].value;
+      expect(sequence.length).toBeGreaterThanOrEqual(30);
+      expect(sequence.length).toBeLessThanOrEqual(50);
+      expect(sequence.length).not.toBe(previousLength);
+      expect(model.presets.some((candidate, candidateIndex) =>
+        candidateIndex !== index && candidate.sequence.startsWith(sequence))).toBe(true);
+    }
   }
 });
 

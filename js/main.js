@@ -1374,9 +1374,11 @@ function randomizeStyleParameters(style) {
       const model = window.NucleotidePattern;
       const input = document.getElementById('nucleotide-input');
       const currentPreset = document.getElementById('nucleotide-preset').value;
-      const length = pickDifferent(Array.from({ length: model.MAX_BASES - model.MIN_BASES + 1 }, (_, index) => model.MIN_BASES + index), model.normalize(input.value).length);
       const choices = model.presets.filter((preset, index) => String(index) !== currentPreset);
-      input.value = pickRandom(choices).sequence.slice(0, length);
+      const { sequence } = pickRandom(choices);
+      const lengths = Array.from({ length: sequence.length - model.MIN_BASES + 1 }, (_, index) => model.MIN_BASES + index);
+      const length = pickDifferent(lengths, model.normalize(input.value).length);
+      input.value = sequence.slice(0, length);
       syncNucleotideControls();
       break;
     }

@@ -16,7 +16,11 @@
     waveform: ['waveformType=1&waveformNote=36', 'waveformType=0&waveformNote=60'],
     circles: ['circlesFill=fill&circlesDensity=35&circlesSizeVariation=60', 'circlesFill=stroke&circlesDensity=75&circlesSizeVariation=35'],
     numeric: ['numericSource=formula&numericFormula=e&numericMode=dotmatrix', 'numericSource=formula&numericFormula=phi&numericMode=dotmatrix'],
-    nucleotide: ['nucleotideVariant=backbone', 'nucleotideSequence=ATGGTGCATCTGACTCCTGAGGAGAAGTCTGCCGTTACTGCCCTGTGGGG'],
+    nucleotide: [
+      'nucleotideSequence=ATGGCCCTGTGGATGCGCCTCCTGCCCCTGCTGGCGCTGCTGGCCCTCTG',
+      'nucleotideSequence=ATGGCCCTGTGGATGCGCCTCCTGCCCCTGCTGGCGCTGCTGGCCCTCTG&nucleotideVariant=backbone',
+      'nucleotideSequence=ATGGTGCATCTGACTCCTGAGGAGAAGTCTGCCGTTACTGCCCTGTGGGG'
+    ],
     morse: ['morseText=1824', 'morseText=WHY+NOT'],
     'circles-gradient': ['circlesGradientVariant=2', 'circlesGradientVariant=3'],
     grid: ['gridVariant=2', 'gridVariant=3'],
@@ -36,7 +40,7 @@
     ['union', 'Union'], ['wave-quantum', 'Ring Wavefunction'],
     ['runway', 'Runway — RPI Flying Club'], ['lunar', 'Artemis II']
   ].map(([value, label]) => {
-    const queries = value === 'ruler' ? configurations.ruler : ['', ...(configurations[value] || [])];
+    const queries = ['ruler', 'nucleotide'].includes(value) ? configurations[value] : ['', ...(configurations[value] || [])];
     const variants = queries.map((query, variant) => Object.freeze({
       value, label, query, variant,
       path: `assets/images/marquee-bars/${value}${variant ? `-${variant}` : ''}.svg?v=${value === 'nucleotide' ? '20261104-nucleotide-minimum' : value === 'circles-gradient' && variant === 0 ? '20261104-gradient-reference' : value === 'ruler' ? '20261208-ruler-scroll' : value === 'binary' ? '20261103-binary-seams' : value === 'ticker' ? '20261201-ticker-span' : '20261103-configurations'}`

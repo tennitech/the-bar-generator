@@ -1,3 +1,5 @@
+const { readFileSync } = require('node:fs');
+const { resolve } = require('node:path');
 const model = require('../js/utils/nucleotidePattern');
 const { createBarPatternSVG } = require('../js/utils/barPattern');
 test('nucleotide alphabet, case, empty input and work bound', () => {
@@ -5,11 +7,26 @@ test('nucleotide alphabet, case, empty input and work bound', () => {
   expect(model.normalize('N')).toBe('');
   expect(model.normalize('A'.repeat(10000))).toHaveLength(50);
 });
-test('presets retain versioned coding-region excerpts and explicit RNA transcription', () => {
-  expect(model.presets[0]).toMatchObject({accession:'NM_000207.3', range:'60–109', sequence:'ATGGCCCTGTGGATGCGCCTCCTGCCCCTGCTGGCGCTGCTGGCCCTCTG'});
-  expect(model.presets[1]).toMatchObject({accession:'NM_000518.5', range:'51–100', sequence:'ATGGTGCATCTGACTCCTGAGGAGAAGTCTGCCGTTACTGCCCTGTGGGG'});
-  expect(model.presets[2].sequence).toBe(model.presets[0].sequence.replace(/T/g,'U'));
-  model.presets.forEach(preset => expect(preset.sequence).toHaveLength(50));
+test('three presets use distinct RefSeq coding-region excerpts and render distinct bars', () => {
+  expect(model.presets.map(({ accession, transcriptStart, sequence, studyUrl }) => [accession, transcriptStart, sequence, studyUrl])).toEqual([
+    ['XM_011396823.1', 3363, 'GTACTTCCTGACGACCATTTTGTGATGCTCGTCACCACTCGCCGCGTC', 'https://www.nature.com/articles/s41467-024-47761-z'],
+    ['NM_001181940.1', 1, 'ATGGATATGCTTCATAATAAATGTAGTGATGCTATCAAAAGCACCTCCAA', 'https://journals.plos.org/plosbiology/article?id=10.1371/journal.pbio.3001548'],
+    ['NM_000484.4', 2269, 'GTGGGCGGTGTTGTCATAGCGACAGTGATCGTCATCACCTTGGTGATG', 'https://www.nature.com/articles/ncomms4037']
+  ]);
+  const artwork = model.presets.map(({ sequence }) => model.svg({ sequence }).replace(/ data-base="[ATCGU]"/g, ''));
+  expect(new Set(artwork).size).toBe(3);
+});
+
+test('the gene snippet dropdown offers all three presets in model order plus custom input', () => {
+  const html = readFileSync(resolve(__dirname, '../generator/index.html'), 'utf8');
+  const select = html.match(/<select id="nucleotide-preset"[^>]*>([\s\S]*?)<\/select>/)[1];
+  const options = Array.from(select.matchAll(/<option value="([^"]+)"[^>]*>([^<]+)<\/option>/g),
+    ([, value, label]) => [value, label]);
+  expect(options).toEqual([
+    ['custom', 'Custom sequence'],
+    ...model.presets.map(({ label }, index) => [String(index), label])
+  ]);
+  expect(html.match(/<input[^>]*id="nucleotide-input"[^>]*value="([^"]+)"/)[1]).toBe(model.DEFAULT_SEQUENCE);
 });
 test('one shape per base and U shares the T shape, not a sixth invented symbol', () => {
   const svg = model.svg({sequence:'ATCGU'});
