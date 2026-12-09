@@ -17,6 +17,19 @@ function contrast(a, b) {
   const [hi, lo] = [a, b].map(luminance).sort((x, y) => y - x);
   return (hi + .05) / (lo + .05);
 }
+async function checkCurrentBarThumbnail(row, mode) {
+  const result = await row.locator('[data-color-theme-preview] > svg').evaluate((svg, mode) => {
+    const expected = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    expected.innerHTML = buildCurrentBarPatternSVGFragment({ barY: 0, colorMode: mode });
+    const actual = svg.innerHTML.replace(/(id="|url\(#)color-mode-select-option-\d+-/g, '$1');
+    return { width: svg.getBoundingClientRect().width, viewBox: svg.getAttribute('viewBox'),
+      matches: actual === expected.innerHTML };
+  }, mode);
+  assert.ok(result.width > 48);
+  assert.equal(result.viewBox, '0 0 250 18');
+  assert.equal(result.matches, true);
+}
+
 async function themeRowCheck(page, mode, scheme) {
   const wrapper = page.locator('#color-mode-select').locator('..');
   const trigger = wrapper.locator('.custom-select-trigger');
@@ -25,7 +38,7 @@ async function themeRowCheck(page, mode, scheme) {
   const read = element => {
     const css = getComputedStyle(element), mark = element.querySelector('.color_theme-ink');
     return { bg: css.backgroundColor, ink: css.color, focusInk: css.getPropertyValue('--theme-option-focus-foreground').trim(),
-      markInk: mark ? getComputedStyle(mark).backgroundColor : null, markVisibility: mark ? getComputedStyle(mark).visibility : null, font: parseFloat(css.fontSize),
+      markInk: mark ? getComputedStyle(mark).color : null, markVisibility: mark ? getComputedStyle(mark).visibility : null, font: parseFloat(css.fontSize),
       family: css.fontFamily, height: element.getBoundingClientRect().height,
       shadow: css.boxShadow, outline: css.outlineStyle, outlineColor: css.outlineColor,
       outlineWidth: css.outlineWidth, transform: css.textTransform };
@@ -34,8 +47,9 @@ async function themeRowCheck(page, mode, scheme) {
   const selected = await row.evaluate(read);
   assert.equal(selected.bg, rgb(expectedBackground));
   assert.equal(selected.ink, rgb(scheme.fg));
-  assert.equal(selected.markInk, rgb(mode === 'lunar' ? '#03060d' : scheme.fg));
+  assert.equal(selected.markInk, rgb(scheme.fg));
   assert.equal(selected.markVisibility, 'visible');
+  await checkCurrentBarThumbnail(row, mode);
   assert.equal(await row.locator('.color_theme-ink').getAttribute('aria-hidden'), 'true');
   assert.equal(selected.font, 12);
   assert.ok(selected.family.includes('RPIGeistMono'));
@@ -59,7 +73,8 @@ async function themeRowCheck(page, mode, scheme) {
   const hover = await idle.evaluate(read);
   assert.equal(hover.bg, rgb(idleValue === 'lunar' ? '#0b1422' : idleScheme.bg));
   assert.equal(hover.ink, rgb(idleScheme.fg));
-  assert.equal(hover.markInk, rgb(idleValue === 'lunar' ? '#03060d' : idleScheme.fg)); assert.equal(hover.markVisibility, 'visible');
+  assert.equal(hover.markInk, rgb(idleScheme.fg)); assert.equal(hover.markVisibility, 'visible');
+  await checkCurrentBarThumbnail(idle, idleValue);
   assert.equal(hover.shadow, 'none'); assert.equal(hover.outline, 'none');
   await trigger.hover();
   assert.deepEqual(await idle.evaluate(read), neutral);
@@ -71,6 +86,7 @@ async function themeRowCheck(page, mode, scheme) {
   const keyboard = await idle.evaluate(read);
   assert.equal(keyboard.bg, hover.bg); assert.equal(keyboard.ink, hover.ink);
   assert.equal(keyboard.markInk, hover.markInk); assert.equal(keyboard.markVisibility, 'visible');
+  await checkCurrentBarThumbnail(idle, idleValue);
   assert.equal(keyboard.shadow, 'none'); assert.equal(keyboard.outline, 'solid');
   assert.equal(keyboard.outlineWidth, '2px'); assert.equal(keyboard.outlineColor, rgb(keyboard.focusInk));
   // Moving active focus away restores the nonselected row to its neutral state.

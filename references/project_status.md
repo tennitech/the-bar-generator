@@ -1,9 +1,9 @@
 ## December 9 Mission Control color preview and export availability
 
-Hovering or focusing Mission Control in the Artemis II color picker shows a
-radar display with the theme’s navy surfaces, blue lines, silver sweep and
-red marker. The sweep runs once per interaction and stays still when reduced
-motion is requested. Mission Control is preview only. The Export control
+Hovering or focusing a color option shows a small snapshot of the selected bar
+with its current settings and phase, in that option’s ink. The Mission Control
+row uses the theme’s navy backdrop and the same bar thumbnail as the other
+options. Mission Control is preview only. The Export control
 explains how to change themes, and downloads and clipboard copies resume
 when another theme is selected. Transfers requested before a theme change
 keep their captured artwork.
