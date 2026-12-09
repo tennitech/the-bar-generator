@@ -63,6 +63,8 @@ function read() {
     neuralNetworkConnectivity: neural.connectivity,
     neuralNetworkActivation: neural.activation,
     ...Object.fromEntries(Object.entries(triangleGrid).map(([key, value]) => [`triangleGrid${key[0].toUpperCase()}${key.slice(1)}`, value])),
+    triangleGridLoop: params.get('triangleGridLoop') === 'true',
+    triangleGridSpeed: window.loopingGifUtils.normalizeLoopSpeed('triangle-grid', params.get('triangleGridSpeed')),
     trianglesDirection: migrateTriangleDirection(params.get('trianglesDirection'), params.get('trianglesVariant')),
     trianglesCount: normalizeTrianglesPatternSettings({ count: params.has('trianglesCount') ? params.get('trianglesCount') : undefined }).count,
 

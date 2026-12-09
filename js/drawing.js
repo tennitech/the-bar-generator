@@ -938,6 +938,7 @@ function captureLogoExportSnapshot(options = {}) {
   const loopValues = getLoopRuntimeValues();
   const scopeCapture = currentShader === 4 ? window.waveformScopeController?.capture(loopValues.waveformReverse) : null;
   const values = JSON.parse(JSON.stringify({ ...currentValues, ...loopValues,
+    triangleGridAnimatedStagger: undefined,
     loopOffsetX: 0, timeSeconds: 0, gradientPhase: 0, quantumPhase: options.format === 'gif' && family === 'wave-quantum'
       ? window.quantumModel.normalizePhase(currentValues.quantumPhase) : 0,
     ...(scopeCapture ? { waveformScope: scopeCapture.frame,
@@ -1027,6 +1028,38 @@ async function createRasterExportBlob(snapshot, signal, onStage = () => {}, form
 
 function createPNGExportBlob(snapshot, signal) { return createRasterExportBlob(snapshot, signal); }
 
+function strokeTriangleGrid(ctx, options, foreground) {
+  const { lines, thickness } = createTriangleGridPatternGeometry(options);
+  ctx.beginPath();
+  for (const { x1, y1, x2, y2 } of lines) {
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+  }
+  ctx.strokeStyle = foreground;
+  ctx.lineWidth = thickness;
+  ctx.lineCap = 'square';
+  ctx.stroke();
+}
+
+let animatedTriangleGridLayer;
+function drawAnimatedTriangleGrid(values, foreground) {
+  // Keep one synchronous raster surface instead of decoding a new SVG per frame.
+  if (!animatedTriangleGridLayer) {
+    animatedTriangleGridLayer = createGraphics(2000, 144);
+    animatedTriangleGridLayer.pixelDensity(1);
+  }
+  const layer = animatedTriangleGridLayer;
+  const ctx = layer.drawingContext;
+  ctx.clearRect(0, 0, layer.width, layer.height);
+  ctx.save();
+  const scale = layer.width / REFERENCE_WIDTH;
+  ctx.scale(scale, scale);
+  strokeTriangleGrid(ctx, values, foreground);
+  ctx.restore();
+  imageMode(CORNER);
+  image(layer, 0, 0, REFERENCE_WIDTH, REFERENCE_BAR_HEIGHT);
+}
+
 function createCapturedGifRenderer(snapshot, framePlan) {
   const canvas = document.createElement('canvas');
   const { dimensions: dimensions, geometry, foreground } = snapshot;
@@ -1049,6 +1082,11 @@ function createCapturedGifRenderer(snapshot, framePlan) {
       const pattern = createBoundedTickGeometry({ ...values, shader: snapshot.currentShader,
         barStartX: 0, barY: geometry.barY, exactBarWidth: geometry.width, barHeight: geometry.barHeight });
       pattern.rects.forEach(rect => ctx.fillRect(rect.x, rect.y, rect.width, rect.height));
+    } else if (snapshot.family === 'triangle-grid') {
+      strokeTriangleGrid(ctx, { ...values, barY: geometry.barY, exactBarWidth: geometry.width,
+        barHeight: geometry.barHeight,
+        triangleGridAnimatedStagger: framePlan.getRowOffset(index / framePlan.frameCount)
+      }, foreground);
     } else if (snapshot.currentShader === 26 || snapshot.currentShader === 27) {
       const prefix = snapshot.currentShader === 26 ? 'well' : 'rabi';
       const pattern = createQuantumStudyPatternGeometry({ ...values, currentShader: snapshot.currentShader,

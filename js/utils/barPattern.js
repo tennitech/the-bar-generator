@@ -601,6 +601,9 @@ function createTriangleGridPatternGeometry(options = {}) {
   const settings = normalizeTriangleGridSettings(options);
   const baseThickness = Math.max(0.75, parseFloat(options.thickness || Math.max(1, barHeight * 0.075)));
   const thickness = Math.min(settings.stroke === 100 ? baseThickness : baseThickness * settings.stroke / 100, barHeight / 2, exactBarWidth / 2);
+  // Motion uses continuous positions between the integer manual settings.
+  const stagger = Number.isFinite(options.triangleGridAnimatedStagger)
+    ? Math.max(0, Math.min(100, options.triangleGridAnimatedStagger)) : settings.stagger;
   const rowCount = settings.rows;
   const halfThickness = thickness / 2;
   const left = barStartX + halfThickness;
@@ -628,7 +631,7 @@ function createTriangleGridPatternGeometry(options = {}) {
 
   for (let row = 0; row <= rowCount; row++) {
     const y = top + row * rowHeight;
-    const offset = row % 2 === 0 ? 0 : settings.stagger === 50 ? cellWidth / 2 : cellWidth * settings.stagger / 100;
+    const offset = row % 2 === 0 ? 0 : stagger === 50 ? cellWidth / 2 : cellWidth * stagger / 100;
     const points = [];
     const pointCount = row % 2 === 0 ? columnCount + 1 : columnCount;
 

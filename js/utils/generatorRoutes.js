@@ -37,6 +37,7 @@
     'neuralNetworkHiddenLayers', 'neuralNetworkUnits', 'neuralNetworkInput',
     'neuralNetworkSeed', 'neuralNetworkConnectivity', 'neuralNetworkActivation',
     'triangleGridVariant', 'triangleGridRows', 'triangleGridDensity', 'triangleGridStroke', 'triangleGridStagger',
+    'triangleGridLoop', 'triangleGridSpeed',
     'trianglesVariant',
     'trianglesDirection',
     'trianglesCount',

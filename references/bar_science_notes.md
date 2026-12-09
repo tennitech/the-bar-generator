@@ -262,10 +262,25 @@ Two adjacent connections per vertex preserve triangulation without an all-pairs
 search; output stays below 1200 segments.
 
 The fixed viewport clip, reference frame lines and stroke treatment are retained.
-The model has no time animation, simulation or measured-data claim. Dynamic
-means adjustable here. Preview, header and SVG/PNG share the same settings.
+At launch the model had no time animation. The grid represents a geometric
+construction. Preview, header and SVG/PNG share the manual settings.
 Historical URLs and snapshots recover original preset defaults; custom values
 round-trip through reload, history, Reset, Randomize and Undo.
+
+## Triangle Grid row offset loop — December 9, 2026
+
+At zero offset the alternate-row vertices align with their neighbors. At 100
+they shift by one cell pitch. The optional loop uses
+`offset = 50 × (1 − cos(2π × phase))` for one round trip, so horizontal motion
+slows to a stop at each turn. At 1×, the round trip lasts four seconds. The
+0.2–4× speed range spans 20–1 seconds per round trip. This is a geometric
+interpolation. The existing row positions, line adjacency and fixed bar
+viewport define each frame.
+
+The live preview uses fractional offsets while the manual slider retains its
+integer setting. Editing the slider stops the loop. Static exports use the
+saved manual setting. GIF uses the same lattice and easing from phase zero.
+See [GIF capture and timing](transparent_gif_exports.md#december-9-triangle-grid-row-offset).
 
 ## Parametric Circles Gradient — November 4, 2026
 
