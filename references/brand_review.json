@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "reviewedOn": "2026-12-08",
+  "reviewedOn": "2026-12-09",
   "reviewer": "OpenAI GPT-6 via Codex desktop, implementation and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "2a6386f02f63da964e9701843779675a9d6d63ec386cebc55006c56d592a158b",
+  "changeFingerprint": "ddd1e266a1daf41b0e18b569009bba0d9a1243d42c5dccc49cdb569777d3f266",
   "areas": {
     "foundations": {
       "status": "reviewed",
-      "rationale": "The dice are a visible cue for an implemented randomization action.",
+      "rationale": "One outlined die cues the implemented Randomize action at every viewport width.",
       "sources": [
         "home",
         "about-our-brand",
@@ -16,7 +16,7 @@
     },
     "copy": {
       "status": "reviewed",
-      "rationale": "The Randomize label and accessible action names stay intact. The project notes describe the observed dice behavior.",
+      "rationale": "The Randomize label and accessible action names remain intact. The project status records the consistent icon and roll behavior.",
       "sources": [
         "naming-conventions",
         "voice-tone"
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "The compact die samples any of the six faces on every visual roll, including repeats. It reveals at the existing flick peak, or immediately with reduced motion. The sampled value is decorative.",
+      "rationale": "The 20 px outlined die and 6 px label gap are shared across viewport sizes. The result appears at the flick peak or immediately with reduced motion. The decorative die samples all six faces, including repeats.",
       "sources": [
         "design-principles",
         "color",
@@ -34,7 +34,7 @@
     },
     "bar-and-exports": {
       "status": "reviewed",
-      "rationale": "The compact face is decorative and updates from the same dice state. Randomize, Undo, scientific rendering and export generation retain their established paths.",
+      "rationale": "Only the decorative action SVG and feedback change. The established Randomize, Undo, drawing and export paths remain in use.",
       "sources": [
         "logo-system",
         "the-bar",
@@ -49,7 +49,7 @@
     },
     "assets-and-approvals": {
       "status": "not-applicable",
-      "rationale": "An original rounded square and pips use the stroke convention of existing action icons. No external image or icon asset is introduced. The release screenshot contains only the generator’s compact Randomize button.",
+      "rationale": "The rounded square and pips reuse the existing original UI icon geometry. The review image is a crop of the generator’s desktop Randomize button.",
       "sources": []
     },
     "governance": {
@@ -78,32 +78,32 @@
   "approvalStatus": "not-required-for-original-ui-icon",
   "approvalRationale": "The icon is original inline control geometry using existing button ink and surface tokens. It is outside the RPI logo and Bar systems and does not depend on a permission or approval exception.",
   "approvalEvidence": "No formal institutional approval claimed.",
-  "publicationScope": "Public GitHub Pages release of the compact Randomize die after owner sign-off on preview c893a7a.",
+  "publicationScope": "The public generator, pending acceptance of the all-width single die preview.",
   "checks": [
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "All 1,298 Jest tests passed across 106 suites, including the reveal timing, cancellation, reduced motion, and repeating each of the six possible faces. Repeated after integration with main 4263ee5."
+      "evidence": "1,288 Jest tests passed across 106 suites. Tests for the retired two-cube geometry were replaced or removed. Single-die coverage exercises repeated values, reveal timing, queued rolls, cancellation, and reduced motion."
     },
     {
       "name": "brand-policy",
       "result": "passed",
-      "evidence": "The source coverage and changed-file fingerprint are exercised by the brand guard."
+      "evidence": "Source integrity and changed-file review coverage validated by the brand policy guard."
     },
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Chromium and WebKit on 390 px Ticker both displayed the controlled sequence 6, 6, 1, 1, 4 at 105 ms into the flick and after landing. After integrating main, both engines passed at 390, 847 and 1440 px, including spacing, repeat rolls, Undo and the launcher link. Repeated after integrating 4263ee5. Chromium also verified the theme background toggle and JPG control in the export menu."
+      "evidence": "Chromium and WebKit at 390, 847, and 1440 px verified one 20 px Nucleotide die, a 6 px gap, repeat rolls and early reveal. Both also passed action smoke checks at 320 and 1280 px with keyboard, stable layout, reduced motion, and rapid input. Chromium confirmed the outline uses contrasting currentColor in light and dark hover states."
     },
     {
       "name": "preview-export-parity",
-      "result": "not-applicable",
-      "evidence": "The per-die pose and projections only update the decorative SVG within the Randomize button. No asset or parameter is added to export or generated-bar state."
+      "result": "passed",
+      "evidence": "The browser action smoke check compared captured SVG for Binary, Triangle Grid and Circles Gradient before and after Undo and Reset. Waveform was checked against its captured controls because the audio artwork is dynamic. No export encoder changed."
     },
     {
       "name": "user acceptance",
-      "result": "passed",
-      "evidence": "The owner tested the compact die preview, requested independent repeat rolls, and then said “make it all live” after repeat rolls were handed off at c893a7a."
+      "result": "pending",
+      "evidence": "The all-width single die preview awaits owner testing."
     }
   ]
 }

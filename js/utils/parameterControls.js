@@ -1,158 +1,21 @@
 /* Prepare stable parameter chrome before renderer setup; bind runtime actions once. */
 (function (scope) {
-  const dieEdge = 7.8;
-  const dieHalfWidth = dieEdge * Math.sqrt(3) / 2;
   const diePips = [
     [], [[.5, .5]], [[.3, .28], [.7, .72]], [[.3, .28], [.5, .5], [.7, .72]],
     [[.3, .28], [.7, .28], [.3, .72], [.7, .72]],
     [[.28, .24], [.72, .24], [.5, .5], [.28, .76], [.72, .76]],
     [[.28, .24], [.72, .24], [.28, .5], [.72, .5], [.28, .76], [.72, .76]]
   ];
-  const pipMarkup = (value, radius) => diePips[value].map(([x, y]) =>
-    `<circle cx="${x}" cy="${y}" r="${radius}"/>`).join('');
-  const flatDiePips = value => pipMarkup(value, value >= 5 ? .075 : .09);
-  const compactDieApex = .3;
-  const dieTop = faces => faces.find(([, normal]) => normal[1] === -1)[0];
-  const diceState = new WeakMap();
-  const projectDiePoint = ([x, y, z]) => [dieHalfWidth * (x - z), dieEdge * (y + (x + z) / 2)];
-
-  function cubeFaces([top, left, right]) {
-    // A face is a square on the unit cube, given by a normal and two edge vectors.
-    return [
-      [top, [0, -1, 0], [0, 0, 1], [1, 0, 0]],
-      [left, [0, 0, 1], [1, 0, 0], [0, 1, 0]],
-      [right, [1, 0, 0], [0, 0, -1], [0, 1, 0]],
-      [7 - top, [0, 1, 0], [0, 0, 1], [-1, 0, 0]],
-      [7 - left, [0, 0, -1], [-1, 0, 0], [0, 1, 0]],
-      [7 - right, [-1, 0, 0], [0, 0, 1], [0, 1, 0]]
-    ];
-  }
-  function projectDieFace([, normal, u, v]) {
-    const [x, y, z] = normal;
-    if (x - y + z <= 0.0001) return null;
-    const corner = normal.map((coordinate, index) => (coordinate - u[index] - v[index]) / 2);
-    const matrix = [...projectDiePoint(u), ...projectDiePoint(v), ...projectDiePoint(corner)];
-    return { transform: `matrix(${matrix.join(' ')})`, shade: .9 - .07 * Math.max(0, x) };
-  }
-  function dieMarkup(values) {
-    return cubeFaces(values).map((face, index) => {
-      const [value] = face;
-      const projection = projectDieFace(face);
-      const radius = value >= 5 ? .115 : .146;
-      const pips = pipMarkup(value, radius);
-      return `<g data-die-plane="${value}" ${projection ? `transform="${projection.transform}"` : 'display="none"'}>
-        <rect width="1" height="1"/>
-        <rect x=".065" y=".065" width=".87" height=".87" rx=".11" fill="currentColor" fill-opacity="${projection?.shade ?? .9}"/>
-        ${index === 2 ? `<g transform="translate(1 0) scale(-1 1)">${pips}</g>` : pips}
-      </g>`;
-    }).join('');
-  }
-  function dieState(target) {
-    const artwork = target?.firstElementChild;
-    if (!artwork) return null;
-    if (!diceState.has(target)) {
-      const values = artwork.dataset.dieValues.split(' ').map(Number);
-      diceState.set(target, {
-        artwork,
-        faces: cubeFaces(values),
-        planes: artwork.querySelectorAll('[data-die-plane]'),
-        flatPips: artwork.nextElementSibling?.querySelector('[data-die-flat-pips]'),
-        flatValue: 6,
-        turn: null
-      });
-    }
-    return diceState.get(target);
-  }
-  function rotateDieFaces(faces, axis, sin, cos) {
-    const rotate = ([x, y, z]) => axis === 'x'
-      ? [x, y * cos - z * sin, y * sin + z * cos]
-      : [x * cos - y * sin, x * sin + y * cos, z];
-    return faces.map(([value, ...vectors]) => [value, ...vectors.map(rotate)]);
-  }
-  function paintDie(state, faces) {
-    state.planes.forEach((plane, index) => {
-      const projection = projectDieFace(faces[index]);
-      if (!projection) {
-        plane.setAttribute('display', 'none');
-        return;
-      }
-      plane.removeAttribute('display');
-      plane.setAttribute('transform', projection.transform);
-      plane.children[1].setAttribute('fill-opacity', projection.shade);
-    });
-  }
-  function beginDieTurn(state, compact) {
-    if (state.turn) return;
-    const choice = Math.floor(Math.random() * 4);
-    state.turn = {
-      axis: choice < 2 ? 'x' : 'z',
-      direction: choice % 2 ? -1 : 1,
-      flatResult: compact && state.flatPips ? 1 + Math.floor(Math.random() * 6) : null
-    };
-  }
-  function updateFlatDie(state, value) {
-    if (state.flatPips) state.flatPips.innerHTML = flatDiePips(value);
-  }
-  function restoreDie(state) {
-    state.turn = null;
-    updateFlatDie(state, state.flatValue);
-    paintDie(state, state.faces);
-  }
-  function settleDie(state) {
-    const { axis, direction, flatResult } = state.turn;
-    state.faces = rotateDieFaces(state.faces, axis, direction, 0);
-    state.turn = null;
-    const top = dieTop(state.faces);
-    const left = state.faces.find(([, normal]) => normal[2] === 1)[0];
-    const right = state.faces.find(([, normal]) => normal[0] === 1)[0];
-    state.artwork.dataset.dieValues = [top, left, right].join(' ');
-    if (flatResult !== null) {
-      state.flatValue = flatResult;
-      updateFlatDie(state, flatResult);
-    }
-    paintDie(state, state.faces);
-  }
-  function turnDie(target, compact) {
-    const state = dieState(target);
-    if (!state) return;
-    beginDieTurn(state, compact);
-    settleDie(state);
-  }
-  function followDieTurn(target, animation, duration, compact) {
-    const state = dieState(target);
-    if (!state) return;
-    beginDieTurn(state, compact);
-    const { axis, direction } = state.turn;
-    let pendingFlatResult = state.turn.flatResult;
-    const frame = () => {
-      if (feedbackAnimations.get(target) !== animation || !state.turn) return;
-      const elapsed = Math.min(1, (animation.currentTime ?? 0) / duration);
-      if (pendingFlatResult !== null && elapsed >= compactDieApex) {
-        updateFlatDie(state, pendingFlatResult);
-        pendingFlatResult = null;
-      }
-      // Ease the rotation with the lift and finish the quarter turn at contact.
-      const travel = Math.min(1, elapsed / .92);
-      const progress = travel * travel * (3 - 2 * travel);
-      const angle = progress * direction * Math.PI / 2;
-      paintDie(state, rotateDieFaces(state.faces, axis, Math.sin(angle), Math.cos(angle)));
-      if (travel < 1) scope.requestAnimationFrame(frame);
-    };
-    scope.requestAnimationFrame?.(frame);
-  }
-  const randomizeIcon = `<svg class="parameter_action-icon" data-control-icon="dice" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="var(--dice-surface, var(--surface-subtle))" aria-hidden="true" focusable="false">
-    <g data-die-face="back">
-      <g transform="translate(15.65 9.1) rotate(41)" data-die-values="1 3 2">
-        ${dieMarkup([1, 3, 2])}
-      </g>
-    </g>
-    <g data-die-face="front">
-      <g transform="translate(8.05 14.85)" data-die-values="1 4 2">
-        ${dieMarkup([1, 4, 2])}
-      </g>
-      <g data-die-flat display="none" transform="translate(2 2) scale(20)">
+  const diePipMarkup = value => diePips[value].map(([x, y]) =>
+    `<circle cx="${x}" cy="${y}" r="${value >= 5 ? .075 : .09}"/>`).join('');
+  const dieApex = .3;
+  const dieDuration = 310;
+  const rollDie = () => 1 + Math.floor(Math.random() * 6);
+  const randomizeIcon = `<svg class="parameter_action-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <g data-die-face>
+      <g transform="translate(2 2) scale(20)">
         <rect width="1" height="1" rx=".18" fill="none" stroke="currentColor" stroke-width=".08"/>
-        <g data-die-flat-pips fill="currentColor">${flatDiePips(6)}</g>
+        <g data-die-pips fill="currentColor">${diePipMarkup(6)}</g>
       </g>
     </g>
   </svg>`;
@@ -177,8 +40,7 @@
   function cancelFeedback() {
     feedbackAnimations.forEach((animation, target) => {
       animation.cancel();
-      const state = diceState.get(target);
-      if (state?.turn) restoreDie(state);
+      activeDiceThrows.get(target)?.restore();
     });
     feedbackAnimations.clear();
     activeDiceThrows.clear();
@@ -192,82 +54,80 @@
       document.addEventListener('visibilitychange', () => { if (document.hidden) cancelFeedback(); });
     }
     if (document.hidden) { cancelFeedback(); return; }
-    const isRoll = action === 'randomize';
-    const compact = isRoll && scope.matchMedia('(max-width: 900px), (pointer: coarse) and (max-width: 1100px)').matches;
-    if (feedbackMotion.matches) {
-      cancelFeedback();
-      if (isRoll) button.querySelectorAll('[data-die-face]').forEach(target => turnDie(target, compact));
+    if (action === 'randomize') {
+      animateDie(button);
       return;
     }
-    const activeThrow = isRoll && activeDiceThrows.get(button);
+    if (feedbackMotion.matches) return;
+    const target = button.querySelector('.parameter_action-label');
+    if (typeof target?.animate !== 'function') return;
+    feedbackAnimations.get(target)?.cancel();
+    const frames = action === 'undo'
+      ? [{ transform: 'translateX(-2px)', opacity: 0.7 }, { transform: 'translateX(0)', opacity: 1 }]
+      : [{ opacity: 0.6 }, { opacity: 1 }];
+    const animation = target.animate(frames, { duration: 160, easing: 'ease-out' });
+    feedbackAnimations.set(target, animation);
+    const done = () => {
+      if (feedbackAnimations.get(target) === animation) feedbackAnimations.delete(target);
+    };
+    animation.finished.then(done, done);
+  }
+
+  function animateDie(button) {
+    const target = button.querySelector('[data-die-face]');
+    const pips = target?.querySelector('[data-die-pips]');
+    if (!pips) return;
+    if (feedbackMotion.matches || typeof target.animate !== 'function') {
+      pips.innerHTML = diePipMarkup(rollDie());
+      return;
+    }
+    const activeThrow = activeDiceThrows.get(target);
     if (activeThrow) {
-      // Bar parameters update on every click; only the decorative turns are grouped.
+      // The bar updates on every click. Group only the decorative rolls.
       activeThrow.queued = true;
       return;
     }
-    // Both dice finish together on phones, where only the flat die is visible.
-    const hop = (face, side) => {
-      const jump = 3.1 + Math.random() * 0.45;
-      const travel = .7 + Math.random() * .3;
-      const duration = compact ? 310 : (face === 'back' ? 365 : 390) + Math.random() * 25;
-      const pose = (offset, x, y, easing, angle = 0) => ({
-        offset,
-        transform: `translate(${x}px, ${y}px)${compact ? ` rotate(${angle}deg)` : ''}`,
-        easing
-      });
-      const frames = compact ? [
-        pose(0, 0, 0, 'ease-out'),
-        pose(compactDieApex, side * travel, -jump, 'ease-in', side * 16),
-        pose(.56, -side * .55, -1.15, 'ease-out', -side * 9),
-        pose(.74, side * .25, 0, 'ease-out', side * 4),
-        pose(.88, -side * .1, -.3, 'ease-in', -side * 2),
-        pose(1, 0, 0, 'linear')
-      ] : [
-        pose(0, 0, 0, 'ease-out'),
-        pose(.32, side * travel, -jump, 'ease-in'),
-        pose(.78, 0, 0, 'ease-out'),
-        pose(.87, -side * .12, -.45, 'ease-in'),
-        pose(1, 0, 0, 'linear')
-      ];
-      return { target: button.querySelector(`[data-die-face="${face}"]`), duration, frames };
-    };
-    const responses = isRoll ? [
-      hop('back', 1), hop('front', -1)
-    ] : [{ target: button.querySelector('.parameter_action-label'), duration: 160,
-      frames: action === 'undo'
-        ? [{ transform: 'translateX(-2px)', opacity: 0.7 }, { transform: 'translateX(0)', opacity: 1 }]
-        : [{ opacity: 0.6 }, { opacity: 1 }] }];
-    const landings = [];
-    for (const { target, duration, frames } of responses) {
-      if (typeof target?.animate !== 'function') {
-        if (isRoll) turnDie(target, compact);
-        continue;
-      }
-      feedbackAnimations.get(target)?.cancel();
-      const animation = target.animate(frames, { duration, easing: isRoll ? 'linear' : 'ease-out' });
-      feedbackAnimations.set(target, animation);
-      if (isRoll) followDieTurn(target, animation, duration, compact);
-      const done = landed => {
-        if (feedbackAnimations.get(target) !== animation) return false;
-        feedbackAnimations.delete(target);
-        const state = diceState.get(target);
-        if (state?.turn) {
-          if (landed) settleDie(state);
-          else restoreDie(state);
-        }
-        return landed;
-      };
-      const landing = animation.finished.then(() => done(true), () => done(false));
-      if (isRoll) landings.push(landing);
-    }
-    if (!landings.length) return;
-    const roll = { queued: false };
-    activeDiceThrows.set(button, roll);
-    Promise.all(landings).then(results => {
-      if (activeDiceThrows.get(button) !== roll) return;
-      activeDiceThrows.delete(button);
-      if (roll.queued && results.every(Boolean)) feedback(button, 'randomize');
+    const jump = 3.1 + Math.random() * .45;
+    const travel = .7 + Math.random() * .3;
+    const previousPips = pips.innerHTML;
+    const nextPips = diePipMarkup(rollDie());
+    const pose = (offset, x, y, easing, angle = 0) => ({
+      offset,
+      transform: `translate(${x}px, ${y}px) rotate(${angle}deg)`,
+      easing
     });
+    const animation = target.animate([
+      pose(0, 0, 0, 'ease-out'),
+      pose(dieApex, -travel, -jump, 'ease-in', -16),
+      pose(.56, .55, -1.15, 'ease-out', 9),
+      pose(.74, -.25, 0, 'ease-out', -4),
+      pose(.88, .1, -.3, 'ease-in', 2),
+      pose(1, 0, 0, 'linear')
+    ], { duration: dieDuration, easing: 'linear' });
+    const roll = { queued: false, restore: () => { pips.innerHTML = previousPips; } };
+    activeDiceThrows.set(target, roll);
+    feedbackAnimations.set(target, animation);
+    const reveal = () => {
+      if (activeDiceThrows.get(target) !== roll) return;
+      if ((animation.currentTime ?? 0) < dieDuration * dieApex) {
+        scope.requestAnimationFrame(reveal);
+        return;
+      }
+      pips.innerHTML = nextPips;
+    };
+    scope.requestAnimationFrame?.(reveal);
+    const finish = landed => {
+      if (activeDiceThrows.get(target) !== roll) return;
+      activeDiceThrows.delete(target);
+      feedbackAnimations.delete(target);
+      if (landed) {
+        pips.innerHTML = nextPips;
+        if (roll.queued) feedback(button, 'randomize');
+      } else {
+        roll.restore();
+      }
+    };
+    animation.finished.then(() => finish(true), () => finish(false));
   }
 
   function supportsActions(style) {

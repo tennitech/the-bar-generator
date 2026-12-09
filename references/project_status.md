@@ -1,3 +1,10 @@
+## December 9 single Randomize die at every width
+
+Randomize uses the same outlined 20 px die and 6 px label gap on phones,
+tablets, and desktop. A flick reveals an independently sampled 1–6 result
+at its peak. Repeats remain possible, reduced motion reveals the face
+immediately, and rapid clicks still apply each parameter change.
+
 ## December 8 single die for compact Randomize controls
 
 The compact controls layout uses a single outlined Randomize die in a 20 px
