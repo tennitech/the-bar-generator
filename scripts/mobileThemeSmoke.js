@@ -21,12 +21,14 @@ async function main() {
         const launcher = document.querySelector('.header_launcher-link');
         const panel = document.getElementById('app-sidebar');
         const surface = open ? panel : document.querySelector('.logo-container');
-        const expected = document.createElement('span');
-        expected.style.color = 'var(--header-control-text)';
-        document.body.append(expected);
-        const expectedColor = getComputedStyle(expected).color;
-        expected.remove();
-        return { expectedColor, launcherColor: getComputedStyle(launcher).color,
+        const launcherStyle = getComputedStyle(launcher);
+        const canvas = getComputedStyle(document.querySelector('.logo-container')).backgroundColor;
+        const luminance = color => color.match(/\d+/g).slice(0, 3)
+          .map(byte => Number(byte) / 255)
+          .map(value => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4)
+          .reduce((sum, value, i) => sum + value * [0.2126, 0.7152, 0.0722][i], 0);
+        const values = [luminance(launcherStyle.color), luminance(canvas)];
+        return { canvas, contrast: (Math.max(...values) + 0.05) / (Math.min(...values) + 0.05),
           launcherWidth: launcher.getBoundingClientRect().width,
           surface: getComputedStyle(surface).backgroundColor,
           topSurface: getComputedStyle(document.querySelector('.app-header')).backgroundColor,
@@ -36,7 +38,8 @@ async function main() {
           pageScale: visualViewport.scale, scroll: [scrollX, scrollY],
           mode: currentColorMode, transition: getComputedStyle(panel).transitionDuration };
       }, open);
-      assert.equal(state.launcherColor, state.expectedColor, JSON.stringify(state));
+      assert.ok(state.contrast >= 4.5, JSON.stringify(state));
+      assert.equal(state.topSurface, state.canvas);
       assert.ok(state.launcherWidth >= 44);
       assert.equal(state.hint, state.topSurface, JSON.stringify(state));
       assert.equal(state.body, state.surface);

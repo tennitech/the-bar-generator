@@ -1,3 +1,13 @@
+## December 9 generator navigation
+
+The editor's top surface matches the selected preview background. Back to
+launcher uses regular-weight RPIGeist as a standalone link, and GitHub,
+Export, and the design controls toggle form a group at the upper right.
+In the compact layout, the link shows an arrow with its accessible name
+and the actions sit above the bottom safe area. The workspace reserves
+that row so the preview, zoom tools, and design controls stay clear of
+the actions. Export opens above the row and scrolls in short viewports.
+
 ## December 9 launcher swipe and row spacing
 
 Horizontal trackpad swipes dismiss the hover label and move the row directly.

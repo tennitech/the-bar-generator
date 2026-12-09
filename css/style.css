@@ -165,9 +165,8 @@ body {
 /* Header */
 .app-header {
   height: var(--header-height);
-  background-color: var(--bg-sidebar);
-  color: var(--text-on-header);
-  border-bottom: 1px solid #D4D4D4;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
   padding: 0 20px;
   display: flex;
   align-items: center;
@@ -1549,12 +1548,6 @@ body {
   border: 0;
 }
 
-.app-header {
-  background-color: var(--bg-sidebar);
-  color: var(--text-on-header);
-  border-bottom: 1px solid color-mix(in srgb, var(--border-color) 72%, transparent);
-}
-
 .header-brand {
   flex: 0 0 auto;
   gap: 1rem;
@@ -2777,8 +2770,6 @@ body.theme-lunar .app-header {
   column-gap: 16px;
   align-items: center;
   position: relative;
-  background-color: var(--bg-sidebar);
-  border-bottom-color: var(--lunar-divider-muted);
 }
 
 body.theme-lunar .header-brand {
@@ -2870,10 +2861,6 @@ body.theme-lunar .zoom-level-input:focus {
     inset 2px 0 0 var(--rpi-red),
     0 0 0 2px rgba(var(--lunar-blue-rgb), 0.28),
     var(--shadow-soft);
-}
-
-.app-header {
-  border-bottom: 1px solid color-mix(in srgb, var(--header-control-border) 46%, transparent);
 }
 
 .save-button.primary-button,
@@ -3562,7 +3549,6 @@ body { min-height: 0; }
 
 @media (pointer: coarse) {
   :root { --header-control-size: 2.75rem; }
-  .app-header { background-color: var(--bg-sidebar); }
   :is(button, a, input, textarea, select, [role="button"], [role="combobox"]) {
     -webkit-tap-highlight-color: transparent;
   }
@@ -3588,12 +3574,11 @@ body { min-height: 0; }
   :root {
     --header-action-gap: 0.5rem;
     --mobile-panel-width: min(22rem, 46vw);
-    --mobile-panel-height: calc((var(--viewport-height) - var(--header-safe-height)) * 0.6);
+    --mobile-panel-height: calc((var(--viewport-height) - var(--header-safe-height) - var(--editor-dock-height)) * 0.6);
     --sidebar-width: var(--mobile-panel-width);
     --header-height: 3.5rem;
   }
   body { background-color: var(--bg-canvas); }
-  body .app-header { background: var(--bg-sidebar); color: var(--text-on-header); }
   .header-actions { gap: var(--header-action-gap); }
   .save-button { padding-inline: 0.75rem; }
   .app-sidebar {
@@ -4002,13 +3987,6 @@ body { min-height: 0; }
 .save-button.primary-button { width: 100%; }
 .save-section:has(.save-button.is-icon-only) { width: auto; }
 .save-button.primary-button.is-icon-only { width: 2.375rem; }
-@media (max-width: 900px), (pointer: coarse) and (max-width: 1100px) {
-  :root { --export-panel-width: min(19.5rem, calc(100vw - 1rem)); }
-  .header-actions { width: auto; }
-  .header-actions > .save-section { position: relative; flex: 0 1 auto; width: auto; }
-  .save-button.primary-button { width: auto; }
-  .save-button.primary-button.is-icon-only { width: 2.375rem; }
-}
 .export_menu { max-width: calc(100vw - 1rem); }
 body.theme-lunar .export_menu { min-width: 0; }
 .control-reset-btn:disabled {
@@ -4026,16 +4004,20 @@ body.theme-lunar .export_menu { min-width: 0; }
   align-items: flex-start;
   justify-content: center;
   min-height: 2.75rem;
-  padding: 0.25rem 0.625rem;
-  border: 1px solid var(--header-control-border);
-  border-radius: var(--control-radius);
-  background: var(--header-control-bg);
-  color: var(--header-control-text);
-  font: 500 0.8125rem/1.2 'RPIGeist', 'Geist', sans-serif;
+  color: var(--rpi-black);
+  font: 400 0.875rem/1.25rem 'RPIGeist', 'Geist', sans-serif;
   letter-spacing: 0;
   text-decoration: none;
   white-space: nowrap;
   touch-action: manipulation;
+}
+
+body:is(.theme-white, .theme-gray-on-black, .theme-lunar) .header_launcher-link {
+  color: var(--rpi-gray);
+}
+
+body:is(.theme-white-on-red, .theme-gray-on-red) .header_launcher-link {
+  color: var(--rpi-white);
 }
 
 .header_launcher-content {
@@ -4045,8 +4027,8 @@ body.theme-lunar .export_menu { min-width: 0; }
 }
 
 .header_launcher-link:hover {
-  background: var(--header-control-bg-hover);
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 .header_launcher-link:focus-visible {
@@ -4112,8 +4094,47 @@ body.theme-lunar .export_menu { min-width: 0; }
 .sidebar_more-toggle:focus-visible,
 .sidebar_more-option:focus-visible { outline: 2px solid var(--accent-color); outline-offset: 2px; }
 
-@media (max-width: 640px) {
-  .header-actions > .header_icon-button { display: none; }
+/* Keep the controls above the bottom safe area and reserve their row in the workspace. */
+@media (max-width: 900px), (pointer: coarse) and (max-width: 1100px) {
+  :root {
+    --editor-dock-height: calc(3.5rem + env(safe-area-inset-bottom, 0px));
+    --export-panel-width: min(19.5rem, calc(100vw - 1rem));
+  }
+  .app-layout { margin-bottom: var(--editor-dock-height); }
+  .app-header { padding-left: max(0.5rem, env(safe-area-inset-left, 0px)); }
+  .header_launcher-link {
+    min-width: 2.75rem;
+    align-items: center;
+  }
+  .header_launcher-arrow { font-size: 1.25rem; }
+  .header_launcher-label,
+  .header_launcher-link > .share_document-context { display: none; }
+
+  .header-actions {
+    position: fixed;
+    inset-inline: 0;
+    width: auto;
+    top: calc(var(--viewport-height) - var(--editor-dock-height));
+    height: var(--editor-dock-height);
+    justify-content: center;
+    padding-inline: max(0.5rem, env(safe-area-inset-left, 0px)) max(0.5rem, env(safe-area-inset-right, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: var(--bg-canvas);
+  }
+  .header-actions > .save-section { position: static; flex: 0 1 12rem; }
+  .header-actions .save-button.primary-button { width: 100%; }
+  .header-actions .save-section > :is(.save-menu, .export_blocked-note) {
+    top: auto;
+    right: auto;
+    left: 50%;
+    bottom: 100%;
+    translate: -50% 0;
+    transform-origin: bottom center;
+  }
+  .header-actions .export_menu {
+    max-height: calc(var(--viewport-height) - var(--editor-dock-height) - max(0.5rem, env(safe-area-inset-top, 0px)));
+    max-width: calc(100% - 2 * max(0.5rem, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)));
+  }
 }
 
 /* Parameter feedback: quiet defaults, visible edits and steady input targets. */

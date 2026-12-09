@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "reviewedOn": "2026-12-09",
-  "reviewer": "OpenAI GPT-6 via Codex, implementation, testing and self-review",
+  "reviewer": "OpenAI GPT-6 via Codex, source review, implementation, browser testing and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "fe96595e02b7feb63264a55fab75fda6134f9359448373ebad167ad1d1693e63",
+  "changeFingerprint": "ad951f3633d11f72a243641559d1b25dada70d31d4fa1fd80671723397b58444",
   "areas": {
     "foundations": {
       "status": "reviewed",
-      "rationale": "The launcher keeps the bars available for direct exploration on trackpads and uses even framing at the viewport edges.",
+      "rationale": "The selected preview color continues across the navigation area so the generated mark carries the visual emphasis. The launcher and editor actions remain reachable on each layout.",
       "sources": [
         "home",
         "about-our-brand",
@@ -16,7 +16,7 @@
     },
     "copy": {
       "status": "reviewed",
-      "rationale": "Project status and the launcher handoff describe the wheel interaction and row placement. User-facing controls and labels retain their existing wording.",
+      "rationale": "Back to launcher keeps its existing wording and accessible name when the visible label is hidden on compact layouts. The actions group identifies the controls without adding visible copy.",
       "sources": [
         "naming-conventions",
         "voice-tone"
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "A horizontal swipe can dismiss hover details and move the lane, with tap and keyboard details preserved. Equal-height lanes place half the internal gap at each edge.",
+      "rationale": "The top surface uses the existing canvas color and the standalone launcher link uses regular-weight RPIGeist. Contrast is evaluated against the canvas independently of the logo ink. On compact layouts the action group sits in a reserved row above the safe area, and the Export popup opens into the available space above it. The launcher reveals its outline on keyboard focus.",
       "sources": [
         "design-principles",
         "color",
@@ -34,7 +34,7 @@
     },
     "bar-and-exports": {
       "status": "reviewed",
-      "rationale": "Only launcher wheel handling and row positions change. The same artwork frames, renderer, exact snapshots and export geometry are used.",
+      "rationale": "The canvas reserves the controls row using the existing responsive workspace sizing. Export choices and file renderers keep the shared capture, colors, vector geometry and clear space. The popup and unavailable-export explanation follow the controls to the bottom on compact layouts.",
       "sources": [
         "logo-system",
         "the-bar",
@@ -44,17 +44,17 @@
     },
     "media": {
       "status": "not-applicable",
-      "rationale": "Two documentation screenshots show the existing launcher UI. No runtime media or new artwork are introduced.",
+      "rationale": "The visual evidence captures the existing editor controls and preview. The interface change adds no runtime media.",
       "sources": []
     },
     "assets-and-approvals": {
       "status": "not-applicable",
-      "rationale": "There are no changes to source assets, color treatments or rights.",
+      "rationale": "The existing bundled font, logo and icons support the navigation change. The two evidence images are editor screenshots. The change uses no new font, logo, or lockup.",
       "sources": []
     },
     "governance": {
       "status": "not-applicable",
-      "rationale": "No brand source, interpretation or policy tooling changes.",
+      "rationale": "The review covers editor navigation and responsive export placement. The governing rules and captured source records are unchanged.",
       "sources": []
     }
   },
@@ -72,38 +72,38 @@
       "B09",
       "B10"
     ],
-    "disposition": "B01\u2013B10 remain open. Circles Gradient stays in its canonical reference treatment and supplied Artemis artwork remains fixed."
+    "disposition": "B01–B10 remain open. Navigation uses the existing app palette and supplied type. The change makes no new interpretation of artwork, font rights, logo composition or library approval."
   },
   "requiresFormalApproval": false,
-  "approvalStatus": "not-required-for-launcher-interaction-layout",
-  "approvalRationale": "The change concerns layout and wheel input. Existing artwork, permissions and lockups are preserved.",
+  "approvalStatus": "not-required-for-navigation-layout",
+  "approvalRationale": "This is an editor layout adjustment using the existing app controls, color palettes and fonts. It makes no official library submission or new institutional asset.",
   "approvalEvidence": "No formal institutional approval claimed.",
-  "publicationScope": "GitHub Pages release of the launcher swipe and spacing fixes, with two UI screenshots for review.",
+  "publicationScope": "Draft review in the public GitHub repository. Owner acceptance and private Brand Hub verification are pending.",
   "checks": [
     {
       "name": "brand-policy",
       "result": "passed",
-      "evidence": "Reviewed the official page archive and the changed-file fingerprint."
+      "evidence": "The local brand guard verifies the required source citations and current changed-file fingerprint."
     },
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "All 1,293 tests across 106 suites passed after integration with current main, including row centering, hover dismissal and non-cancelable wheel packets."
+      "evidence": "Jest passed 1293 tests across 106 suites on Node 22.23.0, including the synchronized generator shell, route bootstrap and launcher prefetch."
     },
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Chromium and WebKit reproduced hover blocking native wheel input on the previous revision, then verified horizontal wheel movement in both directions, vertical input preservation and keyboard-pinned details on both routes. Both engines measured the artwork frame margins at 1440\u00d7900, 390\u00d7844, 844\u00d7390 and 1230\u00d71470 on both routes, within 0.15 CSS px of half the interior gap. Inspected the phone render. Chromium and WebKit passed the broader drag, touch, keyboard and history smoke. A WebKit run initially failed a coast timing assertion and passed on rerun. Chromium verified exact artwork and links across all 19 launcher styles. Physical trackpad verification remains for the owner."
+      "evidence": "Chromium and WebKit exercised the desktop, phone and short landscape layout with reduced motion, launcher navigation, keyboard focus, sidebar toggles and export popup bounds. The Chromium theme smoke covered all ten available colors and measured launcher contrast. The WebKit mobile theme smoke covered all available colors on four routes in portrait and landscape, independent browser surfaces, repeated toggles, reload, Escape and viewport resize. The dark theme desktop and phone screenshots show the resulting placement. Both browsers passed 48 layout, first-paint and keyboard interaction cases, including local iframe fixtures and Mission Control’s unavailable Export explanation. The mobile theme smoke passed in both browsers."
     },
     {
       "name": "preview-export-parity",
-      "result": "not-applicable",
-      "evidence": "The patch uses the existing editor snapshots and only changes where the images are displayed and how a lane moves."
+      "result": "passed",
+      "evidence": "The settings-first export smoke passed in Chromium and WebKit at six widths, including actual PNG downloads. A focused layout run downloaded SVGs through the editor in Chromium and WebKit on desktop, phone and short landscape. The theme smoke decoded sample transparent PNGs and checked their alpha."
     },
     {
       "name": "owner-acceptance",
-      "result": "passed",
-      "evidence": "The owner requested release of the be7c1585 preview on December 9. No separate physical trackpad result was reported."
+      "result": "pending",
+      "evidence": "The preview is ready for owner testing. The screenshot is the typography reference. Exact computed typography and the installed private Frontify embed remain to be verified."
     }
   ]
 }

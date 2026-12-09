@@ -19,10 +19,10 @@ const evidence = process.env.RPI_HEADER_EVIDENCE || '/tmp/bar-header-home-eviden
    await page.evaluate(()=>{ noLoop(); return document.fonts.ready; });
    const measure=await page.locator('#brand-title').evaluate(el=>{
     const rect=el.getBoundingClientRect(), actions=document.querySelector('.header-actions').getBoundingClientRect(), css=getComputedStyle(el);
-    return {tag:el.tagName,href:el.href,weight:css.fontWeight,size:parseFloat(css.fontSize),underline:css.textDecorationLine,height:rect.height,gap:actions.x-rect.right,overflow:document.documentElement.scrollWidth>innerWidth,icon:!!el.querySelector('svg'),loaded:document.fonts.check('500 18px RPIGeist')};
+    return {tag:el.tagName,href:el.href,weight:css.fontWeight,size:parseFloat(css.fontSize),background:css.backgroundColor,border:css.borderTopWidth,underline:css.textDecorationLine,height:rect.height,separation:actions.y >= rect.bottom || actions.x-rect.right>=8,overflow:document.documentElement.scrollWidth>innerWidth,icon:!!el.querySelector('svg'),loaded:document.fonts.check('400 14px RPIGeist')};
    });
    assert.equal(await page.getByRole('link',{name:'Back to launcher'}).count(),1);assert.equal(await page.locator('.app-header #header-logo-preview,.app-header .brand_title-text').count(),0);
-   assert.equal(measure.tag,'A');assert.equal(measure.href,`${base}/`);assert.equal(measure.weight,'500');assert.equal(measure.loaded,true);assert.equal(measure.underline,'none');assert.equal(measure.icon,false);assert.equal(measure.overflow,false);assert.ok(measure.height>=44 && measure.gap>=8,JSON.stringify(measure));
+   assert.equal(measure.tag,'A');assert.equal(measure.href,`${base}/`);assert.equal(measure.weight,'400');assert.equal(measure.size,14);assert.equal(measure.background,'rgba(0, 0, 0, 0)');assert.equal(measure.border,'0px');assert.equal(measure.loaded,true);assert.equal(measure.underline,'none');assert.equal(measure.icon,false);assert.equal(measure.overflow,false);assert.ok(measure.height>=44 && measure.separation,JSON.stringify(measure));
    await page.locator('#brand-title').hover();
    assert.equal(await page.locator('.header_launcher-content').evaluate(e=>getComputedStyle(e).textDecorationLine),'none');
    await page.screenshot({path:`${evidence}/${engine}-${width}-${theme}.png`,scale:'css'});
@@ -42,7 +42,7 @@ const evidence = process.env.RPI_HEADER_EVIDENCE || '/tmp/bar-header-home-eviden
    await page.keyboard.press('Escape'); assert.equal(await trigger.isVisible(),false);
    assert.equal(await page.evaluate(()=>document.activeElement.id),'sidebar-more-toggle');
    if(width<900) assert.equal(await page.locator('#mobile-controls-close').isVisible(),true);
-   await more.click(); await page.locator('.app-header').click({position:{x:8,y:8}});
+   await more.click(); await page.locator('.app-header').click({position:{x:Math.floor(width/2),y:8}});
    assert.equal(await trigger.isVisible(),false);
    if (!(await more.isVisible())) await page.locator('#mobile-menu-toggle').click();
    await more.click(); await page.screenshot({path:`${evidence}/${engine}-${width}-${theme}-dropdown.png`,scale:'css'});

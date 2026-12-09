@@ -3487,51 +3487,8 @@ function handleClickOutside(event) {
 function hideSaveMenu() {
   if (saveMenu) {
     saveMenu.classList.add('hidden');
-    saveMenu.style.position = '';
-    saveMenu.style.top = '';
-    saveMenu.style.left = '';
-    saveMenu.style.right = '';
-    saveMenu.style.maxWidth = '';
   }
   if (saveButton) saveButton.setAttribute('aria-expanded', 'false');
-}
-
-function positionSaveMenu() {
-  if (!saveMenu || !saveButton || saveMenu.classList.contains('hidden')) return;
-
-  saveMenu.style.position = '';
-  saveMenu.style.top = '';
-  saveMenu.style.left = '';
-  saveMenu.style.right = '';
-  saveMenu.style.maxWidth = '';
-
-  if (!isCompactLayoutViewport()) return;
-
-  const visualViewport = window.visualViewport || null;
-  const viewportWidth = visualViewport && Number.isFinite(visualViewport.width)
-    ? visualViewport.width
-    : (window.innerWidth || document.documentElement.clientWidth || 0);
-  const viewportOffsetLeft = visualViewport && Number.isFinite(visualViewport.offsetLeft)
-    ? visualViewport.offsetLeft
-    : 0;
-  const viewportOffsetTop = visualViewport && Number.isFinite(visualViewport.offsetTop)
-    ? visualViewport.offsetTop
-    : 0;
-  const edgePadding = 8;
-  const buttonRect = saveButton.getBoundingClientRect();
-
-  saveMenu.style.position = 'fixed';
-  saveMenu.style.top = `${Math.round(viewportOffsetTop + buttonRect.bottom + 6)}px`;
-  saveMenu.style.right = 'auto';
-  saveMenu.style.maxWidth = `${Math.max(0, Math.floor(viewportWidth - edgePadding * 2))}px`;
-
-  const menuWidth = saveMenu.offsetWidth;
-  const minLeft = viewportOffsetLeft + edgePadding;
-  const maxLeft = Math.max(minLeft, viewportOffsetLeft + viewportWidth - menuWidth - edgePadding);
-  const preferredLeft = buttonRect.right + viewportOffsetLeft - menuWidth;
-  const clampedLeft = Math.min(Math.max(preferredLeft, minLeft), maxLeft);
-
-  saveMenu.style.left = `${Math.round(clampedLeft)}px`;
 }
 
 function setSaveOptionCopy(optionElement, optionCopy) {
@@ -3587,14 +3544,6 @@ function toggleSaveMenu(e) {
     saveMenu.classList.toggle('hidden');
     const isExpanded = !saveMenu.classList.contains('hidden');
     if (saveButton) saveButton.setAttribute('aria-expanded', isExpanded);
-    if (isExpanded) {
-      // Clamp the now-visible popup before the first paint, including the wider
-      // size/progress controls on narrow screens. Recheck after layout settles.
-      positionSaveMenu();
-      requestAnimationFrame(positionSaveMenu);
-    } else {
-      hideSaveMenu();
-    }
   }
 }
 
@@ -5849,7 +5798,6 @@ function handleViewportHeightChange() {
   const viewportHeightChanged = syncViewportHeightVar();
   const layoutModeChanged = syncResponsiveLayoutMode();
   requestSaveButtonResponsiveLayout();
-  positionSaveMenu();
   if (viewportHeightChanged || layoutModeChanged) {
     scheduleResponsiveCanvasResize();
     startResponsiveLayoutAnimation(layoutModeChanged ? 460 : 220);

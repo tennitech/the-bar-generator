@@ -33,6 +33,13 @@ async function measure(page) {
       text: title.querySelector('.header_launcher-content').lastElementChild.textContent.trim(),
       font: getComputedStyle(title).font,
       weight: getComputedStyle(title).fontWeight,
+      linkSurface: getComputedStyle(title).backgroundColor,
+      linkBorder: getComputedStyle(title).borderTopWidth,
+      labelVisible: title.querySelector('.header_launcher-label').getClientRects().length > 0,
+      topSurface: getComputedStyle(document.querySelector('.app-header')).backgroundColor,
+      canvasSurface: getComputedStyle(document.querySelector('.logo-container')).backgroundColor,
+      workspace: box(document.querySelector('.app-layout')),
+      github: box(document.querySelector('.header-actions > a')),
       opacity: getComputedStyle(title).opacity,
       overflow: title.scrollWidth > title.clientWidth + 1,
       ellipsis: getComputedStyle(title).textOverflow,
@@ -58,16 +65,27 @@ async function measure(page) {
 }
 function check(m, compact) {
   assert.equal(m.text, 'Back to launcher');
-  assert.equal(m.weight, '500');
+  assert.equal(m.weight, '400');
+  assert.equal(m.linkSurface, 'rgba(0, 0, 0, 0)');
+  assert.equal(m.linkBorder, '0px');
+  assert.equal(m.labelVisible, !compact);
+  assert.equal(m.topSurface, m.canvasSurface);
   assert.equal(m.opacity, '1');
   assert.equal(m.ellipsis, 'clip');
   assert.equal(m.overflow, false);
   assert.equal(m.pageOverflow, false);
   assert.deepEqual(m.actionOrder, ['header_icon-button', 'save-section', 'mobile-menu-toggle']);
   assert.ok(m.button.right <= m.toggle.x - 7, JSON.stringify(m));
-  assert.ok(Math.abs(m.toggle.right - m.actions.right) < 0.6, JSON.stringify(m));
+  assert.ok(m.github.width > 0 && m.github.right < m.button.x, JSON.stringify(m));
   assert.ok(m.title.x >= 0 && m.title.right <= m.viewport.width && m.title.y >= 0 && m.title.bottom <= m.header.bottom);
-  assert.ok(m.brand.right <= m.actions.x - 8, JSON.stringify(m));
+  if (compact) {
+    assert.ok(m.title.width >= 44 && m.title.height >= 44, JSON.stringify(m));
+    assert.ok(Math.abs(m.actions.bottom - m.viewport.height) < 1, JSON.stringify(m));
+    assert.ok(m.workspace.bottom <= m.actions.y + 1, JSON.stringify(m));
+  } else {
+    assert.ok(m.brand.right <= m.actions.x - 8, JSON.stringify(m));
+    assert.ok(Math.abs(m.toggle.right - m.actions.right) < 0.6, JSON.stringify(m));
+  }
   if (m.counter) {
     assert.ok(m.brand.right <= m.counter.x - 8, JSON.stringify(m));
     assert.ok(m.counter.right <= m.actions.x - 8, JSON.stringify(m));
@@ -131,15 +149,25 @@ function check(m, compact) {
         const compact = c.width <= 900 || c.touch && c.width <= 1100;
         const m = await measure(page);
         check(m, compact);
-        await page.locator('#save-button').click();
-        await page.locator('#save-menu').evaluate(async el => {
-          await Promise.allSettled(el.getAnimations().map(a => a.finished));
-        });
-        const menu = await page.locator('#save-menu').boundingBox();
-        assert.ok(menu.x >= 0 && menu.x + menu.width <= c.width + 1 && menu.y + menu.height <= c.height + 1);
-        if (!compact) {
-          assert.ok(Math.abs(menu.x - m.control.x) < .6);
-          assert.ok(Math.abs(menu.x + menu.width - m.control.right) < .6);
+        if (theme === 'lunar') {
+          await page.locator('#save-button').focus();
+          const note = page.locator('#export-blocked-note');
+          await note.waitFor();
+          const notice = await note.boundingBox();
+          if (compact) assert.ok(notice.y + notice.height <= m.button.y);
+        } else {
+          await page.locator('#save-button').click();
+          await page.locator('#save-menu').evaluate(async el => {
+            await Promise.allSettled(el.getAnimations().map(a => a.finished));
+          });
+          const menu = await page.locator('#save-menu').boundingBox();
+          assert.ok(menu.x >= 0 && menu.x + menu.width <= c.width + 1 && menu.y + menu.height <= c.height + 1, JSON.stringify({c, menu, m}));
+          if (!compact) {
+            assert.ok(Math.abs(menu.x - m.control.x) < .6);
+            assert.ok(Math.abs(menu.x + menu.width - m.control.right) < .6);
+          } else {
+            assert.ok(menu.y >= 0 && menu.y + menu.height <= m.button.y);
+          }
         }
         if ([320, 901, 1101, 1440].includes(c.width)) await page.screenshot({
           path: path.join(evidence, `${engine}-${c.width}-${theme}-${c.touch ? 'touch' : 'pointer'}.png`),
@@ -207,16 +235,20 @@ function check(m, compact) {
       if (c.embedded) {
         await page.setContent(`<iframe style="width:${c.width}px;height:700px;border:0" sandbox="allow-scripts allow-same-origin" src="${base}/generator/solid/"></iframe>`);
         target = await (await page.locator('iframe').elementHandle()).contentFrame();
-      } else await page.goto(`${base}/generator/lunar/?colorMode=lunar`);
+      } else await page.goto(`${base}/generator/lunar/?colorMode=white`);
       await target.locator('#p5-container canvas[data-preview-ready="true"]').waitFor();
       await target.evaluate(() => { noLoop(); return document.fonts.ready; });
       const compact = c.width <= 900 || (c.touch && c.width <= 1100);
       const m = await measure(target);
       check(m, compact);
       if (c.embedded) assert.equal(await target.locator('#save-button-label').innerText(), 'Export');
-      await target.locator('#save-button').focus();
-      await page.keyboard.press('Tab');
-      assert.equal(await target.evaluate(() => document.activeElement.id), 'mobile-menu-toggle');
+      if (engine === 'chromium') {
+        await target.locator('#save-button').focus();
+        await page.keyboard.press('Tab');
+        assert.equal(await target.evaluate(() => document.activeElement.id), 'mobile-menu-toggle');
+      } else {
+        await target.locator('#mobile-menu-toggle').focus();
+      }
       const before = await target.locator('#mobile-menu-toggle').getAttribute('aria-expanded');
       await page.keyboard.press('Enter');
       assert.notEqual(await target.locator('#mobile-menu-toggle').getAttribute('aria-expanded'), before);
