@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-09",
   "reviewer": "OpenAI GPT-6 via Codex, research, implementation, documentation, testing and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "18c65ef2832d8aadcff0a9ce3b81f6ae2b85ad520c16bf7a918339975b9ce778",
+  "changeFingerprint": "03748e9193a1cb0aa748b9b4fd2d5bf504399bf9788ac7106fd715c8fe5d642d",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "The supplied dark Brand Hub menu screenshot sets the hover reference. The launcher link changes from approved gray to white on dark canvas themes with hover capability and retains its visible keyboard focus outline. The launcher keeps native activation for pointer clicks and taps. Drag suppression, named hover labels and the keyboard details link remain available. The title stays hidden during scrolling and is resolved from the settled bar under the current hover point. The same behavior applies after native wheel momentum and after mouse drag.",
+      "rationale": "Mouse hover underlines the Back to launcher label. The arrow, theme ink and existing keyboard focus outline retain their appearance. The launcher keeps native activation for pointer clicks and taps. Drag suppression, named hover labels and the keyboard details link remain available. The title stays hidden during scrolling and is resolved from the settled bar under the current hover point. The same behavior applies after native wheel momentum and after mouse drag. The launchers use a 420 ms fade for each bar on initial load, with the same stagger, motion hold and access to the gallery for reduced-motion users.",
       "sources": [
         "design-principles",
         "color",
@@ -93,17 +93,17 @@
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Reproduced the first-tap title overlay on both launcher routes in Chromium and WebKit. Both then opened the exact sample editor URL on one tap with an emulated iPhone 13. Both passed the launcher drag smoke covering desktop click, hover, trackpad, reduced motion, keyboard details, and navigation history. Chromium also dispatched native touch swipes, vertical cancellation and inertia. Both passed seven editor header cases covering white on hover on dark themes, no underline, visible focus, compact layout and Back navigation. The dark hover screenshot is attached. First-tap entry also passed on both routes in 844 × 390 touch landscape with normal launcher motion enabled. After integrating the Runway label update (#276), both engines verified that consecutive horizontal wheel events keep the title hidden, the settled tile reopens the correct named link without pointer movement, and moving the pointer out leaves it closed. The browser drag smoke also checks title restoration on a reduced-motion release, with separate touch entry checks on both routes."
+      "evidence": "Reproduced the first-tap title overlay on both launcher routes in Chromium and WebKit. Both then opened the exact sample editor URL on one tap with an emulated iPhone 13. Both passed the launcher drag smoke covering desktop click, hover, trackpad, reduced motion, keyboard details, and navigation history. Chromium also dispatched native touch swipes, vertical cancellation and inertia. Both passed seven editor header cases covering a label-only hover underline, unchanged hover color, visible focus, compact layout and Back navigation. The dark hover screenshot is attached. First-tap entry also passed on both routes in 844 × 390 touch landscape with normal launcher motion enabled. After integrating the Runway label update (#276), both engines verified that consecutive horizontal wheel events keep the title hidden, the settled tile reopens the correct named link without pointer movement, and moving the pointer out leaves it closed. The browser drag smoke also checks title restoration on a reduced-motion release, with separate touch entry checks on both routes. Chromium and WebKit each passed 13 entrance cases, including cold and warm loads at 390 and 1440 px, the alternate launcher, reduced motion, early interaction, history return, slow readiness and the editor entrance. The rendered first-load sequence is 1,070 ms, with individual fades of 420 ms."
     },
     {
       "name": "preview-export-parity",
       "result": "not-applicable",
-      "evidence": "Both launcher routes loaded the selected editor URL and rendered its preview canvas. The change uses the existing sample links and introduces no changes to preview or export geometry, capture, or encoding."
+      "evidence": "Both launcher routes loaded the selected editor URL and rendered its preview canvas. The change uses the existing sample links and introduces no changes to preview or export geometry, capture, or encoding. The longer fade affects only opacity and the launcher entrance clock, independently of sample geometry and the editor export clock."
     },
     {
       "name": "owner-acceptance",
       "result": "pending",
-      "evidence": "The owner supplied the hover reference and requested direct mobile entry and title restoration after a swipe. Acceptance of the updated preview is pending."
+      "evidence": "The owner asked for direct mobile entry, title restoration after swiping, the earlier hover underline, and a longer first-load fade. Acceptance of the updated preview is pending."
     }
   ]
 }

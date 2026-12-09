@@ -4013,8 +4013,9 @@ body:is(.theme-white-on-red, .theme-gray-on-red) .header_launcher-link {
 }
 
 @media (hover: hover) {
-  body:is(.theme-white, .theme-gray-on-black, .theme-lunar) .header_launcher-link:hover {
-    color: var(--rpi-white);
+  .header_launcher-link:hover .header_launcher-label {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
 }
 

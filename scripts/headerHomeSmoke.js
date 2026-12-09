@@ -34,11 +34,8 @@ const evidence = process.env.RPI_HEADER_EVIDENCE || '/tmp/bar-header-home-eviden
    await launcher.hover();
    assert.equal(await underline('#brand-title'), 'none');
    assert.equal(await underline(arrow), 'none');
-   assert.equal(await underline(label), 'none');
-   const darkSurface = theme === 'white' || theme === 'lunar';
-   const hoverColor = width >= 900 && darkSurface ? 'rgb(255, 255, 255)' : measure.color;
-   if (darkSurface) assert.equal(measure.color, 'rgb(185, 204, 216)');
-   assert.equal(await launcher.evaluate(element => getComputedStyle(element).color), hoverColor);
+   assert.equal(await underline(label), width >= 900 ? 'underline' : 'none');
+   assert.equal(await launcher.evaluate(element => getComputedStyle(element).color), measure.color);
    if (width < 900) assert.equal(await page.locator(label).isVisible(), false);
    await page.screenshot({path:`${evidence}/${engine}-${width}-${theme}.png`,scale:'css'});
    if(width<900) await page.locator('#mobile-menu-toggle').click();

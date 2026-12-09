@@ -48,13 +48,13 @@ async function verifyStagger(page) {
     return first > third && third > second && second >= fourth && second < 1;
   });
   assert.ok(revealed.length, 'nearby samples brighten in interleaved order');
-  assert.ok(samples.some(s => s.hold && s.bars[0] === 1 && s.bars[1] === 0),
-    'the first group finishes while a later group is still completely hidden');
+  assert.ok(samples.some(s => s.hold && s.bars[0] > 0 && s.bars[0] < 1 && s.bars[2] > 0 && s.bars[1] === 0),
+    'the first group is still fading as the next group begins and a later group remains hidden');
   assert.ok(revealed.every(s => s.active && s.hold && s.opacity === 1), 'lanes stay still as samples brighten');
   revealed.forEach(s => assert.deepEqual(s.tracks, revealed[0].tracks));
   const plane = page.locator('[data-entrance-plane]');
   assert.equal(await plane.getAttribute('data-entry-mode'), 'stagger');
-  assert.ok(Number(await plane.getAttribute('data-entry-duration')) <= 870);
+  assert.equal(Number(await plane.getAttribute('data-entry-duration')), 1070);
   assert.equal(await plane.evaluate(e => getComputedStyle(e).maskImage), 'none');
   assert.equal(await plane.locator('[data-entrance-bar="active"]').count(), 0);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
