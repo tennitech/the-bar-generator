@@ -170,10 +170,10 @@ in SVG. The export filename includes the background's hex value.
 | Composition | Opaque SVG viewBox | Smaller PNG/JPG/GIF |
 | --- | --- | --- |
 | Bar + RPI | `-55.74425 -55.74425 361.4885 261.977` | 1446 × 1048 |
-| Bar only | `-9 123.4885 268 36` | 1072 × 144 |
+| Bar only | `-55.74425 76.74425 361.4885 129.4885` | 1446 × 518 |
 
-These are half the official letter height and half the official bar height,
-respectively, using the generator's reference geometry. Clear-space minima
+Both compositions use half the official letter height on every edge, measured
+in the generator’s reference geometry. Clear-space minima
 still apply when placing a complete logo in digital or print layouts. The
 opaque GIF uses the selected theme colors as its two palette entries and
 retains the same frame geometry and timing. PNG, JPG and GIF share one Size
@@ -181,3 +181,12 @@ control. Smaller file, Medium and High resolution use artwork widths of 1000, 16
 When the selected dimensions exceed the encoder's two-frame memory budget,
 the GIF action is dashed and asks for a smaller selection. Long full-logo
 Ring loops also ask for Smaller file. SVG keeps its own scalable viewport.
+
+## December 9 export menu
+
+The opening view shows the current PNG composition, background and dimensions.
+Export settings opens composition and size choices. More formats opens SVG,
+JPG and eligible GIF actions, with the reason shown for unavailable actions.
+The native disclosures share a group so the expanded sections fit in one menu
+on compact screens. Their controls use the same frozen export snapshot as the
+two PNG actions.

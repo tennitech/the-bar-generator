@@ -1,5 +1,5 @@
 (async function bootstrapGeneratorRoute() {
-  const sourcePath = window.__RPI_GENERATOR_PAGE_SOURCE__ || 'generator/index.html?v=20261209-single-randomize-die';
+  const sourcePath = window.__RPI_GENERATOR_PAGE_SOURCE__ || 'generator/index.html?v=20261209-embed-note-removal';
   const descriptionTag = document.querySelector('meta[name="description"]');
 
   function loadScript(src) {
@@ -35,7 +35,8 @@
       return;
     }
 
-    const response = await fetch(sourcePath);
+    // Routed pages load current scripts and styles from the shared shell.
+    const response = await fetch(sourcePath, { cache: 'no-cache' });
     if (!response.ok) {
       throw new Error(`Failed to load generator shell: ${response.status}`);
     }

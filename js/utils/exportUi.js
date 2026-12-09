@@ -52,7 +52,7 @@
       if (option) option.checked = size() === value;
     }
     if (byId('export-settings')) byId('export-settings').hidden = credits;
-    if (byId('export-host-note')) byId('export-host-note').hidden = credits || !root.embedSupport?.isEmbedded();
+    if (byId('export-more-formats')) byId('export-more-formats').hidden = credits;
     let gifBlocker = '';
     if (!credits && root.RPI_LOGO_GEOMETRY && root.logoExportOptions) {
       const geometry = root.RPI_LOGO_GEOMETRY;
@@ -71,6 +71,9 @@
         diagram.style.color = themed && scheme ? scheme.fg : '';
       }
       const dimensions = root.logoExportOptions.dimensions(size(), geometry, composition(), 'png', themed);
+      const compositionLabel = root.logoExportOptions.compositionLabel(composition());
+      text('export-current', `${compositionLabel} · ${themed ? 'Theme background' : 'Transparent'}`);
+      text('export-current-size', pixelSize(dimensions));
 
       for (const format of ['png', 'jpg', 'svg', 'gif']) {
         const button = byId(format === 'gif' ? 'save-loop-gif' : `save-${format}`);
@@ -98,7 +101,7 @@
         const unavailable = format === 'gif' && gifBlocker;
         const detail = unavailable || description;
         const pixels = format === 'svg' || unavailable ? '' : `, ${pixelSize(dimensions)}`;
-        button.querySelector('.option-label').textContent = format.toUpperCase();
+        button.querySelector('.option-label').textContent = label;
         button.querySelector('.option-desc').textContent = detail;
         button.setAttribute('aria-label', `${label}: ${root.logoExportOptions.compositionLabel(composition())}, ${detail}${pixels}`);
       }
@@ -204,7 +207,7 @@
     const contextChanged = job.context !== contextKey();
     active = null;
     controls().forEach(control => { control.disabled = false; });
-    sync(Boolean(byId('clipboard-actions')?.hidden));
+    sync(creditsContext);
     byId('save-button')?.removeAttribute('aria-busy');
     if (contextChanged) {
       resetResult();
@@ -240,7 +243,11 @@
     if (focusWasInMenu) {
       if (outcome === 'error') {
         const retry = byId(job.triggerId || (job.format === 'gif' ? 'save-loop-gif' : `save-${job.format}`));
-        if (retry && !retry.disabled) retry.focus();
+        if (retry && !retry.disabled) {
+          const section = retry.closest?.('details');
+          if (section) section.open = true;
+          retry.focus();
+        }
         else byId('save-button')?.focus();
       } else {
         const status = byId('export-message'); status.tabIndex = -1; status.focus({ preventScroll: true });
@@ -299,19 +306,19 @@
       active.controller.abort();
     });
     const dismiss = event => {
-      if (event.key !== 'Escape') return;
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
       const note = byId('export-blocked-note');
       if (note && !note.hidden) {
         event.preventDefault(); event.stopPropagation(); hideBlockedNote();
         return;
       }
-      if (byId('save-menu')?.classList.contains('hidden')) return;
+      const menu = byId('save-menu');
+      if (!menu || menu.classList.contains('hidden')) return;
       event.preventDefault(); event.stopPropagation();
       if (typeof hideSaveMenu === 'function') hideSaveMenu();
       byId('save-button')?.focus();
     };
-    byId('save-menu')?.addEventListener('keydown', dismiss);
-    byId('save-button')?.addEventListener('keydown', dismiss);
+    document.addEventListener('keydown', dismiss);
     sync(false);
   }
   root.logoExportUI = { size, composition, includeBackground, sync, explainBlocked, begin, describe, report, message, ready, finish, isBusy: () => !!active };

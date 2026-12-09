@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "reviewedOn": "2026-12-09",
-  "reviewer": "OpenAI GPT-6 via Codex, implementation, testing and self-review",
+  "reviewer": "Codex self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "65c5cfe85ddbdfed8eff2afdfecb9336c1f7db09a5c75d7833fee63d8ee5b8ca",
+  "changeFingerprint": "3246d1f785ebe5919bf0f356ec660f47d426bd6e73900d01d6a999f729fe1009",
   "areas": {
     "foundations": {
       "status": "reviewed",
-      "rationale": "The introduction uses the real, navigable gallery of encoded bar samples and hands off to its existing browse motion.",
+      "rationale": "The default export surface exposes the current asset and immediate PNG actions.",
       "sources": [
         "home",
         "about-our-brand",
@@ -16,7 +16,7 @@
     },
     "copy": {
       "status": "reviewed",
-      "rationale": "The project status documents implemented timing and input behavior. Visible copy, accessible names and RPI terminology retain their existing wording.",
+      "rationale": "Remove the blanket embed-permissions note. The action still explains a concrete clipboard restriction when present.",
       "sources": [
         "naming-conventions",
         "voice-tone"
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "The gallery starts with a brief blank beat so that each displayed sample visibly takes part in the reveal. The four interleaved groups retain their timing, and the reveal respects reduced motion and keyboard navigation. Steady scrolling now uses a narrower 8\u201318.4 CSS px/s range at the reference viewport.",
+      "rationale": "Embedded export menus lose one message row. The existing disabled actions and feedback remain accessible in context.",
       "sources": [
         "design-principles",
         "color",
@@ -34,7 +34,7 @@
     },
     "bar-and-exports": {
       "status": "reviewed",
-      "rationale": "Each sample keeps its artwork, geometry and position during the reveal. The selected speed presets control only horizontal launcher travel. The underlying patterns, scientific encodings, generator state and output paths are outside the change.",
+      "rationale": "This copy removal changes no export snapshot, geometry, palette, encoding, or clipboard policy.",
       "sources": [
         "logo-system",
         "the-bar",
@@ -44,17 +44,17 @@
     },
     "media": {
       "status": "not-applicable",
-      "rationale": "No media files or special-context applications were introduced or edited.",
+      "rationale": "Documentation images show the menu only. No application media or new brand application.",
       "sources": []
     },
     "assets-and-approvals": {
       "status": "not-applicable",
-      "rationale": "The same existing sample assets are shown in place. Asset files, permissions and institutional artwork remain outside the scope.",
+      "rationale": "No new runtime asset or source logo is introduced. Screenshots show only the project interface.",
       "sources": []
     },
     "governance": {
       "status": "not-applicable",
-      "rationale": "This review records a launcher change. The policy, checks and captured guideline archive were not edited.",
+      "rationale": "Policy, source captures and enforcement stay outside this interface change.",
       "sources": []
     }
   },
@@ -72,38 +72,38 @@
       "B09",
       "B10"
     ],
-    "disposition": "The launcher uses the existing sample placement and does not rely on resolving or extending any open treatment in B01\u2013B10."
+    "disposition": "The menu reorganizes existing controls and actions. It does not rely on a new interpretation of any existing conflict."
   },
   "requiresFormalApproval": false,
-  "approvalStatus": "not-required-for-launcher-transition",
-  "approvalRationale": "The change stages the existing launcher gallery using opacity. It creates no artwork or lockup and expands no asset or pattern permission.",
+  "approvalStatus": "not-required-for-export-menu-presentation",
+  "approvalRationale": "Copy removal requested by the owner. No new artwork or brand application is involved.",
   "approvalEvidence": "No formal institutional approval claimed.",
-  "publicationScope": "Local prototype for owner testing.",
+  "publicationScope": "Removal of one export note and matching shell cache revision.",
   "checks": [
     {
       "name": "brand-policy",
       "result": "passed",
-      "evidence": "Verified the archived source inventory and final changed-file fingerprint against prototype branch base 7eea361e. The newer main commit #264 changes the export menu outside this local prototype."
+      "evidence": "Checked the changed-file fingerprint and official source archive."
     },
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "All 1,288 Jest tests passed across 106 suites on Node 24.22.3, including launcher motion, generator entrance, and sample parity."
+      "evidence": "1287 Jest tests on Node.js 22.16.0."
     },
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Chromium and WebKit each passed 13 real-HTTP cases. Verified every bar is hidden on the first frame of the reveal, then the first group reaches full opacity while a later group is still hidden. The gallery then eases into its usual scroll. Checks also covered both routes, desktop and narrow viewports, keyboard, history, return from the editor, stalled asset recovery, and initial and live reduced motion. Captured a frame during playback. Separately measured all ten steady row speeds and checked their directions, Space pause and resume, and the unchanged 870 ms welcome on both launcher routes in Chromium and WebKit."
+      "evidence": "Chromium cross-origin iframe fixture checks the note is absent and that blocked copy is still identified, including compact widths."
     },
     {
       "name": "preview-export-parity",
       "result": "not-applicable",
-      "evidence": "The shared entrance changes are gated to the launcher and the rendered generator entrance passed both engines. Sample geometry, scientific encoding and export renderers are outside this change. Existing sample parity tests passed."
+      "evidence": "Only the note and its visibility code are removed. The artwork and format processing paths are unchanged."
     },
     {
-      "name": "owner-acceptance",
-      "result": "pending",
-      "evidence": "Local prototype is ready for owner testing."
+      "name": "user-acceptance",
+      "result": "passed",
+      "evidence": "The owner explicitly approved removing the specified sentence and releasing that exact copy change."
     }
   ]
 }

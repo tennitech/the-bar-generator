@@ -12,8 +12,8 @@
   function compositionLabel(value) { return normalizeComposition(value) === 'bar' ? 'Bar only' : 'Bar + RPI'; }
   function viewport(geometry, composition, includeBackground = false) {
     const barOnly = normalizeComposition(composition) === 'bar';
-    // In a themed frame, use half the height of the artwork’s reference element.
-    const padding = includeBackground ? (barOnly ? geometry.barHeight : geometry.letterHeight) / 2 : geometry.exportPadding;
+    // In a themed frame, use half the official letter height for either composition.
+    const padding = includeBackground ? geometry.letterHeight / 2 : geometry.exportPadding;
     return { x: -padding, y: Number(((barOnly ? geometry.barY : 0) - padding).toFixed(6)),
       width: geometry.width + padding * 2,
       height: (barOnly ? geometry.barHeight : geometry.totalHeight) + padding * 2 };

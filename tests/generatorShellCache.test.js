@@ -26,8 +26,8 @@ test('a warm routed page fetches the new shell and loads its current runtime hel
   const html = read('generator/waveform/index.html');
   const bootstrap = read('js/generatorBootstrap.js');
   const currentShell = read('generator/index.html');
-  // Real stale URL/response observed in the deployed browser after PR #144.
-  const oldURL = 'generator/index.html?v=20261110-waveform-scope';
+  // Shell URL served from cache after the export menu release.
+  const oldURL = 'generator/index.html?v=20261209-single-randomize-die';
   const oldShell = currentShell.replace(/transparentGif\.js\?v=[\w-]+/, 'transparentGif.js?v=20261110-gif-30fps')
     .replace(/js\/ui\.js\?v=[\w-]+/, 'js/ui.js?v=20261104-scroll-cue-minimum')
     .replace(/js\/main\.js\?v=[\w-]+/, 'js/main.js?v=20261110-waveform-scope');
@@ -39,7 +39,7 @@ test('a warm routed page fetches the new shell and loads its current runtime hel
   const document = { querySelector: () => null, createElement: () => ({}),
     body: { append(script) { loaded.push(script.src); script.onload(); }, replaceChildren() {} } };
   const context = vm.createContext({ window, document, console,
-    fetch: async url => { requested.push(url); return { ok: true, text: async () => url === oldURL ? oldShell : currentShell }; },
+    fetch: async (url, options) => { requested.push({ url, options }); return { ok: true, text: async () => url === oldURL ? oldShell : currentShell }; },
     DOMParser: class { parseFromString(source) {
       const bodyScripts = scriptNodes(source.slice(source.indexOf('<body')));
       return { title: 'Generator', querySelector: () => null, querySelectorAll: () => scriptNodes(source),
@@ -48,8 +48,8 @@ test('a warm routed page fetches the new shell and loads its current runtime hel
   const routeSettings = html.match(/<script>\s*(window\.__RPI_GENERATOR_ROUTE_STYLE__[\s\S]*?)<\/script>/)[1];
   vm.runInContext(routeSettings, context);
   await vm.runInContext(bootstrap, context);
-  expect(requested).toEqual([shellURL(bootstrap)]);
-  expect(requested[0]).not.toBe(oldURL);
+  expect(requested).toEqual([{ url: shellURL(bootstrap), options: { cache: 'no-cache' } }]);
+  expect(requested[0].url).not.toBe(oldURL);
   expect(loaded).toContain(currentShell.match(/js\/utils\/transparentGif\.js\?v=[\w-]+/)[0]);
   expect(loaded).not.toContain('js/utils/transparentGif.js?v=20261110-gif-30fps');
   for (const file of ['ui', 'main']) {
