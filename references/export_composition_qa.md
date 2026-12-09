@@ -190,3 +190,11 @@ JPG and eligible GIF actions, with the reason shown for unavailable actions.
 The native disclosures share a group so the expanded sections fit in one menu
 on compact screens. Their controls use the same frozen export snapshot as the
 two PNG actions.
+
+## Settings-first export menu
+
+The controls follow the file setup order: composition, background, size, then
+download or copy. A single dimensions line covers the available raster formats.
+The file actions are always visible when applicable to the style, including
+disabled actions with recovery text. The frozen snapshot and format support
+rules stay the same.

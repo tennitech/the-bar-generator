@@ -15,7 +15,7 @@
   <link rel="preload" href="assets/fonts/RPIGeist-Medium.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/RPIGeist-Bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/RPIGeistMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link href="css/style.css?v=20261209-mission-control-rpi-red" rel="stylesheet" type="text/css" />
+  <link href="css/style.css?v=20261209-export-selection-states" rel="stylesheet" type="text/css" />
   <link href="css/editor-accessibility.css?v=20261111-color-help-gap" rel="stylesheet" type="text/css">
   <script src="js/utils/editorAccessibility.js?v=20261110-larger-controls-release"></script>
   <link href="css/page-entrance.css?v=20261104-letter-resolve" rel="stylesheet" type="text/css">
@@ -119,11 +119,63 @@
         </button>
         <p id="export-blocked-note" class="export_blocked-note" role="tooltip" hidden></p>
         <div id="save-menu" class="save-menu export_menu hidden" role="dialog" aria-label="Export asset">
-          <div class="export_quick">
-            <div class="export_current">
-              <p id="export-current">Bar + RPI · Transparent</p>
-              <p id="export-current-size">4752 × 3121 px</p>
+          <div id="export-settings" class="export_settings">
+            <fieldset class="export_composition">
+              <legend class="export_size-label">Composition</legend>
+              <div class="export_composition-options">
+                <label class="export_composition-option export_choice">
+                  <input id="export-composition-logo" type="radio" name="export-composition" value="logo" checked>
+                  <span class="export_composition-art" aria-hidden="true">
+                    <svg id="export-composition-preview-logo" xmlns="http://www.w3.org/2000/svg" focusable="false"></svg>
+                  </span>
+                  <span class="export_composition-title export_choice-label"><span class="export_choice-text">Bar + RPI</span><span class="export_choice-reserve" aria-hidden="true">Bar + RPI</span></span>
+                </label>
+                <label class="export_composition-option export_choice">
+                  <input id="export-composition-bar" type="radio" name="export-composition" value="bar">
+                  <span class="export_composition-art" aria-hidden="true">
+                    <svg id="export-composition-preview-bar" xmlns="http://www.w3.org/2000/svg" focusable="false"></svg>
+                  </span>
+                  <span class="export_composition-title export_choice-label"><span class="export_choice-text">Bar only</span><span class="export_choice-reserve" aria-hidden="true">Bar only</span></span>
+                </label>
+              </div>
+            </fieldset>
+            <fieldset class="export_background">
+              <legend class="export_size-label">Background</legend>
+              <div class="export_pair">
+                <label class="export_background-option export_choice">
+                  <input id="export-background-transparent" type="radio" name="export-background" checked>
+                  <span class="export_choice-label"><span class="export_choice-text">Transparent</span><span class="export_choice-reserve" aria-hidden="true">Transparent</span></span>
+                </label>
+                <label class="export_background-option export_choice">
+                  <input id="export-include-background" type="radio" name="export-background">
+                  <span class="export_choice-label"><span class="export_choice-text">Theme color</span><span class="export_choice-reserve" aria-hidden="true">Theme color</span></span>
+                </label>
+              </div>
+            </fieldset>
+            <span id="export-size-label" class="export_size-label">Size</span>
+            <select id="export-size-select" hidden aria-hidden="true" tabindex="-1">
+              <option value="large" selected>High resolution</option>
+              <option value="medium">Medium</option>
+              <option value="standard">Smaller file</option>
+            </select>
+            <div class="export_size-options" role="radiogroup" aria-labelledby="export-size-label" aria-describedby="export-dimensions export-size-note">
+              <label class="export_size-option export_choice">
+                <input id="export-size-large" type="radio" name="export-size" value="large" checked>
+                <span class="export_size-copy"><span class="export_choice-label"><span class="export_choice-text">High resolution</span><span class="export_choice-reserve" aria-hidden="true">High resolution</span></span></span>
+              </label>
+              <label class="export_size-option export_choice">
+                <input id="export-size-medium" type="radio" name="export-size" value="medium">
+                <span class="export_size-copy"><span class="export_choice-label"><span class="export_choice-text">Medium</span><span class="export_choice-reserve" aria-hidden="true">Medium</span></span></span>
+              </label>
+              <label class="export_size-option export_choice">
+                <input id="export-size-standard" type="radio" name="export-size" value="standard">
+                <span class="export_size-copy"><span class="export_choice-label"><span class="export_choice-text">Smaller file</span><span class="export_choice-reserve" aria-hidden="true">Smaller file</span></span></span>
+              </label>
             </div>
+            <p id="export-dimensions" class="export_dimensions">PNG · 4752 × 3121 px</p>
+            <p id="export-size-note" class="export_note">Dimensions include clear space.</p>
+          </div>
+          <div class="export_actions" role="group" aria-label="Download or copy">
             <div class="export_pair">
               <button id="save-png" class="save-option" type="button"><svg class="export_action-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                 <span class="option-label">Download PNG</span>
@@ -131,67 +183,14 @@
               </button>
               <button id="copy-png" class="save-option" type="button"><svg class="export_action-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span class="option-label">Copy PNG</span><span class="option-desc">Transparent image</span></button>
             </div>
-          </div>
-          <details id="export-settings" class="export_disclosure" name="export-section">
-            <summary class="export_disclosure-heading">Export settings</summary>
-            <div class="export_settings">
-              <fieldset class="export_composition">
-                <legend class="export_size-label">Export composition</legend>
-                <div class="export_composition-options">
-                  <label class="export_composition-option export_choice">
-                    <input id="export-composition-logo" type="radio" name="export-composition" value="logo" checked>
-                    <span class="export_composition-art" aria-hidden="true">
-                      <svg id="export-composition-preview-logo" xmlns="http://www.w3.org/2000/svg" focusable="false"></svg>
-                    </span>
-                    <span class="export_composition-title export_choice-label"><span class="export_choice-text">Bar + RPI</span><span class="export_choice-reserve" aria-hidden="true">Bar + RPI</span></span>
-                  </label>
-                  <label class="export_composition-option export_choice">
-                    <input id="export-composition-bar" type="radio" name="export-composition" value="bar">
-                    <span class="export_composition-art" aria-hidden="true">
-                      <svg id="export-composition-preview-bar" xmlns="http://www.w3.org/2000/svg" focusable="false"></svg>
-                    </span>
-                    <span class="export_composition-title export_choice-label"><span class="export_choice-text">Bar only</span><span class="export_choice-reserve" aria-hidden="true">Bar only</span></span>
-                  </label>
-                </div>
-              </fieldset>
-              <label class="export_background">
-                <input id="export-include-background" type="checkbox">
-                <span>Include theme background</span>
-              </label>
-              <span id="export-size-label" class="export_size-label">Size</span>
-              <select id="export-size-select" hidden aria-hidden="true" tabindex="-1">
-                <option value="large" selected>High resolution</option>
-                <option value="medium">Medium</option>
-                <option value="standard">Smaller file</option>
-              </select>
-              <div class="export_size-options" role="radiogroup" aria-labelledby="export-size-label" aria-describedby="export-dimensions export-size-note">
-                <label class="export_size-option export_choice">
-                  <input id="export-size-large" type="radio" name="export-size" value="large" checked>
-                  <span class="export_size-copy"><span class="export_choice-label"><span class="export_choice-text">High resolution</span><span class="export_choice-reserve" aria-hidden="true">High resolution</span></span></span>
-                </label>
-                <label class="export_size-option export_choice">
-                  <input id="export-size-medium" type="radio" name="export-size" value="medium">
-                  <span class="export_size-copy"><span class="export_choice-label"><span class="export_choice-text">Medium</span><span class="export_choice-reserve" aria-hidden="true">Medium</span></span></span>
-                </label>
-                <label class="export_size-option export_choice">
-                  <input id="export-size-standard" type="radio" name="export-size" value="standard">
-                  <span class="export_size-copy"><span class="export_choice-label"><span class="export_choice-text">Smaller file</span><span class="export_choice-reserve" aria-hidden="true">Smaller file</span></span></span>
-                </label>
-              </div>
-              <p id="export-dimensions" class="export_dimensions">PNG · 4752 × 3121 px</p>
-              <p id="export-size-note" class="export_note">Dimensions include clear space.</p>
+            <div class="export_pair">
+              <button id="save-svg" class="save-option" type="button"><svg class="export_action-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span class="option-label">Download SVG</span>
+                <span class="option-desc">Scalable vector</span>
+              </button>
+              <button id="copy-svg" class="save-option" type="button"><svg class="export_action-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span class="option-label">Copy SVG</span><span class="option-desc">Scalable vector</span></button>
             </div>
-          </details>
-          <details id="export-more-formats" class="export_disclosure" name="export-section">
-            <summary class="export_disclosure-heading">More formats</summary>
-            <div class="export_more-actions">
-              <div class="export_pair">
-                <button id="save-svg" class="save-option" type="button"><svg class="export_action-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                  <span class="option-label">Download SVG</span>
-                  <span class="option-desc">Scalable vector</span>
-                </button>
-                <button id="copy-svg" class="save-option" type="button"><svg class="export_action-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span class="option-label">Copy SVG</span><span class="option-desc">Scalable vector</span></button>
-              </div>
+            <div class="export_pair">
               <button id="save-jpg" class="save-option" type="button" disabled><svg class="export_action-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                 <span class="option-label">Download JPG</span>
                 <span class="option-desc">Requires theme background</span>
@@ -201,7 +200,7 @@
                 <span class="option-desc">Looping animation</span>
               </button>
             </div>
-          </details>
+          </div>
           <p id="export-input-note" class="export_host-note" role="status" hidden></p>
           <div id="export-progress" class="export_progress" hidden>
             <div class="export_status-heading">
@@ -1124,7 +1123,7 @@
   <script src="js/utils/exportOptions.js?v=20261209-current-bar-swatches"></script>
   <script src="js/utils/transparentGif.js?v=20261208-shared-export-size"></script>
   <script src="js/utils/embedSupport.js?v=20261103-save-removal"></script>
-  <script src="js/utils/exportUi.js?v=20261209-mission-control-rpi-red"></script>
+  <script src="js/utils/exportUi.js?v=20261209-export-background-choice"></script>
   <script src="js/utils/barInformation.js?v=20261208-runway-about"></script>
   <script>BarInformation.sync();</script>
   <script src="js/utils/animationPalette.js?v=20261103-save-removal"></script>
