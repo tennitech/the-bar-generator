@@ -3,11 +3,11 @@
   "reviewedOn": "2026-12-09",
   "reviewer": "OpenAI via Codex, research, implementation, testing and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "c2b478495cd43cd36cacd83ffb423e85026cd87f683efcf886168fa02e20aca4",
+  "changeFingerprint": "173d858843069766ef2c801b410422022610b578a02cefd79d257232f4609372",
   "areas": {
     "foundations": {
       "status": "reviewed",
-      "rationale": "The selector gives the existing Union bar a clear organizational home, and both launchers use the same visible name.",
+      "rationale": "The shared Runway label presents the same organizational attribution consistently in the editor and launcher.",
       "sources": [
         "home",
         "about-our-brand",
@@ -16,7 +16,7 @@
     },
     "copy": {
       "status": "reviewed",
-      "rationale": "Naming Conventions explicitly preserves Rensselaer Union as an established name. The picker uses uppercase, and the About heading uses its existing title style. The organizational attribution is retained.",
+      "rationale": "A spaced em dash separates Runway from the established RPI Flying Club name.",
       "sources": [
         "naming-conventions",
         "voice-tone"
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "The existing Organizations optgroup puts Rensselaer Union first. Other organization names follow alphabetical order. Shared styles, option roles and keyboard interactions apply to the moved row.",
+      "rationale": "The Organizations picker uses the existing typography, colors, focus and selection states. The launcher reads the updated label from the editor.",
       "sources": [
         "design-principles",
         "color",
@@ -34,7 +34,7 @@
     },
     "bar-and-exports": {
       "status": "reviewed",
-      "rationale": "The union style value, route, artwork, geometry and serializers are retained. Launchers read the new label while pulling artwork from the same SVG renderer.",
+      "rationale": "The runway value, route, artwork and export paths are preserved. The two launcher routes generate the same SVG geometry with updated text metadata.",
       "sources": [
         "logo-system",
         "the-bar",
@@ -44,12 +44,12 @@
     },
     "media": {
       "status": "not-applicable",
-      "rationale": "The attached review capture documents the Organizations menu in the existing editor. No new production media or artwork is used.",
+      "rationale": "The cropped review screenshot shows the existing Organizations menu. The product uses no new photography, video or audio.",
       "sources": []
     },
     "assets-and-approvals": {
       "status": "not-applicable",
-      "rationale": "The review capture uses the existing picker text and generated sample geometry. No runtime asset, lockup or official-library submission is part of this change.",
+      "rationale": "This is a label punctuation change. The cropped review screenshot uses the existing UI and generated picker samples. No new mark, lockup, font or library submission is introduced.",
       "sources": []
     },
     "governance": {
@@ -72,38 +72,38 @@
       "B09",
       "B10"
     ],
-    "disposition": "B01–B10 retain their documented scope. This change labels and reorders a previously listed style and makes no new approval or permission claim."
+    "disposition": "B01–B10 retain their documented scope. This change revises punctuation in an existing picker entry and makes no new approval or permission claim."
   },
   "requiresFormalApproval": false,
-  "approvalStatus": "not-required-for-picker-organization",
-  "approvalRationale": "This reorders and renames an existing picker option using the established organization name. It introduces no new mark, club approval request or library submission.",
+  "approvalStatus": "not-required-for-picker-punctuation",
+  "approvalRationale": "The label retains both existing names and uses a spaced em dash. The artwork and its distribution scope are unchanged.",
   "approvalEvidence": "No formal institutional approval claimed.",
-  "publicationScope": "Owner authorized publication to the existing public repository and GitHub Pages on December 9. Scope covers the picker, consistent launcher and About labels, ordering regression coverage and a cropped application screenshot.",
+  "publicationScope": "The owner authorized public release to the existing GitHub repository and GitHub Pages on December 9. The package includes the updated label, launcher cache references, review record and cropped picker screenshot.",
   "checks": [
     {
       "name": "brand-policy",
       "result": "passed",
-      "evidence": "Verified archived source integrity and the changed-file fingerprint with the brand guard."
+      "evidence": "Validated archived source integrity and the final changed-file fingerprint with the brand guard."
     },
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "1,298 Jest tests in 106 suites on Node 22.23.0, including the Organizations ordering and label regression."
+      "evidence": "All 1,298 Jest tests in 106 suites passed on Node 22.23.0."
     },
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Chromium and WebKit at 1440 × 900 and iPhone 13 emulation. Verified direct route, Organizations order, absence from Static, desktop keyboard selection and focus, mobile touch selection, no label clipping and 5.42:1 selected-row text contrast. Both launcher sample routes and the About title use the new name. Inspected the Chromium Organizations capture."
+      "evidence": "Chromium and WebKit verified the label, text fit, desktop keyboard selection, mobile touch selection and 5.42:1 selected text contrast. Both launcher sample routes returned the same label. Inspected the cropped Chromium picker capture."
     },
     {
       "name": "preview-export-parity",
       "result": "not-applicable",
-      "evidence": "The change leaves geometry and export paths intact. The launcher verification rendered the same Union polygon-based SVG sample from both launcher routes."
+      "evidence": "This is a text-only label change. The launcher smoke check rendered the existing Runway SVG under the same style value and route."
     },
     {
       "name": "user-acceptance",
       "result": "passed",
-      "evidence": "On December 9 the owner confirmed the preview at b493f404 after being asked to check that Rensselaer Union appears first in Organizations. The release candidate integrates the current navigation layout from #273 and retains the accepted order and label."
+      "evidence": "On December 9 the owner confirmed the Runway label in the local preview of the picker and launcher source captured by this review fingerprint."
     }
   ]
 }
