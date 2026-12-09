@@ -40,7 +40,8 @@ const evidence = process.env.RPI_EVIDENCE_DIR;
         assert(box.y >= 0 && box.y + box.height <= height + 1);
         assert(await menu.evaluate(el => el.scrollWidth <= el.clientWidth));
       };
-      assert.deepEqual(await actions(), ['Download PNG', 'Copy PNG', 'Download SVG', 'Copy SVG', 'Download JPG', 'Download GIF']);
+      assert.deepEqual(await actions(), ['Download PNG', 'Copy PNG', 'Download SVG', 'Copy SVG', 'Download JPG', 'Download GIF', 'Download all (ZIP)']);
+      assert.equal(await menu.getByText('Dimensions include clear space.', { exact: true }).count(), 0);
       await fit();
       const contrast = await menu.evaluate(menu => {
         const luminance = color => color.match(/[\d.]+/g).slice(0, 3).map(Number)
@@ -53,7 +54,7 @@ const evidence = process.env.RPI_EVIDENCE_DIR;
         return [
           ratio(menu.querySelector('#export-dimensions'), menu),
           ratio(menu.querySelector('legend'), menu),
-          ...['#save-png', '#copy-png'].map(selector => {
+          ...['#save-png', '#copy-png', '#save-all'].map(selector => {
             const button = menu.querySelector(selector);
             return ratio(button.querySelector('.option-label'), button);
           })
@@ -138,6 +139,18 @@ const evidence = process.env.RPI_EVIDENCE_DIR;
         const vector = await fs.readFile(await (await vectorWaiting).path(), 'utf8');
         assert.match(vector, /viewBox="-55\.74425 76\.74425 361\.4885 129\.4885"/);
         await page.waitForFunction(() => !logoExportUI.isBusy());
+        await page.locator('#export-size-standard').check();
+        const bundle = page.getByRole('button', { name: 'Download all (ZIP): PNG, SVG, JPG, GIF' });
+        await bundle.focus();
+        const bundleWaiting = page.waitForEvent('download');
+        await page.keyboard.press('Enter');
+        const archive = await bundleWaiting;
+        assert.match(archive.suggestedFilename(), /bar-only.*bg-d6001c-1446x518\.zip$/);
+        const bytes = await fs.readFile(await archive.path());
+        assert.equal(bytes.readUInt32LE(0), 0x04034b50);
+        assert.equal(bytes.readUInt32LE(bytes.length - 22), 0x06054b50);
+        assert.equal(bytes.readUInt16LE(bytes.length - 12), 4);
+        assert.equal(await page.locator('#export-message').textContent(), 'ZIP download requested.');
       }
       await page.keyboard.press('Escape');
       assert.equal(await menu.isVisible(), false);
@@ -145,6 +158,6 @@ const evidence = process.env.RPI_EVIDENCE_DIR;
       assert.deepEqual(errors, []);
       await page.close();
     }
-    console.log(`PASS ${engine}: settings-first flow, visible controls, contrast, disabled recovery, keyboard, PNG downloads and six viewport bounds`);
+    console.log(`PASS ${engine}: settings-first flow, visible controls, contrast, disabled recovery, keyboard, PNG and ZIP downloads and six viewport bounds`);
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

@@ -122,6 +122,10 @@ Keep the local server running for browser checks. Run the startup and entrance s
 
 Browser checks cover the 21 selectable styles, SVG downloads, a PNG file signature, five viewport sizes, text filtering, reduced motion, 2D fallback, and renderer failure states. They do not establish visual accuracy or full accessibility compliance. Check changed UI, keyboard controls, touch behavior, and exports by hand. Playwright WebKit is not a test of the Safari app.
 
+## Download all
+
+**Download all (ZIP)** packages the available files for the selected composition, background, and size. It includes PNG and SVG, plus JPG with a theme background and GIF when the selected bar and size support it.
+
 ## Clipboard copies
 
 Open **Download Asset** for **Copy SVG** and **Copy PNG**. Copy SVG writes only native `image/svg+xml` vector content. If the browser cannot copy that format, the action reports **SVG copy unavailable** and **Download SVG** remains available. There is no source-text fallback or silent PNG substitution. Copy PNG preserves alpha and uses the selected raster size. Copies capture the current pattern, phase, color, title, and size before asynchronous work. Receiving apps must accept the copied format; browser support alone does not guarantee destination-app paste acceptance.

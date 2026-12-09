@@ -158,7 +158,7 @@
               <option value="medium">Medium</option>
               <option value="standard">Smaller file</option>
             </select>
-            <div class="export_size-options" role="radiogroup" aria-labelledby="export-size-label" aria-describedby="export-dimensions export-size-note">
+            <div class="export_size-options" role="radiogroup" aria-labelledby="export-size-label" aria-describedby="export-dimensions">
               <label class="export_size-option export_choice">
                 <input id="export-size-large" type="radio" name="export-size" value="large" checked>
                 <span class="export_size-copy"><span class="export_choice-label"><span class="export_choice-text">High resolution</span><span class="export_choice-reserve" aria-hidden="true">High resolution</span></span></span>
@@ -173,7 +173,6 @@
               </label>
             </div>
             <p id="export-dimensions" class="export_dimensions">PNG · 4752 × 3121 px</p>
-            <p id="export-size-note" class="export_note">Dimensions include clear space.</p>
           </div>
           <div class="export_actions" role="group" aria-label="Download or copy">
             <div class="export_pair">
@@ -200,6 +199,9 @@
                 <span class="option-desc">Looping animation</span>
               </button>
             </div>
+            <button id="save-all" class="save-option" type="button"><svg class="export_action-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span class="option-label">Download all (ZIP)</span>
+            </button>
           </div>
           <p id="export-input-note" class="export_host-note" role="status" hidden></p>
           <div id="export-progress" class="export_progress" hidden>
@@ -1140,7 +1142,7 @@
   <script src="js/utils/exportOptions.js?v=20261209-current-bar-swatches"></script>
   <script src="js/utils/transparentGif.js?v=20261208-shared-export-size"></script>
   <script src="js/utils/embedSupport.js?v=20261103-save-removal"></script>
-  <script src="js/utils/exportUi.js?v=20261209-export-background-choice"></script>
+  <script src="js/utils/exportUi.js?v=20261209-download-all"></script>
   <script src="js/utils/barInformation.js?v=20261209-union-organization"></script>
   <script>BarInformation.sync();</script>
   <script src="js/utils/animationPalette.js?v=20261103-save-removal"></script>
@@ -1149,7 +1151,7 @@
   <script src="js/utils/inputLimitFeedback.js?v=20261110-input-limit-feedback"></script>
   <script src="js/main.js?v=20261209-compact-controls"></script>
   <script src="js/utils/logoClipboard.js?v=20261209-current-bar-swatches"></script>
-  <script src="js/drawing.js?v=20261209-row-offset-controls"></script>
+  <script src="js/drawing.js?v=20261209-download-all"></script>
   <script>
     window.addEventListener('load', () => {
       if (window.__RPI_LAUNCHER_SAMPLING__) {

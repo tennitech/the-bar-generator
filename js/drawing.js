@@ -1131,40 +1131,65 @@ function startLogoDownload(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+async function renderLogoExport(job, snapshot, format) {
+  if (format === 'svg') return { blob: new Blob([snapshot.svgSource], { type: 'image/svg+xml' }) };
+  if (format === 'png' || format === 'jpg') {
+    return { blob: await createRasterExportBlob(snapshot, job.controller.signal,
+      stage => window.logoExportUI.message(job, stage), format) };
+  }
+  if (!window.loopingGifUtils.isLoopingGifEligibleStyle(snapshot.family)) throw new Error('This pattern does not have a looping GIF.');
+  const plan = window.loopingGifUtils.getLoopingGifFramePlan(snapshot.family, snapshot.values, { barWidth: snapshot.geometry.width });
+  if (snapshot.family === 'wave-quantum' && (plan.periodSeconds > window.transparentGifUtils.RING_MAX_DURATION_SECONDS
+    || plan.frameCount > window.transparentGifUtils.RING_MAX_CAPTURE_FRAMES)) {
+    throw new Error('This exact ring loop exceeds the 120-second GIF limit. Set SPEED to 1× or higher and try again.');
+  }
+  if (!window.transparentGifUtils.fitsFrameBudget(snapshot.dimensions, plan.frameCount)) {
+    throw new Error('Choose Medium or Smaller file to download GIF.');
+  }
+  const renderer = createCapturedGifRenderer(snapshot, plan);
+  try {
+    return await window.transparentGifUtils.encode({ ...snapshot.dimensions, frameCount: plan.frameCount,
+      style: snapshot.family, periodSeconds: plan.periodSeconds, foreground: snapshot.rgb,
+      background: snapshot.background?.slice(1).match(/../g).map(channel => parseInt(channel, 16)), workerScript: LOOP_GIF_WORKER_PATH,
+      renderFrame: renderer.renderFrame, signal: job.controller.signal,
+      onProgress: progress => window.logoExportUI.report(job, progress) });
+  } finally {
+    renderer.release();
+  }
+}
+
 async function runLogoExport(format) {
-  if (!['png', 'jpg', 'svg', 'gif'].includes(format)) return null;
+  if (!['png', 'jpg', 'svg', 'gif', 'all'].includes(format)) return null;
+  const bundle = format === 'all';
+  const formats = bundle ? window.logoExportUI.availableFormats() : [format];
+  if (!formats.length) return null;
   const job = window.logoExportUI.begin(format);
   if (!job) return null;
   const started = performance.now();
-  let renderer;
+  const signal = job.controller.signal;
   try {
-    // Everything used by asynchronous work is captured before yielding to input.
-    const snapshot = captureLogoExportSnapshot({ format });
+    // Stills share the same capture. The GIF captures its live phase and size
+    // before yielding, just as it does when requested by itself.
+    const snapshot = captureLogoExportSnapshot({ format: bundle ? 'png' : format });
+    const gifSnapshot = bundle && formats.includes('gif') ? captureLogoExportSnapshot({ format: 'gif' }) : snapshot;
     window.logoExportUI.describe(job, snapshot);
-    const filename = window.logoExportOptions.filename(snapshot, format);
+    const filename = window.logoExportOptions.filename(snapshot, bundle ? 'zip' : format);
     await new Promise(resolve => setTimeout(resolve, 0));
-    throwIfExportCancelled(job.controller.signal);
-    let blob, metrics = {};
-    if (format === 'svg') blob = new Blob([snapshot.svgSource], { type: 'image/svg+xml' });
-    else if (format === 'png' || format === 'jpg') blob = await createRasterExportBlob(snapshot, job.controller.signal,
-      stage => window.logoExportUI.message(job, stage), format);
-    else {
-      if (!window.loopingGifUtils.isLoopingGifEligibleStyle(snapshot.family)) throw new Error('This pattern does not have a looping GIF.');
-      const plan = window.loopingGifUtils.getLoopingGifFramePlan(snapshot.family, snapshot.values, { barWidth: snapshot.geometry.width });
-      if (snapshot.family === 'wave-quantum' && (plan.periodSeconds > window.transparentGifUtils.RING_MAX_DURATION_SECONDS
-        || plan.frameCount > window.transparentGifUtils.RING_MAX_CAPTURE_FRAMES)) {
-        throw new Error('This exact ring loop exceeds the 120-second GIF limit. Set SPEED to 1× or higher and try again.');
+    throwIfExportCancelled(signal);
+    let blob, metrics;
+    if (bundle) {
+      const files = [];
+      for (const fileFormat of formats) {
+        throwIfExportCancelled(signal);
+        const capture = fileFormat === 'gif' ? gifSnapshot : snapshot;
+        const result = await renderLogoExport(job, capture, fileFormat);
+        files.push({ name: window.logoExportOptions.filename(capture, fileFormat), blob: result.blob });
       }
-      if (!window.transparentGifUtils.fitsFrameBudget(snapshot.dimensions, plan.frameCount)) {
-        throw new Error('Choose Medium or Smaller file to download GIF.');
-      }
-      renderer = createCapturedGifRenderer(snapshot, plan);
-      const result = await window.transparentGifUtils.encode({ ...snapshot.dimensions, frameCount: plan.frameCount,
-        style: snapshot.family, periodSeconds: plan.periodSeconds, foreground: snapshot.rgb,
-        background: snapshot.background?.slice(1).match(/../g).map(channel => parseInt(channel, 16)), workerScript: LOOP_GIF_WORKER_PATH,
-        renderFrame: renderer.renderFrame, signal: job.controller.signal,
-        onProgress: progress => window.logoExportUI.report(job, progress) });
-      blob = result.blob; metrics = result.metrics;
+      window.logoExportUI.message(job, 'Packing ZIP…');
+      const { createExportArchive } = await import('./utils/exportArchive.js?v=20261209-download-all');
+      blob = await createExportArchive(files, signal);
+    } else {
+      ({ blob, metrics } = await renderLogoExport(job, snapshot, format));
     }
     throwIfExportCancelled(job.controller.signal);
     window.logoExportUI.ready(job, blob);
@@ -1172,11 +1197,11 @@ async function runLogoExport(format) {
     startLogoDownload(blob, filename);
     // A synthetic anchor click has no completion signal. Sandboxed hosts can
     // silently deny it, so never claim a verified download from an iframe.
-    const message = `${format.toUpperCase()} download requested.`;
+    const message = `${bundle ? 'ZIP' : format.toUpperCase()} download requested.`;
     window.logoExportUI.finish(job, 'requested', message);
     if (document.getElementById('save-menu')?.classList.contains('hidden')) Toast.show(`${job.sourceLabel ? `${job.sourceLabel} · ` : ''}${message}`, 'info');
-    return { filename, metrics: { ...metrics, bytes: blob.size, width: format === 'svg' ? null : snapshot.dimensions.width,
-      height: format === 'svg' ? null : snapshot.dimensions.height, elapsedMs: performance.now() - started } };
+    return { filename, metrics: { ...metrics, bytes: blob.size, width: bundle || format === 'svg' ? null : snapshot.dimensions.width,
+      height: bundle || format === 'svg' ? null : snapshot.dimensions.height, elapsedMs: performance.now() - started } };
   } catch (error) {
     const cancelled = error.name === 'AbortError' || job.controller.signal.aborted;
     const message = cancelled ? 'Export cancelled.' : `Export failed: ${error.message}`;
@@ -1184,7 +1209,7 @@ async function runLogoExport(format) {
     if (document.getElementById('save-menu')?.classList.contains('hidden')) Toast.show(`${job.sourceLabel ? `${job.sourceLabel} · ` : ''}${message}`, cancelled ? 'info' : 'error');
     if (!cancelled) console.error('Logo export error:', error);
     return null;
-  } finally { if (renderer) renderer.release(); }
+  }
 }
 
 function savePNG() { return runLogoExport('png'); }

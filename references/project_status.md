@@ -1,3 +1,10 @@
+## December 9 bulk export
+
+Download all packages the current export choices as one ZIP. It reuses the
+individual renderers and includes each format the menu enables, preserving
+the SVG viewport, raster dimensions, background, and GIF loop. The dimensions
+line remains visible and the redundant clear-space note is removed.
+
 ## December 9 launcher touch navigation
 
 Tapping a bar on either launcher opens that sample's exact editor link.
