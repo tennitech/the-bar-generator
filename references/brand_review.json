@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-09",
   "reviewer": "Codex self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "d724786a84b760a9ebe10e508b51c8b3b4f4efd346081257d51ce434d118f1d6",
+  "changeFingerprint": "3246d1f785ebe5919bf0f356ec660f47d426bd6e73900d01d6a999f729fe1009",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -16,7 +16,7 @@
     },
     "copy": {
       "status": "reviewed",
-      "rationale": "Short labels distinguish direct actions from the two disclosures. Unavailable format descriptions give recovery guidance.",
+      "rationale": "Remove the blanket embed-permissions note. The action still explains a concrete clipboard restriction when present.",
       "sources": [
         "naming-conventions",
         "voice-tone"
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "Routed pages revalidate the current shared document and pair it with its matching styles. The previously reviewed compact export interface is restored where old shell HTML could persist.",
+      "rationale": "Embedded export menus lose one message row. The existing disabled actions and feedback remain accessible in context.",
       "sources": [
         "design-principles",
         "color",
@@ -34,7 +34,7 @@
     },
     "bar-and-exports": {
       "status": "reviewed",
-      "rationale": "The repair changes shell delivery only. Mark geometry, padding, theme colors, motion and export code are identical to the original release.",
+      "rationale": "This copy removal changes no export snapshot, geometry, palette, encoding, or clipboard policy.",
       "sources": [
         "logo-system",
         "the-bar",
@@ -76,34 +76,34 @@
   },
   "requiresFormalApproval": false,
   "approvalStatus": "not-required-for-export-menu-presentation",
-  "approvalRationale": "Shell delivery repair for the previously accepted export menu. Existing brand approval boundaries continue to apply.",
+  "approvalRationale": "Copy removal requested by the owner. No new artwork or brand application is involved.",
   "approvalEvidence": "No formal institutional approval claimed.",
-  "publicationScope": "Routed generator shell cache repair and compact Circles QA screenshot.",
+  "publicationScope": "Removal of one export note and matching shell cache revision.",
   "checks": [
     {
       "name": "brand-policy",
       "result": "passed",
-      "evidence": "Source inventory and final diff fingerprint verified by brand guard."
+      "evidence": "Checked the changed-file fingerprint and official source archive."
     },
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "All 1287 Jest tests on Node.js 22.16.0."
+      "evidence": "1287 Jest tests on Node.js 22.16.0."
     },
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Chromium at 332 px on Circles with an intercepted stale shell confirmed the old URL was unused and only the two PNG actions were visible. Chromium and WebKit Ticker checks cover compact and wide widths."
+      "evidence": "Chromium cross-origin iframe fixture checks the note is absent and that blocked copy is still identified, including compact widths."
     },
     {
       "name": "preview-export-parity",
-      "result": "passed",
-      "evidence": "Existing theme and half-letter geometry code is unchanged. Ticker browser checks exercised real PNG, JPG and SVG downloads."
+      "result": "not-applicable",
+      "evidence": "Only the note and its visibility code are removed. The artwork and format processing paths are unchanged."
     },
     {
       "name": "user-acceptance",
-      "result": "pending",
-      "evidence": "Prior release approved. The user reported stale layout; the cache repair restores that previously approved menu."
+      "result": "passed",
+      "evidence": "The owner explicitly approved removing the specified sentence and releasing that exact copy change."
     }
   ]
 }

@@ -53,7 +53,6 @@
     }
     if (byId('export-settings')) byId('export-settings').hidden = credits;
     if (byId('export-more-formats')) byId('export-more-formats').hidden = credits;
-    if (byId('export-host-note')) byId('export-host-note').hidden = credits || !root.embedSupport?.isEmbedded();
     let gifBlocker = '';
     if (!credits && root.RPI_LOGO_GEOMETRY && root.logoExportOptions) {
       const geometry = root.RPI_LOGO_GEOMETRY;
