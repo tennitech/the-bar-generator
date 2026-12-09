@@ -1,4 +1,4 @@
-/* Home has one coordinated reveal; generator chrome remains still. */
+/* Home samples come into view individually before the gallery scrolls. */
 html.has-selector-entrance [data-entrance-page="selector"] {
   opacity: 0;
 }
@@ -6,6 +6,20 @@ html.has-selector-entrance.is-selector-entering [data-entrance-page="selector"] 
   opacity: 1;
   transition: opacity var(--selector-entry-duration, 680ms) cubic-bezier(0.22, 1, 0.36, 1);
 }
+html.has-staggered-entrance.is-selector-entering [data-entrance-page="selector"] {
+  transition: none;
+}
+html.has-selector-entrance.is-selector-entering [data-entry-mode="stagger"] [data-entrance-bar] {
+  opacity: 0;
+}
+html.has-selector-entrance.is-selector-entering [data-entry-mode="stagger"] [data-entrance-bar="active"] {
+  animation: selectorBarReveal var(--selector-bar-duration, 220ms) ease-out var(--selector-bar-delay, 0ms) both;
+}
+@keyframes selectorBarReveal {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
 html.has-selector-assets .bar_asset.is-entrance-decoding { opacity: 0; }
 
 html.has-page-entrance [data-entrance-plane]:not(.is-entry-complete) {
@@ -29,6 +43,7 @@ html.has-page-entrance::view-transition-new(page-artwork) {
 @media (prefers-reduced-motion: reduce) {
   html.has-selector-entrance [data-entrance-page="selector"],
   html.has-selector-assets .bar_asset.is-entrance-decoding { opacity: 1; transition: none; }
+  html.has-selector-entrance.is-selector-entering [data-entry-mode="stagger"] [data-entrance-bar] { opacity: 1; animation: none; }
   html.has-page-entrance [data-entrance-plane] { mask-image: none; }
   html.has-page-entrance::view-transition-new(page-artwork) { animation: none; }
 }

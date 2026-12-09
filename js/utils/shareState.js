@@ -313,7 +313,9 @@
         updateNameContext();
         bridge.restore(snapshot.runtime, options);
         for (const field of fields) {
-          if (field.id === 'style-select' || field.id === 'color-mode-select') continue;
+          // The selected sequence and restored phase are already authoritative.
+          // Replaying these UI actions would replace the sequence or reset phase.
+          if (['style-select', 'color-mode-select', 'nucleotide-preset', 'quantum-motion-toggle'].includes(field.id)) continue;
           field.dispatchEvent(new Event(field.type === 'range' || field.type === 'text' ? 'input' : 'change', { bubbles: true }));
         }
         bridge.refresh();

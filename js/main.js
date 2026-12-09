@@ -6,6 +6,7 @@ const REFERENCE_BAR_Y = RPI_LOGO_GEOMETRY.barY;
 const REFERENCE_BAR_HEIGHT = RPI_LOGO_GEOMETRY.barHeight;
 const REFERENCE_TOTAL_HEIGHT = RPI_LOGO_GEOMETRY.totalHeight;
 const LOGO_VERTICAL_OFFSET = -REFERENCE_TOTAL_HEIGHT / 2;
+const launcherSampling = window.__RPI_LAUNCHER_SAMPLING__ === true;
 
 // Global variables
 let styleSelect;
@@ -2030,10 +2031,7 @@ function setupSaveButtonResponsiveLayout() {
 // Helper function to draw bar patterns on graphics buffer
 
 
-function setup() {
-  setupViewportHeightSync();
-
-  // Create canvas that fills the container
+function setupPreviewCanvas() {
   const container = document.getElementById('p5-container');
   const width = container ? container.offsetWidth : windowWidth;
   const height = container ? container.offsetHeight : windowHeight;
@@ -2077,8 +2075,11 @@ function setup() {
       loop();
     });
   }
+}
 
-
+function setup() {
+  setupViewportHeightSync();
+  if (!launcherSampling) setupPreviewCanvas();
 
   // Initialize binary data first
   updateBinaryData("RPI");
@@ -3009,6 +3010,7 @@ function setup() {
 
   setupLunarSplashdownCounter();
   setupShareLinks();
+  if (launcherSampling) return;
   window.randomizeHistory = window.RandomizeHistory?.initialize({
     snapshots: window.barShareController,
     afterRestore: () => { updateUrlParameters(); window.URLState?.flush(); },
@@ -3155,6 +3157,7 @@ function updateMorseData(text) {
 function updateNumericData() {
   numericData = parseNumericString(getNumericSourceValue());
   numericLength = numericData.length;
+  if (launcherSampling) return;
 
   // Create texture for shader
   if (numericTexture) {
@@ -3403,7 +3406,7 @@ function updateStaffTempoDisplay() {
 
 function resetCirclePatternCache() {
   staticCircleData = null;
-  redraw();
+  if (!launcherSampling) redraw();
 }
 
 function getSidebarFocusableElements() {
@@ -3994,6 +3997,47 @@ function buildCurrentBarPatternSVGFragment({
   return clipBarSVG(markup, barStartX, barY, exactBarWidth, barHeight);
 }
 
+// The launcher owns one short-lived editor instance. Its artwork and links
+// follow the same controls, randomizer, and snapshot path as the editor.
+async function captureLauncherSamples(getOptions) {
+  if (!launcherSampling || !window.barShareController) throw new Error('The sample renderer did not initialize.');
+  const choices = getOptions(styleSelect.options, window.GeneratorRoutes.ROUTABLE_STYLE_VALUES);
+  const samples = [];
+  for (const option of choices) {
+    try {
+      samples.push(await captureLauncherSample(option));
+    } catch (error) {
+      console.warn(`Unable to prepare the launcher sample for ${option.value}.`, error);
+    }
+  }
+  return samples;
+}
+
+async function captureLauncherSample(option) {
+  styleSelect.value = option.value;
+  handleStyleChange();
+  if (!option.hasAttribute('data-launcher-fixed')) randomizeStyleParameters(option.value);
+
+  // Freeze the display clocks before capturing a reproducible still.
+  setMotionEnabledForStyle(option.value, false);
+  liveMotionPhase = 0;
+  window.animationTime = 0;
+  if (option.value === 'wave-quantum') window.quantumControls.pause();
+  if (option.value === 'waveform') {
+    await window.waveformScopeController?.ready();
+    if (!window.waveformScopeController?.frame()) throw new Error('Unable to prepare the Waveform sample.');
+  }
+  if (option.value === 'lunar') {
+    await loadExternalScriptOnce('js/utils/lunarBarAsset.js?v=20261103-save-removal');
+  }
+  const svg = buildCurrentBarOnlySVG();
+  if (!/<(?:path|rect|circle|ellipse|line|polyline|polygon)\b/.test(svg)) {
+    throw new Error('The bar renderer returned no artwork.');
+  }
+  return { value: option.value, label: option.textContent.trim(),
+    href: window.barShareController.buildLink(), svg };
+}
+
 function buildCurrentBarOnlySVG() {
   const fgColor = 'currentColor';
   const barWidth = REFERENCE_WIDTH;
@@ -4167,6 +4211,7 @@ function setupHeaderLogoAnimationTrigger() {
 }
 
 function requestUpdate() {
+  if (launcherSampling) return;
   invalidateLunarPreviewFrame();
 
   if (!isMotionEnabledForStyle(getCurrentMotionStyle())) {
@@ -5298,6 +5343,7 @@ function getUrlParameters() {
 }
 
 function updateUrlParameters() {
+  if (launcherSampling) return;
   window.MusicStyle.syncComposer(document, currentStaffNotes, currentNoteDuration);
   window.randomizeHistory?.clear();
   window.ParameterControls.refresh();
@@ -5815,6 +5861,7 @@ function getLunarPreviewFrameKey(responsiveLogoScale) {
 }
 
 function draw() {
+  if (launcherSampling) return;
   const currentTime = getAnimationNowMs();
   const drawingSuspended = document.hidden || document.body.classList.contains('has-logo-animation') || window.PageEntrance?.isHoldingArtwork?.();
   window.quantumControls.tick(currentTime, drawingSuspended);

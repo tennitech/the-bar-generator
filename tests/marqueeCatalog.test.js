@@ -1,21 +1,21 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { entries, samples, selectEntries } = require('../js/utils/marqueeCatalog');
-const { ROUTABLE_STYLE_VALUES, UNAVAILABLE_STYLE_VALUES, UNDER_CONSTRUCTION_STYLE_VALUES } = require('../js/utils/generatorRoutes');
-const shell = fs.readFileSync(path.join(__dirname, '../generator/index.html'), 'utf8');
-const constructionGroup = shell.match(/<optgroup label="Under Construction">([\s\S]*?)<\/optgroup>/)[1];
-const construction = new Set([...constructionGroup.matchAll(/<option\b([^>]*)value="([^"]+)"([^>]*)>/g)]
-  .filter(match => !/\bdisabled\b/.test(match[1] + match[3])).map(match => match[2]));
-const promoted = new Set([...ROUTABLE_STYLE_VALUES].filter(style => !construction.has(style)));
-test('promoted routes have canonical Home entries; accessible studies wait for category approval', () => {
-  expect([...construction].sort()).toEqual(['graph', 'music', 'rabi', 'truss', 'well-modes']);
-  for (const style of construction) expect(ROUTABLE_STYLE_VALUES.has(style)).toBe(true);
-  expect(new Set(entries.map(entry => entry.value))).toEqual(promoted);
-  expect(entries).toHaveLength(promoted.size);
+const { ROUTABLE_STYLE_VALUES } = require('../js/utils/generatorRoutes');
+const { getLauncherOptions } = require('../js/utils/marqueeSamples');
+
+test('launcher membership follows the current editor options and publication group', () => {
+  const option = (value, label = 'Dynamic', disabled = false) => ({ value, disabled, parentElement: { label } });
+  const ruler = option('ruler'), ticker = option('ticker'), graph = option('graph', 'Under Construction');
+  const removed = option('gradient'), disabled = option('grid', 'Static', true);
+  expect(getLauncherOptions([ruler, ticker, graph, removed, disabled], ROUTABLE_STYLE_VALUES)).toEqual([ruler, ticker]);
+  graph.parentElement.label = 'Dynamic';
+  expect(getLauncherOptions([ticker, graph], ROUTABLE_STYLE_VALUES)).toEqual([ticker, graph]);
+});
+
+test('archived samples retain their SVG geometry and unique paths', () => {
   expect(new Set(samples.map(sample => sample.path)).size).toBe(samples.length);
   for (const entry of entries) {
-    expect(UNAVAILABLE_STYLE_VALUES.has(entry.value)).toBe(false);
-    expect(construction.has(entry.value)).toBe(false);
     expect(entry.variants.length).toBeGreaterThanOrEqual(1);
     expect(entry.variants.length).toBeLessThanOrEqual(3);
     expect(entry.variants[0].path).toBe(entry.path);
@@ -36,11 +36,11 @@ test('promoted routes have canonical Home entries; accessible studies wait for c
     expect(artwork.size).toBe(entry.variants.length);
   }
 });
-test('selection chooses one sample per promoted family without adding iterative studies', () => {
+test('archived selection chooses one sample per family', () => {
   for (const random of [() => 0, () => 0.5, () => 0.999999]) {
     const selection = selectEntries(random);
     expect(selection).toHaveLength(entries.length);
-    expect(new Set(selection.map(sample => sample.value))).toEqual(promoted);
+    expect(new Set(selection.map(sample => sample.value))).toEqual(new Set(entries.map(entry => entry.value)));
     expect(new Set(selection.map(sample => sample.path)).size).toBe(entries.length);
     for (const sample of selection) expect(samples).toContain(sample);
   }
@@ -71,11 +71,7 @@ test('Triangle Grid samples contain both diagonal directions, not only a frame',
   }
 });
 
-test('available construction routes remain absent from Home until approved', () => {
-  for (const style of UNDER_CONSTRUCTION_STYLE_VALUES) expect(entries.some(entry => entry.value === style)).toBe(false);
-});
-
-test('scrolling Ruler samples use defined, widely spaced marks with a solid pixel core', () => {
+test('archived scrolling Ruler samples use defined, widely spaced marks with a solid pixel core', () => {
   const ruler = entries.find(entry => entry.value === 'ruler');
   for (const sample of ruler.variants) {
     const query = new URLSearchParams(sample.query);

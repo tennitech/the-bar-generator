@@ -1,5 +1,6 @@
-/* Home arrives as one composition; generator artwork keeps its print reveal. */
+/* Home reveals its bar samples; generator artwork keeps its print reveal. */
 (function (scope) {
+  if (scope.__RPI_LAUNCHER_SAMPLING__) return;
   const root = document.documentElement;
   const motion = scope.matchMedia('(prefers-reduced-motion: reduce)');
   const completed = new WeakSet();
@@ -11,10 +12,14 @@
   // Read in the head, before Home's first paint. This does not rely on body markup
   // that has not been parsed yet, or on View Transition support.
   const selectorPage = document.currentScript?.dataset.entryKind === 'selector';
+  const stagger = selectorPage && document.currentScript.dataset.entryStagger !== undefined;
+  const navigation = performance.getEntriesByType('navigation')[0]?.type;
+  const returning = stagger && navigation !== 'reload'
+    && document.referrer.startsWith(new URL('generator/', document.baseURI).href);
   // The saved Home preference pauses lane travel, not the one-time reveal.
   // Only the device's reduced-motion preference suppresses all entrance motion.
-  let stopped = motion.matches || (!selectorPage && !supported && !scope.AsciiEntrance)
-    || performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+  let stopped = motion.matches || returning || navigation === 'back_forward'
+    || (!selectorPage && !supported && !scope.AsciiEntrance);
   let selectorPending = selectorPage && !stopped;
   let readinessTimer = 0;
 
@@ -32,6 +37,11 @@
     pass.ascii?.cleanup();
     clearTimeout(pass.timer);
     pass.reveal?.removeEventListener('transitionend', pass.onTransitionEnd);
+    pass.lastBar?.removeEventListener('animationend', pass.onAnimationEnd);
+    pass.bars?.forEach(bar => {
+      bar.dataset.entranceBar = '';
+      bar.style.removeProperty('--selector-bar-delay');
+    });
     clearTimeout(readinessTimer);
     pass.plane.classList.add('is-entry-complete');
     pass.styles.forEach(([element, previous]) => { element.style.viewTransitionName = previous; });
@@ -40,7 +50,7 @@
     active = null;
     stopped = true;
     selectorPending = false;
-    root.classList.remove('has-page-entrance', 'has-selector-entrance', 'is-selector-entering', 'has-ascii-entrance');
+    root.classList.remove('has-page-entrance', 'has-selector-entrance', 'is-selector-entering', 'has-staggered-entrance', 'has-ascii-entrance');
   }
   function cancel() {
     stopped = true;
@@ -67,8 +77,16 @@
       cancel();
       return;
     }
-    const repeat = remember('selector');
-    const duration = repeat ? 400 : 580;
+    const repeat = !stagger && remember('selector');
+    const bars = stagger ? Array.from(plane.querySelectorAll('[data-entrance-bar]')).filter(bar => {
+      const { top, right, bottom, left } = bar.getBoundingClientRect();
+      return right > 0 && left < innerWidth && bottom > 0 && top < innerHeight;
+    }) : [];
+    // Interleave nearby samples so the sequence has no travelling front.
+    const blankLead = 140;
+    const delays = [0, 340, 170, 510, 170, 0, 340].map(delay => delay + blankLead);
+    const barDuration = 220;
+    const duration = bars.length ? barDuration + Math.max(...delays.slice(0, bars.length)) : repeat ? 400 : 580;
     const asciiDuration = repeat ? 440 : 640;
     const pass = { plane, kind: 'selector', frame: 0, styles: [], hold: true, timer: 0,
       reveal: document.querySelector('[data-entrance-page="selector"]') };
@@ -80,7 +98,22 @@
     selectorPending = false;
     Object.assign(plane.dataset, { entryKind: 'selector', entryMode: 'fade', entryDuration: String(duration), entryBuffer: '0', entryActive: 'true' });
     root.style.setProperty('--selector-entry-duration', `${duration}ms`);
-    if (scope.AsciiEntrance) {
+    if (bars.length) {
+      plane.dataset.entryMode = 'stagger';
+      root.classList.add('has-staggered-entrance');
+      pass.bars = bars;
+      bars.forEach((bar, index) => {
+        const delay = delays[index % delays.length];
+        bar.dataset.entranceBar = 'active';
+        bar.style.setProperty('--selector-bar-delay', `${delay}ms`);
+        if (delay === duration - barDuration) pass.lastBar = bar;
+      });
+      root.style.setProperty('--selector-bar-duration', `${barDuration}ms`);
+      pass.onAnimationEnd = event => {
+        if (event.target === pass.lastBar && event.animationName === 'selectorBarReveal') finish(pass);
+      };
+      pass.lastBar.addEventListener('animationend', pass.onAnimationEnd);
+    } else if (scope.AsciiEntrance) {
       pass.frame = requestAnimationFrame(() => {
         pass.frame = requestAnimationFrame(() => {
           if (active !== pass) return;
@@ -105,13 +138,12 @@
       return;
     }
     // Two frames commit the concealed state even with memory-cached SVGs/fonts.
-    // The whole composition fades together without a captured page-sized image.
     pass.frame = requestAnimationFrame(() => {
       if (active !== pass) return;
       pass.frame = requestAnimationFrame(() => {
         if (active !== pass) return;
         root.classList.add('is-selector-entering');
-        // Follow the actual painted transition. A deadline still reveals the page
+        // Follow the actual painted reveal. A deadline still reveals the page
         // if a browser drops transition events or styles are unavailable.
         pass.timer = setTimeout(() => finish(pass), duration + 250);
       });
@@ -247,18 +279,22 @@
       }
     });
   }
+  // The launcher sample producer has its own timeout. Once it returns,
+  // bound image decoding independently so it cannot hold the welcome.
+  function waitForSelectorAssets() {
+    clearTimeout(readinessTimer);
+    if (selectorPending) readinessTimer = setTimeout(startSelector, 2200);
+  }
   if (selectorPending) {
     root.classList.add('has-selector-entrance', 'has-selector-assets');
-    // An unavailable asset, font, or later script must never hide navigation
-    // indefinitely. Slow images can fade in individually after this deadline.
-    readinessTimer = setTimeout(startSelector, 2200);
+    waitForSelectorAssets();
   } else if (!stopped && !scope.AsciiEntrance) root.classList.add('has-page-entrance');
   if (!selectorPage) {
     observer = new MutationObserver(prepareCanvas);
     observer.observe(root, { childList: true, subtree: true });
   }
   motion.addEventListener('change', () => { if (motion.matches) cancel(); });
-  // Home uses live layout, not a fixed snapshot; browser chrome/font resize is harmless.
+  // Cancel a running reveal if the viewport changes the row layout.
   scope.addEventListener('resize', () => {
     // A sampled ASCII frame must not outlive its layout. Pending Home assets
     // can still settle naturally before the entrance has actually started.
@@ -278,6 +314,7 @@
     if ((!selectorPage && active) || event.target.id === 'color-mode-select') cancel();
   }, true);
   document.addEventListener('visibilitychange', () => { if (document.hidden) cancel(); });
-  scope.PageEntrance = { revealAsset, revealGenerator: prepareCanvas, cancel, isActive: () => Boolean(selectorPending || active),
+  scope.PageEntrance = { revealAsset, revealGenerator: prepareCanvas, cancel, waitForSelectorAssets,
+    waitForSelectorContent: () => clearTimeout(readinessTimer), isActive: () => Boolean(selectorPending || active),
     isHoldingArtwork: () => Boolean(selectorPending || (active && (active.kind === 'selector' || active.hold))) };
 })(window);

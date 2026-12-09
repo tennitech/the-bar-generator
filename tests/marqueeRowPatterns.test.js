@@ -76,9 +76,13 @@ describe('bounded circular marquee style separation', () => {
     expect(JSON.stringify(samples)).toBe(catalogBefore);
   });
 
-  test.each([[], [{ value: 'solid', path: 'solid' }], [
-    { value: 'ruler', path: 'ruler-1' }, { value: 'ruler', path: 'ruler-2' }
-  ]])('rejects catalogs where a separated circular lane is impossible: %j', (...catalog) => {
-    expect(() => createRowPatterns(catalog)).toThrow(RangeError);
+  test('an empty catalog cannot create rows', () => {
+    expect(() => createRowPatterns([])).toThrow(RangeError);
+  });
+
+  test('a sole available design can still fill the gallery', () => {
+    const rows = createRowPatterns([{ value: 'solid', path: 'solid' }]);
+    expect(rows).toHaveLength(10);
+    expect(rows.every(row => row.length === 1 && row[0] === 'solid')).toBe(true);
   });
 });

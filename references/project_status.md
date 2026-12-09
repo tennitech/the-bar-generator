@@ -1,3 +1,40 @@
+## December 9 generated launcher samples and wider scroll range
+
+Both launcher routes generate a fresh SVG sample for each published editor
+design. The current style selector and routable values supply inventory and
+labels. The editor's Randomize, still renderer and snapshot serializer
+supply artwork and exact editor links. Moving a design into or out of the
+released selector automatically changes the gallery. Circles Gradient
+keeps its canonical appearance under the existing brand-review boundary.
+Fixed artwork keeps its current vector.
+
+One short-lived editor frame prepares the batch without loading p5 or
+creating a canvas. The rows share one SVG image URL per design. Steady scrolling only updates the
+lane transforms. The ten speed presets are shuffled per load and cover
+2.4–20 CSS px/s at the reference viewport. The welcome timing and input
+controls retain their existing paths. See the [launcher handoff](marquee_home_handoff.md).
+The owner approved release of the launcher preview at revision `4641f38b`
+on December 9.
+
+## December 9 slower launcher scrolling
+
+The ten launcher row speeds range from 8 to 18.4 CSS px/s at the
+reference viewport, with a mean of 13.52 CSS px/s. The welcome timing,
+row directions, and drag and pause behavior retain their existing paths.
+
+## December 9 launcher welcome animation
+
+On both launcher routes, the gallery starts blank for 140 ms after the
+artwork is ready. Samples then emerge in place in four interleaved
+groups, starting 170 ms apart. Each sample fades from fully hidden to
+full opacity over 220 ms. The full sequence takes up to 870 ms. Horizontal
+travel holds until the gallery is fully visible, then eases into the
+existing row speeds.
+The Back to launcher link and browser history restore the gallery
+directly. Reloads replay the welcome. Reduced motion shows the still
+gallery as soon as the artwork loads. Input can end the reveal immediately,
+and Space continues to control scrolling.
+
 ## December 9 Mission Control color preview and export availability
 
 Hovering or focusing a color option shows a small snapshot of the selected bar

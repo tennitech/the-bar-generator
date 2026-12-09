@@ -1,3 +1,11 @@
+## Launcher snapshots — December 9, 2026
+
+Launcher samples use the editor's existing parameter randomizers and bar
+renderer. The saved configuration retains the actual circle seed, Ring
+Wavefunction phase and sequence inputs. The launcher displays stills.
+Its lateral travel is a gallery speed in CSS px/s, independent of the
+scientific model and any playback or export clock.
+
 # Bar meaning and source notes
 
 ## Generator header display — December 8, 2026

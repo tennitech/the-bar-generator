@@ -19,8 +19,7 @@ const RELEASE_PROJECTION_SECONDS = 0.28;
 const RELEASE_SPRING_FREQUENCY = 10;
 const RELEASE_SPRING_DAMPING = 0.6;
 const RELEASE_STOP_DISTANCE = 0.5;
-const BASE_SPEEDS = [10, 32, 22, 37, 13, 25, 30, 16, 35, 26];
-const AUTOPLAY_SPEED_FACTOR = 0.8;
+const SCROLL_SPEEDS = [2.4, 4, 5.6, 8, 9.6, 12, 13.6, 16, 17.6, 20];
 const FOCUS_FADE_RATE = 26;
 // CSS-pixel viewport dimensions already incorporate browser/OS display scaling.
 // DPR affects raster sharpness, never the composition's physical size twice.
@@ -60,7 +59,19 @@ function createMarqueeMotionPreference(getStorage, reduced = false) {
 
 const marqueeCatalogApi = typeof module !== 'undefined' && module.exports
   ? require('./utils/marqueeCatalog') : window.MarqueeCatalog;
-const marqueeCatalog = marqueeCatalogApi.entries;
+const marqueeCatalog = marqueeCatalogApi?.entries || [];
+const samplesByPath = new Map(marqueeCatalogApi?.samples.map(sample => [sample.path, sample]));
+let rowPatterns;
+let rowSpeeds;
+
+function shuffle(values) {
+  const result = [...values];
+  for (let index = result.length - 1; index > 0; index--) {
+    const other = Math.floor(Math.random() * (index + 1));
+    [result[index], result[other]] = [result[other], result[index]];
+  }
+  return result;
+}
 // Neighboring lanes use disjoint family palettes, independent of their drifting
 // alignment. Each circular lane has at most seven distinct families, including
 // its repeat seam. Group variants before partitioning so they cannot collide.
@@ -71,8 +82,9 @@ function createRowPatterns(entries) {
     byStyle.get(entry.value).push(entry);
   });
   const families = [...byStyle.values()];
-  if (families.length < 2) {
-    throw new RangeError('Marquee rows need at least two distinct bar styles.');
+  if (!families.length) throw new RangeError('No bar samples are available.');
+  if (families.length === 1) {
+    return Array.from({ length: ROW_COUNT }, () => [families[0][0].path]);
   }
   // Two disjoint circular palettes each need at least two families. A smaller
   // catalog can only guarantee separation within a lane, not between lanes.
@@ -92,14 +104,10 @@ function createRowPatterns(entries) {
     });
   });
 }
-// Choose the small static sample set once. Resize and every animation frame reuse it.
-const selectedMarqueeEntries = marqueeCatalogApi.selectEntries();
-const rowPatterns = createRowPatterns(selectedMarqueeEntries);
-
 function toAssetUrl(path) { return encodeURI(path); }
 
 function getMarqueeBarStyle(path) {
-  const entry = marqueeCatalogApi.samples.find(item => item.path === path);
+  const entry = samplesByPath.get(path);
   if (entry) return entry;
   // Historical reference filenames remain recognized by external consumers.
   const name = String(path || '').split('/').pop() || '';
@@ -201,8 +209,8 @@ function createAssetElement(path) {
   const style = getMarqueeBarStyle(path);
   asset.className = 'bar_asset_wrap';
   asset.style.setProperty('--asset-width', 'var(--marquee-asset-width)');
-  asset.href = getGeneratorHref(style.value, style.query);
-  asset.dataset.barVariant = style.variant;
+  asset.href = style.href || getGeneratorHref(style.value, style.query);
+  asset.dataset.barVariant = style.variant ?? 0;
   asset.dataset.barStyle = style.value;
   asset.dataset.barLabel = style.label;
   asset.setAttribute('aria-label', `Open ${style.label} in the generator`);
@@ -590,6 +598,7 @@ function createTrackItem(state, path, isMeasure = false) {
 
   const asset = createAssetElement(path);
   if (!isMeasure) {
+    asset.dataset.entranceBar = '';
     bindAssetInteractions(asset, state);
   }
   item.append(asset);
@@ -639,7 +648,7 @@ function createRow(index) {
     track,
     pattern: rowPatterns[index % rowPatterns.length],
     direction: index % 2 === 0 ? -1 : 1,
-    baseSpeed: BASE_SPEEDS[index % BASE_SPEEDS.length] * AUTOPLAY_SPEED_FACTOR,
+    baseSpeed: rowSpeeds[index % rowSpeeds.length],
     currentFactor: 1,
     targetFactor: 1,
     isHovered: false,
@@ -810,6 +819,7 @@ function syncMarqueeSizing(root) {
   root.style.setProperty('--marquee-row-height', metrics.rowHeight);
   root.style.setProperty('--marquee-row-gap', metrics.rowGap);
   root.style.setProperty('--composition-scale', String(metrics.scale));
+  return metrics.scale;
 }
 
 function bindMarqueeMotionShortcut(target, toggle) {
@@ -1005,12 +1015,17 @@ function bindMarqueeDetails(stage, rowStates, panel) {
   return position;
 }
 
-function initMarqueeScene() {
+function initMarqueeScene(samples) {
   const stage = document.querySelector('[data-marquee-stage]');
   const root = document.documentElement;
   if (!stage) {
     return;
   }
+
+  const entries = samples || marqueeCatalogApi.selectEntries();
+  entries.forEach(sample => samplesByPath.set(sample.path, sample));
+  rowPatterns = createRowPatterns(entries);
+  rowSpeeds = shuffle(SCROLL_SPEEDS);
 
   const reducedMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   const motion = createMarqueeMotionPreference(() => window.localStorage, reducedMotion?.matches);
@@ -1032,9 +1047,10 @@ function initMarqueeScene() {
   }, true);
   window.addEventListener('blur', cancelInteractions);
 
+  let speedScale = 1;
   function syncLayout() {
     syncViewportHeightVar();
-    syncMarqueeSizing(root);
+    speedScale = syncMarqueeSizing(root);
     syncRowVerticalLayout(rowStates, stage, bindRowFocus);
     positionDetails();
   }
@@ -1061,6 +1077,8 @@ function initMarqueeScene() {
 
   let animationFrame = 0;
   let lastTime = performance.now();
+  // After the reveal, use the same acceleration as a manually resumed lane.
+  if (window.PageEntrance?.isHoldingArtwork?.()) rowStates.forEach(state => { state.currentFactor = 0; });
   function animateRows(now) {
     animationFrame = 0;
     // A browser can update matches before delivering its change event.
@@ -1074,8 +1092,6 @@ function initMarqueeScene() {
       return;
     }
 
-    const viewport = getViewportMetrics();
-    const speedScale = getResponsiveMarqueeMetrics(viewport.width, viewport.height).scale;
     rowStates.forEach(state => {
       if (!state.slotWidth || !state.items.length) {
         return;
@@ -1190,5 +1206,20 @@ if (typeof module !== 'undefined' && module.exports) {
 
 if (typeof window !== 'undefined' && typeof document !== 'undefined') {
   syncViewportHeightVar();
-  initMarqueeScene();
+  function showMarqueeError(error) {
+    window.PageEntrance?.cancel();
+    document.querySelector('[data-marquee-error]').hidden = false;
+    console.error('Unable to prepare launcher bar samples.', error);
+  }
+  if (window.MarqueeSamples) {
+    window.PageEntrance?.waitForSelectorContent();
+    window.MarqueeSamples.load().then(samples => {
+      window.PageEntrance?.waitForSelectorAssets();
+      initMarqueeScene(shuffle(samples));
+    }).catch(showMarqueeError);
+  } else if (marqueeCatalogApi) {
+    initMarqueeScene();
+  } else {
+    showMarqueeError(new Error('The sample loader was unavailable.'));
+  }
 }

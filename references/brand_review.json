@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "reviewedOn": "2026-12-09",
-  "reviewer": "OpenAI GPT-6 via Codex, implementation and self-review",
+  "reviewer": "OpenAI GPT-6 via Codex, implementation, testing and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "41a2be9f85c20253a06041f28dcd842a501779b5bb2b1cdc8bf54553583801cf",
+  "changeFingerprint": "28df0b751b9cb742d0af9b71413a439c99dec959f1a1af086e12da7c60388ed4",
   "areas": {
     "foundations": {
       "status": "reviewed",
-      "rationale": "The picker previews the actual Mission Control palette and explains the available ways to explore and transfer artwork.",
+      "rationale": "The launcher displays actual current editor work. Each sample opens its captured generator settings, rewarding exploration of the implemented designs.",
       "sources": [
         "home",
         "about-our-brand",
@@ -16,7 +16,7 @@
     },
     "copy": {
       "status": "reviewed",
-      "rationale": "The disabled Export control names Mission Control and gives a direct recovery action for downloads and copies.",
+      "rationale": "Labels come from the editor. The gallery recovery describes the failure and links directly to the generator. Contributor references explain generation and verify the actual behavior.",
       "sources": [
         "naming-conventions",
         "voice-tone"
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "Each revealed color row shows the current bar through the shared preview renderer. The miniature uses the option ink, fixed viewport and captured frame. Mission Control uses its navy panel and the same thumbnail layout. The picker retains its text label, focus outline and selected indicator. The Mission Control option uses the same RPI red as the elapsed-time counter for the label and thumbnail on hover and keyboard focus. The engaged label uses large bold type for the 3:1 contrast threshold on navy.",
+      "rationale": "Both launcher routes share the gallery sampler, preexisting native links, focus and motion preferences. The still artwork enters in four groups, then horizontal scroll uses shuffled presets from 2.4 to 20 CSS px/s at the reference viewport. Failure retains direct editor navigation.",
       "sources": [
         "design-principles",
         "color",
@@ -34,7 +34,7 @@
     },
     "bar-and-exports": {
       "status": "reviewed",
-      "rationale": "The theme samples reuse the current controls, fixed bar viewport, sampled phase, and existing theme-specific Artemis vector paths. Mission Control stays preview only. The job and snapshot guards cover the current export menu, including PNG quick actions.",
+      "rationale": "The sampler uses existing Randomize, the native selector, the existing snapshot serializer and the same SVG renderer. Motion is frozen in sampled links. Fixed geometry, all artwork sources and export formats retain their existing paths. The share restore preserves the captured Nucleotide sequence and Ring Wavefunction phase.",
       "sources": [
         "logo-system",
         "the-bar",
@@ -44,17 +44,17 @@
     },
     "media": {
       "status": "not-applicable",
-      "rationale": "Thumbnails render vector bar fragments within the same editor. Existing audio and backdrop are available in the editor.",
+      "rationale": "Desktop and phone screenshots show the existing application artwork as release evidence. No new runtime media or special marks are introduced.",
       "sources": []
     },
     "assets-and-approvals": {
       "status": "not-applicable",
-      "rationale": "The thumbnails reuse the existing bar preview renderer and the available theme palette in the generator. Artwork and font permissions remain open.",
+      "rationale": "Runtime images use the existing editor renderer and supplied fixed vectors. There are no new source assets, vector modifications or expanded redistribution permissions.",
       "sources": []
     },
     "governance": {
       "status": "not-applicable",
-      "rationale": "This change uses the current brand review and release workflow.",
+      "rationale": "This record covers the launcher implementation. The policy, source archive and review checks are not modified.",
       "sources": []
     }
   },
@@ -72,38 +72,38 @@
       "B09",
       "B10"
     ],
-    "disposition": "The swatches preview the currently selected bar in the existing editor and palette. The existing approval and permission boundaries remain open."
+    "disposition": "B01\u2013B10 remain open. Circles Gradient continues to show its canonical treatment, and the supplied Artemis vector remains fixed. No disputed appearance, permission or experimental category is expanded."
   },
   "requiresFormalApproval": false,
-  "approvalStatus": "not-required-for-picker-and-export-availability",
-  "approvalRationale": "The owner requested current bar thumbnails in the existing picker and set Mission Control to preview only.",
-  "approvalEvidence": "No institutional approval claimed.",
-  "publicationScope": "Owner-authorized publication of the Mission Control picker and export changes, supporting project documentation, and two picker-only review images in tennitech/the-bar-generator.",
+  "approvalStatus": "not-required-for-launcher-snapshot-pipeline",
+  "approvalRationale": "The launcher reuses existing editor settings, published options and vector sources. Circles Gradient retains the canonical treatment pending the existing contextual decision. The change adds no institutional artwork or lockup.",
+  "approvalEvidence": "No formal institutional approval claimed.",
+  "publicationScope": "GitHub repository and existing GitHub Pages deployment, authorized by the owner on December 9.",
   "checks": [
     {
       "name": "brand-policy",
       "result": "passed",
-      "evidence": "Verified the source capture records, review coverage and changed-file fingerprint."
+      "evidence": "Verified the archived official source records and final changed-file fingerprint against current main."
     },
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "1,289 Jest tests in 106 suites passed on Node.js 22.23.0 after integrating d8b47183 from main."
+      "evidence": "All 1,288 Jest tests across 106 suites on Node 24.22.3 after integrating current main."
     },
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Chromium desktop pointer and keyboard plus WebKit mobile touch and keyboard matched the active Triangle Grid configuration, refreshed after an edit, captured a Ticker frame, and displayed the appropriate Artemis source in Mission Control. Visually inspected desktop and mobile thumbnails. Chromium color smoke verified exact row colors, geometry, accessible focus, contrast and viewport fit. The legacy style-picker count and WebKit guidance focus assertions also fail on the preceding build. At 320 and 1440 CSS px, Chromium and WebKit verified that the counter, hovered or keyboard-focused label, and rendered thumbnail use exact #D6001C. The large bold label and thumbnail fit on one line at both widths. The Chromium color smoke verified at least 3:1 contrast for the large label on navy. The final Chromium color smoke passed after integrating d8b47183. The two review images show the exact-red label and Triangle Grid picker."
+      "evidence": "Chromium and WebKit each checked all 19 published designs, rendered sample pixels at two sizes, randomized a new batch, automatically changed membership after selector edits, recovered from an unavailable sampler, and passed 13 entrance cases. Measured 2.4\u201320 CSS px/s at the reference viewport. Inspected desktop and narrow artwork, and checked keyboard, paused and reduced motion, viewport resizing, contrast, click and emulated touch. Local headless batches populated launcher DOM in 153\u2013326 ms across two engines and two viewport sizes, with no p5 request or remaining sampler frame. Repeated all entrance and generated-sample checks in both engines after merging the current-bar swatch and Mission Control export changes."
     },
     {
       "name": "preview-export-parity",
       "result": "passed",
-      "evidence": "Focused browser checks compared SVG thumbnails directly against the preview fragments and verified standalone clipping references. Chromium and WebKit both blocked the PNG download and clipboard quick actions in Mission Control and restored real PNG downloads in another theme. The integrated WebKit Mission Control header smoke covered seven standalone widths plus two embed widths and checked normal-theme SVG and PNG actions. Chromium export menu smoke verified six viewport bounds and both disclosures. The final WebKit Mission Control header smoke and Chromium embed smoke passed after integrating d8b47183."
+      "evidence": "Opened all 19 generated links in each browser and compared the restored SVG artwork, including randomized Circles seed, Nucleotide input and Ring Wavefunction phase. Export menu smoke at six Chromium widths checked composition controls and actual PNG downloads. No new export format or algorithm was introduced."
     },
     {
-      "name": "user-acceptance",
+      "name": "owner-acceptance",
       "result": "passed",
-      "evidence": "On December 9, the owner confirmed testing the final exact-red Mission Control hover in preview revision 6173d5b2 and authorized release."
+      "evidence": "After reviewing the launcher preview at revision 4641f38b, the owner authorized shipping the launcher separately from the parameter controls prototype on December 9."
     }
   ]
 }

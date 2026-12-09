@@ -6,6 +6,7 @@ const main = fs.readFileSync(require.resolve('../js/main.js'), 'utf8');
 function drawRuntime() {
   const classes = new Set();
   const context = {
+    launcherSampling: false,
     width: 1000, height: 700, previewControlSpace: 80, zoomLevel: 1,
     panOffset: { x: 0, y: 0 }, currentShader: 24, currentColorMode: 'lunar',
     lastAnimationFrameTimestamp: 0, liveCanvasUsesWebGL: true, isAnimated: false,
