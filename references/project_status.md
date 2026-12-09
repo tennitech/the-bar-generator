@@ -1,8 +1,10 @@
 ## December 9 generator navigation
 
 The editor's top surface matches the selected preview background. Back to
-launcher uses regular-weight RPIGeist as a standalone link, and GitHub,
-Export, and the design controls toggle form a group at the upper right.
+launcher uses regular-weight RPIGeist as a standalone link. Hovering
+underlines the label, and keyboard focus outlines the whole link.
+GitHub, Export, and the design controls toggle form a group at the upper
+right.
 In the compact layout, the link shows an arrow with its accessible name
 and the actions sit above the bottom safe area. The workspace reserves
 that row so the preview and zoom tools stay clear of the actions. The

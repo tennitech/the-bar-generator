@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-09",
   "reviewer": "OpenAI GPT-6 via Codex, source review, implementation, browser testing and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "59f31a246f512b5c7d7a816ecc6e8096197e7fa0664a5e57ade8429f9990868f",
+  "changeFingerprint": "425331985c9fc963227a1d97ecb2d4aedb0560be4205c9d453645641c580c610",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "The top surface uses the existing canvas color and the standalone launcher link uses regular-weight RPIGeist. Contrast is evaluated against the canvas independently of the logo ink. On compact layouts the action group sits in a reserved row above the safe area, and the Export popup opens into the available space above it. The launcher reveals its outline on keyboard focus. The open sidebar paints behind the desktop actions up to the top edge and behind the compact actions down to the bottom edge. The controls and sidebar scrolling area remain independently reachable.",
+      "rationale": "The top surface uses the existing canvas color and the standalone launcher link uses regular-weight RPIGeist. Contrast is evaluated against the canvas independently of the logo ink. On compact layouts the action group sits in a reserved row above the safe area, and the Export popup opens into the available space above it. The launcher reveals its outline on keyboard focus. The open sidebar paints behind the desktop actions up to the top edge and behind the compact actions down to the bottom edge. The controls and sidebar scrolling area remain independently reachable. Hover decoration is confined to the visible launcher label, with the existing keyboard outline still surrounding the link.",
       "sources": [
         "design-principles",
         "color",
@@ -93,7 +93,7 @@
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Chromium and WebKit exercised the desktop, phone and short landscape layout with reduced motion, launcher navigation, keyboard focus, sidebar toggles and export popup bounds. The Chromium theme smoke covered all ten available colors and measured launcher contrast. The WebKit mobile theme smoke covered all available colors on four routes in portrait and landscape, independent browser surfaces, repeated toggles, reload, Escape and viewport resize. The dark theme desktop and phone screenshots show the resulting placement. Both browsers passed 48 layout, first-paint and keyboard interaction cases, including local iframe fixtures and Mission Control’s unavailable Export explanation. The mobile theme smoke passed in both browsers. The follow-up measures the open sidebar against the desktop top and compact bottom in both engines, including layout breakpoints and the action button hit target. The refreshed Ring Wavefunction screenshots show the sidebar open in both layouts."
+      "evidence": "Chromium and WebKit exercised the desktop, phone and short landscape layout with reduced motion, launcher navigation, keyboard focus, sidebar toggles and export popup bounds. The Chromium theme smoke covered all ten available colors and measured launcher contrast. The WebKit mobile theme smoke covered all available colors on four routes in portrait and landscape, independent browser surfaces, repeated toggles, reload, Escape and viewport resize. The dark theme desktop and phone screenshots show the resulting placement. Both browsers passed 48 layout, first-paint and keyboard interaction cases, including local iframe fixtures and Mission Control’s unavailable Export explanation. The mobile theme smoke passed in both browsers. The follow-up measures the open sidebar against the desktop top and compact bottom in both engines, including layout breakpoints and the action button hit target. The refreshed Ring Wavefunction screenshots show the sidebar open in both layouts. The final hover check passed in Chromium and WebKit. It verified the resting label, label-only hover underline, visible keyboard focus ring, and compact arrow-only navigation. The dark-theme crop documents the desktop hover state."
     },
     {
       "name": "preview-export-parity",
@@ -103,7 +103,7 @@
     {
       "name": "owner-acceptance",
       "result": "pending",
-      "evidence": "The owner reviewed the previous desktop preview at 73242d4e and requested the sidebar edge extension. Acceptance of the updated desktop and mobile layouts and private Brand Hub verification are pending."
+      "evidence": "The owner reviewed the preceding desktop sidebar layout at c77a15c0, supplied a screenshot of the launcher hover, and requested a label-only hover underline. Owner review of the updated hover and verification in the private Brand Hub are pending."
     }
   ]
 }
