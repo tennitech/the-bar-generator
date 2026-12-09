@@ -7,6 +7,12 @@
   function size() { const value = byId('export-size-select')?.value; return value === 'standard' || value === 'medium' ? value : 'large'; }
   function includeBackground() { return Boolean(byId('export-include-background')?.checked); }
   function composition() { return selectedComposition; }
+  function colorThemeExportBlocker() {
+    return root.logoExportOptions?.colorThemeBlocker(byId('color-mode-select')?.value) || '';
+  }
+  function exportBlocker() {
+    return colorThemeExportBlocker() || root.NucleotidePattern?.exportBlocker(document) || '';
+  }
   function pixelSize(dimensions) { return `${dimensions.width} × ${dimensions.height} px`; }
   function fileSize(bytes) {
     if (bytes < 1000) return `${bytes} B`;
@@ -110,8 +116,7 @@
       if (!gifBlocker && byId('save-loop-gif')?.hidden === false) formats.push('GIF');
       text('export-dimensions', `${formats.join(' / ')} · ${pixelSize(dimensions)}`);
     }
-    root.logoClipboard?.sync(credits);
-    const blocker = credits ? '' : root.NucleotidePattern?.exportBlocker(document) || '';
+    const blocker = credits ? '' : exportBlocker();
     const note = byId('export-input-note');
     if (note) { note.hidden = !blocker; note.textContent = blocker; }
     const trigger = byId('save-button'), explanation = byId('export-blocked-note');
@@ -125,6 +130,13 @@
       explanation.textContent = blocker;
       if (!blocker) explanation.hidden = true;
     }
+    const menu = byId('save-menu');
+    if (colorThemeExportBlocker() && menu && !menu.classList.contains('hidden') && typeof hideSaveMenu === 'function') {
+      const restoreFocus = menu.contains(document.activeElement);
+      hideSaveMenu();
+      if (restoreFocus) trigger?.focus({ preventScroll: true });
+    }
+    root.logoClipboard?.sync(credits);
     for (const id of ['save-png', 'save-jpg', 'save-svg', 'save-loop-gif']) {
       const button = byId(id);
       if (button) {
@@ -136,7 +148,7 @@
   // Keep the unavailable trigger focusable so pointer, keyboard and touch users
   // can get the same explanation. The actions and snapshot guard enforce it.
   function explainBlocked() {
-    const blocker = root.NucleotidePattern?.exportBlocker(document) || '';
+    const blocker = exportBlocker();
     if (!blocker) return false;
     const note = byId('export-blocked-note');
     if (note) { note.textContent = blocker; note.hidden = false; }
@@ -152,7 +164,7 @@
     text('export-percent', indeterminate ? '' : `${Math.floor(Math.max(0, Math.min(1, value)) * 100)}%`);
   }
   function begin(format) {
-    if (active || root.NucleotidePattern?.exportBlocker(document)) return null;
+    if (active || exportBlocker()) return null;
     active = { id: ++nextId, format, context: contextKey(), controller: new AbortController() };
     lastContext = active.context;
     const menu = byId('save-menu'), cancel = byId('export-cancel');
@@ -321,7 +333,7 @@
     document.addEventListener('keydown', dismiss);
     sync(false);
   }
-  root.logoExportUI = { size, composition, includeBackground, sync, explainBlocked, begin, describe, report, message, ready, finish, isBusy: () => !!active };
+  root.logoExportUI = { size, composition, includeBackground, sync, exportBlocker, explainBlocked, begin, describe, report, message, ready, finish, isBusy: () => !!active };
   if (typeof document !== 'undefined') {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
     else init();

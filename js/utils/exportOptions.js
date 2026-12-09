@@ -6,6 +6,9 @@
   // Retain internal keys for existing controls; labels describe the tradeoff.
   const SIZES = Object.freeze({ standard: 1000, medium: 1600, large: 4096 });
   const DEFAULT_SIZE = 'large';
+  function colorThemeBlocker(colorMode) {
+    return colorMode === 'lunar' ? 'Mission Control is preview only. Choose another color theme to download or copy.' : '';
+  }
   function normalizeSize(value) { return Object.hasOwn(SIZES, value) ? value : DEFAULT_SIZE; }
   // Cropping changes the viewport, never the scientific or official coordinates.
   function normalizeComposition(value) { return value === 'bar' ? 'bar' : 'logo'; }
@@ -62,5 +65,5 @@
     const title = safeTitle(snapshot.title, Math.max(0, Math.min(64, 175 - utf8Length(base))));
     return `${base}${title ? `--${title}` : ''}.${format}`;
   }
-  return { SIZES, normalizeSize, DEFAULT_SIZE, normalizeComposition, compositionLabel, viewport, dimensions, safeTitle, filename };
+  return { SIZES, colorThemeBlocker, normalizeSize, DEFAULT_SIZE, normalizeComposition, compositionLabel, viewport, dimensions, safeTitle, filename };
 });

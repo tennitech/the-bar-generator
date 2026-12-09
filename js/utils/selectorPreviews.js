@@ -21,6 +21,21 @@
       parseNumericString: scope.parseNumericString,
       generateStaticPackedCircles: scope.generateStaticPackedCircles });
   }
+  // Keep internal SVG references local to each sample in the picker.
+  function isolateFragment(markup, prefix) {
+    return markup.replace(/id="([^"]+)"/g, (_, id) => 'id="' + prefix + id + '"')
+      .replace(/url\(#([^)]+)\)/g, (_, id) => 'url(#' + prefix + id + ')');
+  }
+  function renderColorThemeBar(row) {
+    const preview = row.querySelector('[data-color-theme-preview]');
+    if (!preview || !scope.RPI_LOGO_GEOMETRY || !scope.buildCurrentBarPatternSVGFragment) return;
+    const { width, barHeight } = scope.RPI_LOGO_GEOMETRY;
+    const markup = scope.buildCurrentBarPatternSVGFragment({
+      barY: 0, exactBarWidth: width, barHeight, colorMode: row.dataset.colorTheme
+    });
+    const isolated = isolateFragment(markup, row.id + '-');
+    preview.innerHTML = '<svg viewBox="0 0 ' + width + ' ' + barHeight + '" focusable="false">' + isolated + '</svg>';
+  }
   function decorate(row, select, option) {
     const isStyle = select.id === 'style-select';
     const isDirection = select.id === 'triangles-direction-select';
@@ -33,10 +48,7 @@
     } else if (isStyle) {
       const markup = sample(option.value);
       if (!markup) return;
-      // Isolate fragment IDs so samples cannot collide with header/export SVGs.
-      const prefix = `sample-${option.value}-`;
-      const isolated = markup.replace(/id="([^"]+)"/g, (_, id) => `id="${prefix}${id}"`)
-        .replace(/url\(#([^)]+)\)/g, (_, id) => `url(#${prefix}${id})`);
+      const isolated = isolateFragment(markup, 'sample-' + option.value + '-');
       visual.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 18" focusable="false">${isolated}</svg>`;
     } else {
       const transforms = { 'down-right': '', 'up-right': 'translate(0 24) scale(1 -1)',
@@ -46,5 +58,5 @@
     row.classList.add('select_visual-option');
     row.appendChild(visual);
   }
-  scope.SelectorPreviews = { decorate };
+  scope.SelectorPreviews = { decorate, renderColorThemeBar };
 })(window);

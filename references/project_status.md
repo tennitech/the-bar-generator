@@ -13,6 +13,8 @@ creating a canvas. The rows share one SVG image URL per design. Steady scrolling
 lane transforms. The ten speed presets are shuffled per load and cover
 2.4–20 CSS px/s at the reference viewport. The welcome timing and input
 controls retain their existing paths. See the [launcher handoff](marquee_home_handoff.md).
+The owner approved release of the launcher preview at revision `4641f38b`
+on December 9.
 
 ## December 9 slower launcher scrolling
 
@@ -32,6 +34,24 @@ The Back to launcher link and browser history restore the gallery
 directly. Reloads replay the welcome. Reduced motion shows the still
 gallery as soon as the artwork loads. Input can end the reveal immediately,
 and Space continues to control scrolling.
+
+## December 9 Mission Control color preview and export availability
+
+Hovering or focusing a color option shows a small snapshot of the selected bar
+with its current settings and phase, in that option’s ink. The Mission Control
+row uses the theme’s navy backdrop and the same bar thumbnail as the other
+options. Hover and keyboard focus use exact RPI red for both the thumbnail
+and the label. The active label uses large, bold type for contrast on navy.
+Mission Control is preview only. The Export control explains how to change
+themes, and downloads and clipboard copies resume when another theme is
+selected. Transfers requested before a theme change
+keep their captured artwork.
+The owner confirmed testing the exact-red hover in local preview revision
+6173d5b2 and authorized release on December 9.
+
+Two earlier smoke failures were reproduced before this change. The legacy
+Bar Style count check expects 21 thumbnails and sees 24. WebKit’s older color
+guidance check loses focus while tabbing to the guidance button.
 
 ## December 9 routed export menu cache repair
 

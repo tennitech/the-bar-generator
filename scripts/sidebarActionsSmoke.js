@@ -144,7 +144,10 @@ async function checkLayout(page, compact) {
       // Theme surfaces and desktop export/sidebar geometry.
       for (const theme of ['black', 'white', 'red', 'blue', 'gold', 'silver', 'gray', 'lunar']) {
         await page.goto(`${base}/generator/${theme === 'lunar' ? 'lunar' : 'triangles'}/?colorMode=${theme}`); await ready(page);
-        results.push({ theme, layout: await checkLayout(page, false) });
+        if (theme === 'lunar') {
+          assert.equal(await page.locator('#save-button').getAttribute('aria-disabled'), 'true');
+          results.push({ theme, exportDisabled: true });
+        } else results.push({ theme, layout: await checkLayout(page, false) });
         await page.screenshot({ path: `${evidence}/desktop-${theme}.png` });
       }
       for (const viewport of [{ width: 901, height: 640 }, { width: 1024, height: 360 },

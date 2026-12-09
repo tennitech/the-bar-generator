@@ -1,6 +1,7 @@
 const vm = require('node:vm');
 const { createRuntime, shaders, read } = require('./helpers/exportCompositionRuntime');
 const options = require('../js/utils/exportOptions');
+const { COLOR_SCHEMES } = require('../js/utils/themeMode');
 const geometry = require('../js/utils/logoGeometry').RPI_LOGO_GEOMETRY;
 
 test.each(['logo', 'bar'])('SVG source and geometry stay identical at both %s raster size choices', composition => {
@@ -30,7 +31,8 @@ test.each(['ticker', 'waveform', 'wave-quantum'])('%s snapshot uses GIF pixels w
 
 test('both compositions retain identical current bar content for every selectable family and ink', () => {
   const r = createRuntime();
-  for (const family of Object.keys(shaders)) for (const ink of Object.keys(require('../js/utils/themeMode').COLOR_SCHEMES)) {
+  const inks = Object.keys(COLOR_SCHEMES).filter(ink => ink !== 'lunar');
+  for (const family of Object.keys(shaders)) for (const ink of inks) {
     r.select(family); r.currentColorMode = ink;
     r.state.composition = 'logo'; const logo = r.captureLogoExportSnapshot();
     r.state.composition = 'bar'; const bar = r.captureLogoExportSnapshot();
@@ -49,6 +51,17 @@ test('both compositions retain identical current bar content for every selectabl
     expect(bar.dimensions).toMatchObject({ width: 4752, height: 951 });
     expect(logo.dimensions).toMatchObject({ width: 4752, height: 3121 });
   }
+});
+
+test('Mission Control blocks every export snapshot, and ordinary Artemis II exports resume after switching themes', () => {
+  const r = createRuntime();
+  r.select('lunar');
+  r.currentColorMode = 'lunar';
+  for (const format of ['svg', 'png', 'jpg', 'gif', undefined]) {
+    expect(() => r.captureLogoExportSnapshot({ format })).toThrow('Mission Control is preview only.');
+  }
+  r.currentColorMode = 'white';
+  expect(r.captureLogoExportSnapshot()).toMatchObject({ family: 'lunar', foreground: '#ffffff' });
 });
 
 test('a request freezes composition, viewport, size, data and ink before asynchronous preparation', () => {

@@ -117,8 +117,12 @@ function setupCustomDropdowns() {
         window.themeModeUtils.styleColorThemeOption(customOption, option.value);
         const inkMark = document.createElement('span');
         inkMark.className = 'color_theme-ink';
+        inkMark.dataset.colorThemePreview = '';
         inkMark.setAttribute('aria-hidden', 'true');
         customOption.appendChild(inkMark);
+        customOption.addEventListener('pointerenter', event => {
+          if (event.pointerType !== 'touch') window.SelectorPreviews?.renderColorThemeBar?.(customOption);
+        });
       }
       if (option.hasAttribute('data-coming-soon')) {
         // Native touch pickers cannot expose hover hints: include availability
@@ -197,6 +201,7 @@ function setupCustomDropdowns() {
       activeOption?.classList.remove('is-active');
       activeOption = option;
       activeOption.classList.add('is-active');
+      if (isColorTheme) window.SelectorPreviews?.renderColorThemeBar?.(activeOption);
       trigger.setAttribute('aria-activedescendant', option.id);
       option.scrollIntoView({ block: 'nearest' });
     }
@@ -217,6 +222,9 @@ function setupCustomDropdowns() {
       } else {
         trigger.removeAttribute('aria-activedescendant');
         activeOption?.classList.remove('is-active');
+        if (isColorTheme && activeOption) {
+          optionsViewport.querySelectorAll('[data-color-theme-preview] > svg').forEach(svg => svg.remove());
+        }
         activeOption = null;
       }
     }

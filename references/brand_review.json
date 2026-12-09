@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-09",
   "reviewer": "OpenAI GPT-6 via Codex, implementation, testing and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "c91459d23d315c4ea09c7a06d6a37b927b3c140dae504fb0bb9a5463bfada62a",
+  "changeFingerprint": "28df0b751b9cb742d0af9b71413a439c99dec959f1a1af086e12da7c60388ed4",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -44,7 +44,7 @@
     },
     "media": {
       "status": "not-applicable",
-      "rationale": "No media files, special marks or new media applications are introduced. The existing fixed artwork retains its authored source and presentation.",
+      "rationale": "Desktop and phone screenshots show the existing application artwork as release evidence. No new runtime media or special marks are introduced.",
       "sources": []
     },
     "assets-and-approvals": {
@@ -78,7 +78,7 @@
   "approvalStatus": "not-required-for-launcher-snapshot-pipeline",
   "approvalRationale": "The launcher reuses existing editor settings, published options and vector sources. Circles Gradient retains the canonical treatment pending the existing contextual decision. The change adds no institutional artwork or lockup.",
   "approvalEvidence": "No formal institutional approval claimed.",
-  "publicationScope": "Local prototype for owner testing.",
+  "publicationScope": "GitHub repository and existing GitHub Pages deployment, authorized by the owner on December 9.",
   "checks": [
     {
       "name": "brand-policy",
@@ -88,12 +88,12 @@
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "All 1,286 Jest tests across 106 suites on Node 24.22.3."
+      "evidence": "All 1,288 Jest tests across 106 suites on Node 24.22.3 after integrating current main."
     },
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Chromium and WebKit each checked all 19 published designs, rendered sample pixels at two sizes, randomized a new batch, automatically changed membership after selector edits, recovered from an unavailable sampler, and passed 13 entrance cases. Measured 2.4\u201320 CSS px/s at the reference viewport. Inspected desktop and narrow artwork, and checked keyboard, paused and reduced motion, viewport resizing, contrast, click and emulated touch. Local headless batches populated launcher DOM in 153\u2013326 ms across two engines and two viewport sizes, with no p5 request or remaining sampler frame."
+      "evidence": "Chromium and WebKit each checked all 19 published designs, rendered sample pixels at two sizes, randomized a new batch, automatically changed membership after selector edits, recovered from an unavailable sampler, and passed 13 entrance cases. Measured 2.4\u201320 CSS px/s at the reference viewport. Inspected desktop and narrow artwork, and checked keyboard, paused and reduced motion, viewport resizing, contrast, click and emulated touch. Local headless batches populated launcher DOM in 153\u2013326 ms across two engines and two viewport sizes, with no p5 request or remaining sampler frame. Repeated all entrance and generated-sample checks in both engines after merging the current-bar swatch and Mission Control export changes."
     },
     {
       "name": "preview-export-parity",
@@ -102,8 +102,8 @@
     },
     {
       "name": "owner-acceptance",
-      "result": "pending",
-      "evidence": "Local prototype is available for owner testing."
+      "result": "passed",
+      "evidence": "After reviewing the launcher preview at revision 4641f38b, the owner authorized shipping the launcher separately from the parameter controls prototype on December 9."
     }
   ]
 }
