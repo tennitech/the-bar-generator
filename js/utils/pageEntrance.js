@@ -74,9 +74,9 @@
     }
     const repeat = !stagger && remember('selector');
     const rows = stagger ? Array.from(plane.querySelectorAll('[data-entrance-row]')) : [];
-    const rowFade = 220;
-    const delayStep = Math.min(40, 320 / Math.max(1, rows.length - 1));
-    const duration = rows.length ? Math.ceil(rowFade + delayStep * (rows.length - 1)) : repeat ? 400 : 580;
+    const rowDuration = 440;
+    const delayStep = Math.min(40, 280 / Math.max(1, rows.length - 1));
+    const duration = rows.length ? Math.ceil(rowDuration + delayStep * (rows.length - 1)) : repeat ? 400 : 580;
     const asciiDuration = repeat ? 440 : 640;
     const pass = { plane, kind: 'selector', frame: 0, styles: [], hold: true, timer: 0,
       reveal: document.querySelector('[data-entrance-page="selector"]') };
@@ -92,7 +92,7 @@
       plane.dataset.entryMode = 'stagger';
       root.classList.add('has-staggered-entrance');
       rows.forEach((row, index) => row.style.setProperty('--selector-row-delay', `${index * delayStep}ms`));
-      root.style.setProperty('--selector-row-duration', `${rowFade}ms`);
+      root.style.setProperty('--selector-row-duration', `${rowDuration}ms`);
       pass.lastRow = rows.at(-1);
       pass.onAnimationEnd = event => {
         if (event.target === pass.lastRow && event.animationName === 'selectorRowReveal') finish(pass);

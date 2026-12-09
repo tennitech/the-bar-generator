@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-09",
   "reviewer": "OpenAI GPT-6 via Codex, implementation, testing and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "cb4a1769abcbb7991eca3b84f99a7e3abf6909202a94001f8e6a64ad25e056ad",
+  "changeFingerprint": "223f5e033d67e3bf4eb5457ceb4f2e3da230438c7f1601040ae2b2fa15a1369a",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "The reveal uses one ordered opacity change per lane. Layout, existing color and text styles, keyboard access, reduced motion and native navigation are preserved.",
+      "rationale": "Each lane reveals its full-size artwork with one horizontal clip sweep, alternating edges. Layout, color and text styles, keyboard access, reduced motion and native navigation are preserved.",
       "sources": [
         "design-principles",
         "color",
@@ -34,7 +34,7 @@
     },
     "bar-and-exports": {
       "status": "reviewed",
-      "rationale": "The reveal changes the timing of opacity and the start of horizontal travel in the gallery. The underlying patterns, vector samples, ratios, generator state and output paths are excluded from the change.",
+      "rationale": "Clipping is confined to the launcher entrance. Behind the clip, each sample keeps its dimensions and position until scrolling begins. The underlying patterns, vector samples, ratios, generator state and output paths are outside the change.",
       "sources": [
         "logo-system",
         "the-bar",
@@ -72,11 +72,11 @@
       "B09",
       "B10"
     ],
-    "disposition": "The decorative UI icon does not rely on any interpretation currently open in B01\u2013B10."
+    "disposition": "The launcher uses the existing sample placement and does not rely on resolving or extending any open treatment in B01\u2013B10."
   },
   "requiresFormalApproval": false,
   "approvalStatus": "not-required-for-launcher-transition",
-  "approvalRationale": "The change stages the appearance of the existing launcher gallery using opacity. It creates no artwork or lockup and expands no asset or pattern permission.",
+  "approvalRationale": "The change stages the existing launcher gallery using a temporary viewport clip. It creates no artwork or lockup and expands no asset or pattern permission.",
   "approvalEvidence": "No formal institutional approval claimed.",
   "publicationScope": "Local prototype for owner testing.",
   "checks": [
@@ -93,7 +93,7 @@
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Chromium and WebKit each passed 13 real-HTTP entrance cases, including desktop and narrow viewports, both launcher routes, new loads and reloads, slow and stalled asset preparation, keyboard interruption and navigation, history, direct and returning editor links, and initial and live reduced motion. Inspected the staggered frame and final narrow gallery visually. Chromium also passed native desktop click and keyboard navigation, reduced-motion drag, and emulated touch tap, drag and flick. Focus and text contrast use the existing styles."
+      "evidence": "Chromium and WebKit each passed 13 real-HTTP cases covering alternating clip edges and staggered starts, final clip cleanup, desktop and narrow viewports, both launcher routes, new loads and reloads, slow and stalled assets, keyboard interruption and navigation, history, return from the editor, and initial and live reduced motion. Visually inspected the middle of the sweep. Focus and text contrast use existing styles."
     },
     {
       "name": "preview-export-parity",

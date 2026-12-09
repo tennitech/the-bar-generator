@@ -1,4 +1,4 @@
-/* Home first paint, staggered lane reveal, slow loading and interrupted navigation. */
+/* Home first paint, alternating lane reveal, slow loading and interrupted navigation. */
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const path = require('node:path');
@@ -10,13 +10,19 @@ function observe() {
   Math.random = () => 0.37;
   window.__entrySamples = [];
   const start = performance.now();
+  function rowInsets(row) {
+    const clip = getComputedStyle(row).clipPath;
+    if (!clip.startsWith('inset(')) return [0, 0];
+    const [top, right = top, , left = right] = clip.slice(6, -1).split(' ').map(parseFloat);
+    return [left, right];
+  }
   function sample(now) {
     const page = document.querySelector('[data-entrance-page="selector"]');
     if (page) {
       window.__entrySamples.push({ time: now, opacity: Number(getComputedStyle(page).opacity),
         active: Boolean(window.PageEntrance?.isActive()), hold: Boolean(window.PageEntrance?.isHoldingArtwork()),
         mode: document.querySelector('[data-entrance-plane]')?.dataset.entryMode,
-        rows: [...document.querySelectorAll('[data-entrance-row]')].map(row => Number(getComputedStyle(row).opacity)),
+        rows: [...document.querySelectorAll('[data-entrance-row]')].map(rowInsets),
         tracks: [...document.querySelectorAll('.marquee_track')].slice(0, 3).map(item => item.style.transform) });
     }
     if (now - start < 6000) requestAnimationFrame(sample);
@@ -30,14 +36,22 @@ async function verifyStagger(page) {
   await finished(page);
   const samples = await page.evaluate(() => window.__entrySamples);
   assert.equal(samples[0].opacity, 0, 'the pending gallery stays concealed while artwork settles');
-  const revealed = samples.filter(s => s.rows.length > 1 && s.rows[0] > 0 && s.rows[0] > s.rows.at(-1));
-  assert.ok(revealed.length, 'upper lanes must appear before lower lanes');
-  assert.ok(revealed.every(s => s.active && s.hold && s.opacity === 1), 'only lanes fade, while horizontal travel holds');
+  const revealed = samples.filter(s => {
+    if (s.rows.length < 3) return false;
+    const [[firstLeft, firstRight], [secondLeft, secondRight], [thirdLeft, thirdRight]] = s.rows;
+    return firstLeft === 0 && firstRight > 0 && firstRight < 100
+      && secondRight === 0 && secondLeft > firstRight && secondLeft < 100
+      && thirdLeft === 0 && thirdRight > secondLeft;
+  });
+  assert.ok(revealed.length, 'the first three lanes must build from alternating edges with staggered starts');
+  assert.ok(revealed.every(s => s.active && s.hold && s.opacity === 1), 'the lane artwork stays still while it builds');
   revealed.forEach(s => assert.deepEqual(s.tracks, revealed[0].tracks));
   const plane = page.locator('[data-entrance-plane]');
   assert.equal(await plane.getAttribute('data-entry-mode'), 'stagger');
-  assert.ok(Number(await plane.getAttribute('data-entry-duration')) <= 540);
+  assert.ok(Number(await plane.getAttribute('data-entry-duration')) <= 720);
   assert.equal(await plane.evaluate(e => getComputedStyle(e).maskImage), 'none');
+  assert.ok(await plane.locator('[data-entrance-row]').evaluateAll(rows =>
+    rows.every(row => getComputedStyle(row).clipPath === 'none')));
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
   await page.waitForFunction(initial => document.querySelector('.marquee_track').style.transform !== initial, revealed[0].tracks[0]);
   return { frames: revealed.length, firstFade: revealed[0].time };
@@ -88,13 +102,23 @@ async function verifyStagger(page) {
     assert.equal(await page.locator('[data-entrance-page]').evaluate(e=>getComputedStyle(e).opacity),'0');
     assert.equal(await page.evaluate(()=>PageEntrance.isHoldingArtwork()),true);
     await page.setViewportSize({width:1231,height:1470});
-    // Chromium provides a useful intermediate still. WebKit's emulated rAF
-    // cadence can miss this narrow screenshot window; verify its recorded
-    // intermediate frames below rather than imposing a hardware FPS limit.
     if (engine === 'chromium') {
-      await page.waitForFunction(()=>{ const rows = [...document.querySelectorAll('[data-entrance-row]')];
-        return rows.length > 1 && Number(getComputedStyle(rows[0]).opacity) > 0.5 && Number(getComputedStyle(rows.at(-1)).opacity) < 0.25; });
+      // Freeze group playback at the same clock time for a reproducible still.
+      await page.waitForFunction(() => document.querySelector('[data-entrance-row]')?.getAnimations().length > 0);
+      await page.evaluate(() => {
+        for (const row of document.querySelectorAll('[data-entrance-row]')) {
+          for (const animation of row.getAnimations()) {
+            animation.pause();
+            animation.currentTime = 350;
+          }
+        }
+      });
       await page.screenshot({path:path.join(evidence,`${engine}-mid-reveal.png`)});
+      await page.evaluate(() => {
+        for (const row of document.querySelectorAll('[data-entrance-row]')) {
+          for (const animation of row.getAnimations()) animation.play();
+        }
+      });
     }
     results.push({kind:'delayed-fonts-assets-no-native-resize',...await verifyStagger(page)});
     await slow.close();
@@ -118,7 +142,7 @@ async function verifyStagger(page) {
       if(mode==='interaction') assert.equal(await page.locator('.marquee_skip-link').evaluate(e=>e===document.activeElement),true);
       if (mode === 'reduced') {
         const samples = await page.evaluate(() => window.__entrySamples);
-        assert.ok(samples.every(s => s.opacity === 1 && s.rows.every(opacity => opacity === 1)));
+        assert.ok(samples.every(s => s.opacity === 1 && s.rows.every(([left, right]) => left === 0 && right === 0)));
         assert.equal(await page.locator('html').getAttribute('data-marquee-motion-paused'), 'true');
       }
       await page.waitForTimeout(900); assert.equal(await page.evaluate(()=>PageEntrance.isActive()),false);
