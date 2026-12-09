@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-09",
   "reviewer": "OpenAI GPT-6 via Codex, implementation, testing and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "ac212461765ee6023ba9fcf9f54b6b0b4cd19584b38029f0e307159c60e65e81",
+  "changeFingerprint": "fe96595e02b7feb63264a55fab75fda6134f9359448373ebad167ad1d1693e63",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -44,7 +44,7 @@
     },
     "media": {
       "status": "not-applicable",
-      "rationale": "This update reuses the existing SVG bar images and adds no media or institutional assets.",
+      "rationale": "Two documentation screenshots show the existing launcher UI. No runtime media or new artwork are introduced.",
       "sources": []
     },
     "assets-and-approvals": {
@@ -78,7 +78,7 @@
   "approvalStatus": "not-required-for-launcher-interaction-layout",
   "approvalRationale": "The change concerns layout and wheel input. Existing artwork, permissions and lockups are preserved.",
   "approvalEvidence": "No formal institutional approval claimed.",
-  "publicationScope": "Local launcher preview for owner testing.",
+  "publicationScope": "GitHub Pages release of the launcher swipe and spacing fixes, with two UI screenshots for review.",
   "checks": [
     {
       "name": "brand-policy",
@@ -102,8 +102,8 @@
     },
     {
       "name": "owner-acceptance",
-      "result": "pending",
-      "evidence": "The launcher preview awaits review."
+      "result": "passed",
+      "evidence": "The owner requested release of the be7c1585 preview on December 9. No separate physical trackpad result was reported."
     }
   ]
 }
