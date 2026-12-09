@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-09",
   "reviewer": "Codex self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "cd98b27cacc8b876377d042f41d3f7781d00951624637008ab187fd275608a84",
+  "changeFingerprint": "3350b14806fa06c2301a74e6f9f69031bd61e8dfacd495954b83d8c8b0127f4f",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -34,7 +34,7 @@
     },
     "bar-and-exports": {
       "status": "reviewed",
-      "rationale": "The existing snapshot, geometry, clear space, encoding and native clipboard paths are used by the rearranged controls.",
+      "rationale": "Themed exports apply the same half-letter-height clear space to either composition. The fixed artwork scale, placement, theme colors and encoding paths use the existing shared export snapshot.",
       "sources": [
         "logo-system",
         "the-bar",
@@ -98,7 +98,7 @@
     {
       "name": "preview-export-parity",
       "result": "passed",
-      "evidence": "Verified real themed PNG downloads, Waveform GIF progress and dimensions and Chromium clipboard MIME, pixels and receiving-browser paste."
+      "evidence": "Verified real themed PNG downloads, Waveform GIF progress and dimensions and Chromium clipboard MIME, pixels and receiving-browser paste. The updated themed Bar only PNG dimensions and SVG viewport were verified through Ticker downloads."
     },
     {
       "name": "user-acceptance",
