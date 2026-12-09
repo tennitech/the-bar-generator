@@ -171,9 +171,11 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  z-index: 50;
   flex-shrink: 0;
 }
+
+/* The open sidebar paints over the header surface, below its controls. */
+.app-header > :is(.header-brand, .header-actions, .lunar_counter) { z-index: 50; }
 
 .header-brand {
   display: flex;
@@ -1798,7 +1800,7 @@ body.has-logo-animation {
 .app-sidebar::before {
   content: "";
   position: absolute;
-  top: 0;
+  top: var(--sidebar-top-inset);
   left: 0;
   right: 0;
   height: 24px;
@@ -2990,7 +2992,6 @@ body.theme-lunar .lunar_counter {
   position: relative;
   grid-column: 2;
   justify-self: center;
-  z-index: 2;
   display: block;
   font-family: 'RPIGeistMono', monospace;
 }
@@ -3528,7 +3529,10 @@ html[data-input-modality="keyboard"] body :is(.control-input, .report_dialog-inp
 }
 
 /* Extend surfaces to the display edges; keep controls inside the safe area. */
-:root { --header-safe-height: calc(var(--header-height) + env(safe-area-inset-top, 0px)); }
+:root {
+  --header-safe-height: calc(var(--header-height) + env(safe-area-inset-top, 0px));
+  --sidebar-top-inset: var(--header-safe-height);
+}
 body { min-height: 0; }
 .app-header {
   height: var(--header-safe-height);
@@ -3538,6 +3542,9 @@ body { min-height: 0; }
 }
 .app-layout { height: calc(var(--viewport-height) - var(--header-safe-height)); min-height: 0; }
 .app-sidebar {
+  /* Continue the desktop surface behind the action buttons while keeping the scroll area below them. */
+  margin-top: calc(-1 * var(--sidebar-top-inset));
+  padding-top: var(--sidebar-top-inset);
   padding-right: env(safe-area-inset-right, 0px);
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
@@ -3651,14 +3658,14 @@ body { min-height: 0; }
   .app-sidebar {
     top: auto;
     width: 100%;
-    height: var(--mobile-panel-height);
+    height: calc(var(--mobile-panel-height) + var(--editor-dock-height));
     transform: translateY(100%);
     border-top: 1px solid var(--border-color);
     border-left: 0;
     padding-left: env(safe-area-inset-left, 0px);
   }
   .app-sidebar.active { transform: translateY(0); }
-  .app-layout:has(.app-sidebar.active) .app-main { margin-right: 0; margin-bottom: var(--mobile-panel-height); }
+  .app-layout:has(.app-sidebar.active) .app-main { margin-right: 0; margin-bottom: calc(var(--mobile-panel-height) + var(--editor-dock-height)); }
   .app-layout:has(.app-sidebar.active) .zoom_controls { display: none; }
 }
 
@@ -4098,9 +4105,12 @@ body:is(.theme-white-on-red, .theme-gray-on-red) .header_launcher-link {
 @media (max-width: 900px), (pointer: coarse) and (max-width: 1100px) {
   :root {
     --editor-dock-height: calc(3.5rem + env(safe-area-inset-bottom, 0px));
+    --sidebar-top-inset: 0px;
     --export-panel-width: min(19.5rem, calc(100vw - 1rem));
   }
-  .app-layout { margin-bottom: var(--editor-dock-height); }
+  .app-layout { background-color: var(--bg-canvas); }
+  .app-main { margin-bottom: var(--editor-dock-height); }
+  .app-sidebar { padding-bottom: var(--editor-dock-height); }
   .app-header { padding-left: max(0.5rem, env(safe-area-inset-left, 0px)); }
   .header_launcher-link {
     min-width: 2.75rem;
@@ -4119,7 +4129,6 @@ body:is(.theme-white-on-red, .theme-gray-on-red) .header_launcher-link {
     justify-content: center;
     padding-inline: max(0.5rem, env(safe-area-inset-left, 0px)) max(0.5rem, env(safe-area-inset-right, 0px));
     padding-bottom: env(safe-area-inset-bottom, 0px);
-    background: var(--bg-canvas);
   }
   .header-actions > .save-section { position: static; flex: 0 1 12rem; }
   .header-actions .save-button.primary-button { width: 100%; }

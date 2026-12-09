@@ -52,7 +52,7 @@ async function main() {
       await page.setViewportSize(viewport);
       for (const style of ['solid', 'ruler', 'wave-quantum', 'lunar']) {
       await page.goto(`${base}/generator/${style}/`);
-      await page.locator('#p5-container canvas').waitFor();
+      await page.locator('#p5-container canvas[data-preview-ready="true"]').waitFor();
       const themes = await page.locator('#color-mode-select option').evaluateAll(options =>
         options.filter(option => !option.disabled && !option.hidden).map(option => option.value));
       for (const theme of themes) {
@@ -66,7 +66,7 @@ async function main() {
       }
       const selected = await page.locator('#color-mode-select').inputValue();
       await page.reload();
-      await page.locator('#p5-container canvas').waitFor();
+      await page.locator('#p5-container canvas[data-preview-ready="true"]').waitFor();
       assert.equal(await page.locator('#color-mode-select').inputValue(), selected, 'native values/URLs survive reload');
       await checkSurface(false);
       console.log(`${browserName} ${viewport.width} ${style}: all available themes, launcher contrast tokens, open/close surfaces and reload passed`);
@@ -74,7 +74,7 @@ async function main() {
     }
     await page.setViewportSize({ width: 390, height: 664 });
     await page.goto(`${base}/generator/binary/`);
-    await page.locator('#p5-container canvas').waitFor();
+    await page.locator('#p5-container canvas[data-preview-ready="true"]').waitFor();
     const labels = await page.locator('.control-select').evaluateAll(selects => selects.flatMap(select =>
       [...select.options].map(option => ({ value: option.value, label: option.textContent.trim() }))));
     assert.ok(labels.every(({ label }) => label !== label.toUpperCase()), 'native option labels use natural case');

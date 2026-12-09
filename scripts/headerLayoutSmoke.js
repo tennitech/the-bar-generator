@@ -9,6 +9,34 @@ const {
 const base = process.env.RPI_SITE_URL || 'http://127.0.0.1:8000';
 const engine = process.env.RPI_BROWSER || 'chromium';
 const evidence = process.env.RPI_HEADER_EVIDENCE || '/tmp/rpi-header-evidence';
+async function checkSidebarEdge(page, compact) {
+  const edge = await page.locator('#app-sidebar').evaluate(sidebar => {
+    const sidebarBox = sidebar.getBoundingClientRect();
+    const scroller = sidebar.querySelector('.sidebar-scroll').getBoundingClientRect();
+    const footer = sidebar.querySelector('.sidebar-footer').getBoundingClientRect();
+    const header = document.querySelector('.app-header').getBoundingClientRect();
+    const actions = document.querySelector('.header-actions').getBoundingClientRect();
+    const toggle = document.getElementById('mobile-menu-toggle');
+    const button = toggle.getBoundingClientRect();
+    const x = sidebarBox.right - 4;
+    return {
+      top: sidebarBox.top, bottom: sidebarBox.bottom,
+      topSurface: document.elementFromPoint(x, 1)?.closest('#app-sidebar') === sidebar,
+      bottomSurface: document.elementsFromPoint(x, innerHeight - 1).includes(sidebar),
+      headerBottom: header.bottom, scrollTop: scroller.top,
+      actionsTop: actions.top, footerBottom: footer.bottom, height: innerHeight,
+      toggleReachable: toggle.contains(document.elementFromPoint(button.x + button.width / 2, button.y + button.height / 2))
+    };
+  });
+  assert.ok(edge.toggleReachable, JSON.stringify(edge));
+  if (compact) {
+    assert.ok(Math.abs(edge.bottom - edge.height) < 1 && edge.bottomSurface, JSON.stringify(edge));
+    assert.ok(edge.footerBottom <= edge.actionsTop + 1, JSON.stringify(edge));
+  } else {
+    assert.ok(Math.abs(edge.top) < 1 && edge.topSurface, JSON.stringify(edge));
+    assert.ok(edge.scrollTop >= edge.headerBottom - 1, JSON.stringify(edge));
+  }
+}
 async function measure(page) {
   return page.evaluate(() => {
     const box = e => {
@@ -38,7 +66,7 @@ async function measure(page) {
       labelVisible: title.querySelector('.header_launcher-label').getClientRects().length > 0,
       topSurface: getComputedStyle(document.querySelector('.app-header')).backgroundColor,
       canvasSurface: getComputedStyle(document.querySelector('.logo-container')).backgroundColor,
-      workspace: box(document.querySelector('.app-layout')),
+      workspace: box(document.querySelector('.app-main')),
       github: box(document.querySelector('.header-actions > a')),
       opacity: getComputedStyle(title).opacity,
       overflow: title.scrollWidth > title.clientWidth + 1,
@@ -149,6 +177,7 @@ function check(m, compact) {
         const compact = c.width <= 900 || c.touch && c.width <= 1100;
         const m = await measure(page);
         check(m, compact);
+        if (!compact) await checkSidebarEdge(page, false);
         if (theme === 'lunar') {
           await page.locator('#save-button').focus();
           const note = page.locator('#export-blocked-note');
@@ -176,6 +205,7 @@ function check(m, compact) {
         await page.keyboard.press('Escape');
         assert.equal(await page.locator('#save-button').getAttribute('aria-expanded'), 'false');
         await page.locator('#mobile-menu-toggle').click();
+        if (compact) await checkSidebarEdge(page, true);
         await page.locator('#mobile-menu-toggle').click();
         await page.waitForTimeout(60);
         check(await measure(page), compact);

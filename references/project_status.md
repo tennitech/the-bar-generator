@@ -5,8 +5,11 @@ launcher uses regular-weight RPIGeist as a standalone link, and GitHub,
 Export, and the design controls toggle form a group at the upper right.
 In the compact layout, the link shows an arrow with its accessible name
 and the actions sit above the bottom safe area. The workspace reserves
-that row so the preview, zoom tools, and design controls stay clear of
-the actions. Export opens above the row and scrolls in short viewports.
+that row so the preview and zoom tools stay clear of the actions. The
+open sidebar reaches the viewport edge behind the buttons at the top
+on desktop and at the bottom in compact layouts. Its scroll area and
+footer leave room for the buttons. Export opens above the compact row
+and scrolls in short viewports.
 
 ## December 9 launcher swipe and row spacing
 

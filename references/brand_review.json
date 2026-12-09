@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-09",
   "reviewer": "OpenAI GPT-6 via Codex, source review, implementation, browser testing and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "ad951f3633d11f72a243641559d1b25dada70d31d4fa1fd80671723397b58444",
+  "changeFingerprint": "59f31a246f512b5c7d7a816ecc6e8096197e7fa0664a5e57ade8429f9990868f",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "The top surface uses the existing canvas color and the standalone launcher link uses regular-weight RPIGeist. Contrast is evaluated against the canvas independently of the logo ink. On compact layouts the action group sits in a reserved row above the safe area, and the Export popup opens into the available space above it. The launcher reveals its outline on keyboard focus.",
+      "rationale": "The top surface uses the existing canvas color and the standalone launcher link uses regular-weight RPIGeist. Contrast is evaluated against the canvas independently of the logo ink. On compact layouts the action group sits in a reserved row above the safe area, and the Export popup opens into the available space above it. The launcher reveals its outline on keyboard focus. The open sidebar paints behind the desktop actions up to the top edge and behind the compact actions down to the bottom edge. The controls and sidebar scrolling area remain independently reachable.",
       "sources": [
         "design-principles",
         "color",
@@ -93,17 +93,17 @@
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Chromium and WebKit exercised the desktop, phone and short landscape layout with reduced motion, launcher navigation, keyboard focus, sidebar toggles and export popup bounds. The Chromium theme smoke covered all ten available colors and measured launcher contrast. The WebKit mobile theme smoke covered all available colors on four routes in portrait and landscape, independent browser surfaces, repeated toggles, reload, Escape and viewport resize. The dark theme desktop and phone screenshots show the resulting placement. Both browsers passed 48 layout, first-paint and keyboard interaction cases, including local iframe fixtures and Mission Control’s unavailable Export explanation. The mobile theme smoke passed in both browsers."
+      "evidence": "Chromium and WebKit exercised the desktop, phone and short landscape layout with reduced motion, launcher navigation, keyboard focus, sidebar toggles and export popup bounds. The Chromium theme smoke covered all ten available colors and measured launcher contrast. The WebKit mobile theme smoke covered all available colors on four routes in portrait and landscape, independent browser surfaces, repeated toggles, reload, Escape and viewport resize. The dark theme desktop and phone screenshots show the resulting placement. Both browsers passed 48 layout, first-paint and keyboard interaction cases, including local iframe fixtures and Mission Control’s unavailable Export explanation. The mobile theme smoke passed in both browsers. The follow-up measures the open sidebar against the desktop top and compact bottom in both engines, including layout breakpoints and the action button hit target. The refreshed Ring Wavefunction screenshots show the sidebar open in both layouts."
     },
     {
       "name": "preview-export-parity",
       "result": "passed",
-      "evidence": "The settings-first export smoke passed in Chromium and WebKit at six widths, including actual PNG downloads. A focused layout run downloaded SVGs through the editor in Chromium and WebKit on desktop, phone and short landscape. The theme smoke decoded sample transparent PNGs and checked their alpha."
+      "evidence": "The settings-first export smoke passed in Chromium and WebKit at six widths, including actual PNG downloads. A focused layout run downloaded SVGs through the editor in Chromium and WebKit on desktop, phone and short landscape. The theme smoke decoded sample transparent PNGs and checked their alpha. The edge follow-up also downloaded PNG and SVG from Ring Wavefunction in both engines at 1440 px desktop, 390 px portrait and 844 × 290 px landscape."
     },
     {
       "name": "owner-acceptance",
       "result": "pending",
-      "evidence": "The preview is ready for owner testing. The screenshot is the typography reference. Exact computed typography and the installed private Frontify embed remain to be verified."
+      "evidence": "The owner reviewed the previous desktop preview at 73242d4e and requested the sidebar edge extension. Acceptance of the updated desktop and mobile layouts and private Brand Hub verification are pending."
     }
   ]
 }
