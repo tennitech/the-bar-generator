@@ -65,13 +65,16 @@ async function verifyExportInvariant(browser) {
       }
       return { header, ...files };
     }
-    const fit = await capture(1), enlarged = await capture(4);
-    assert.equal(enlarged.header, fit.header, 'inspection zoom must not alter header SVG geometry');
-    assert.ok(enlarged.SVG.equals(fit.SVG), 'inspection zoom must not alter exported SVG');
-    assert.ok(enlarged.PNG.equals(fit.PNG), 'inspection zoom must not alter exported PNG');
-    assert.equal(fit.PNG.readUInt32BE(16), 1160);
-    assert.equal(fit.PNG.readUInt32BE(20), 762);
-    console.log(`${browserName}: Triangle Grid Fit/400% header, SVG and 1160x762 PNG are identical at DPR 3.`);
+    const fit = await capture(1);
+    for (const zoom of [0.25, 4]) {
+      const sample = await capture(zoom);
+      assert.equal(sample.header, fit.header, 'inspection zoom must not alter header SVG geometry');
+      assert.ok(sample.SVG.equals(fit.SVG), 'inspection zoom must not alter exported SVG');
+      assert.ok(sample.PNG.equals(fit.PNG), 'inspection zoom must not alter exported PNG');
+    }
+    assert.equal(fit.PNG.readUInt32BE(16), 4752);
+    assert.equal(fit.PNG.readUInt32BE(20), 3121);
+    console.log(`${browserName}: Triangle Grid 25%/Fit/400% header, SVG and default 4752x3121 PNG are identical at DPR 3.`);
   } finally { await page.close(); }
 }
 

@@ -47,7 +47,10 @@ async function main() {
       await page.locator('#save-button').tap();
       const promise = page.waitForEvent('download');
       await page.locator('#save-svg').tap();
-      return fs.readFile(await (await promise).path());
+      const bytes = await fs.readFile(await (await promise).path());
+      await page.keyboard.press('Escape');
+      await page.locator('#save-menu').waitFor({ state: 'hidden' });
+      return bytes;
     }
     await open();
     const exportBefore = await svg();
@@ -92,7 +95,10 @@ async function main() {
     const exportAfter = await svg();
     assert.deepEqual(exportAfter, exportBefore, 'viewer transforms must not change the actual SVG');
     await pinch(150, 15);
-    assert.equal((await state()).level, 1);
+    assert.ok((await state()).level < 1, 'pinch inward should go below Fit');
+    await pinch(150, 15);
+    assert.equal((await state()).level, 0.25);
+    assert.deepEqual(await svg(), exportBefore, 'zoomed-out viewer must not change the actual SVG');
 
     // Add/remove a finger without a jump, then continue one-finger panning.
     await page.evaluate(() => setZoomLevel(2, { resetPan: true, immediate: true }));
@@ -145,7 +151,7 @@ async function main() {
     assert.ok((await state()).pageScale > 1.1);
     assert.equal((await state()).level, 1);
     assert.deepEqual(errors, []);
-    console.log('chromium viewer touch passed: actual two-finger pinch, anchor/centroid, 100–400% limits, one/two-finger transitions, cancellation, sheet/tap, rotation, stable toolbar, identical SVG and native page pinch outside viewer');
+    console.log('chromium viewer touch passed: actual two-finger pinch, anchor/centroid, 25–400% limits, one/two-finger transitions, cancellation, sheet/tap, rotation, stable toolbar, identical SVG and native page pinch outside viewer');
   } finally { await browser.close(); }
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

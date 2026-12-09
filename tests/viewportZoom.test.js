@@ -23,9 +23,15 @@ test('button stops remain useful from custom values and at both limits', () => {
   expect(getNextZoom(1, 1)).toBe(1.25);
   expect(getNextZoom(1.8, 1)).toBe(2);
   expect(getNextZoom(1.8, -1)).toBe(1.5);
-  expect(getNextZoom(1, -1)).toBe(1);
+  expect(getNextZoom(1, -1)).toBe(0.75);
+  expect(getNextZoom(0.75, 1)).toBe(1);
+  expect(getNextZoom(0.65, -1)).toBe(0.5);
+  expect(getNextZoom(0.5, -1)).toBe(0.25);
+  expect(getNextZoom(0.25, -1)).toBe(0.25);
   expect(getNextZoom(4, 1)).toBe(4);
-  expect(clampZoom(0.5)).toBe(1);
+  expect(clampZoom(0.5)).toBe(0.5);
+  expect(clampZoom(0.1)).toBe(0.25);
+  expect(clampZoom(undefined)).toBe(1);
   expect(clampZoom(5)).toBe(4);
 });
 

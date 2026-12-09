@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "reviewedOn": "2026-12-09",
-  "reviewer": "OpenAI GPT-6 via Codex, research, implementation, documentation, testing and self-review",
+  "reviewer": "OpenAI via Codex, research, implementation, testing and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "5e5071b006ecd3fe5da7359d244da9a689ced1a4ee3a0477ffc94b618b662326",
+  "changeFingerprint": "558eb38554052481a4f0f143425e8a9e9b1731c7788979aebbaf211a74a0d46c",
   "areas": {
     "foundations": {
       "status": "reviewed",
-      "rationale": "The generator still lets users explore the existing bar patterns and capture the design they selected. The ZIP collects the same supported files in one action.",
+      "rationale": "The inspection control lets users compare how the generated mark reads at smaller and larger scales using the existing preview.",
       "sources": [
         "home",
         "about-our-brand",
@@ -16,7 +16,7 @@
     },
     "copy": {
       "status": "reviewed",
-      "rationale": "Removed the clear-space sentence from the export menu while keeping the raster dimensions. Download all (ZIP) names the action and file type, and its accessible name identifies which formats are included.",
+      "rationale": "Zoom help states the available percentages and identifies 100 percent as Fit. The status describes the whole mark at and below Fit.",
       "sources": [
         "naming-conventions",
         "voice-tone"
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "Download all (ZIP) uses the existing action style and follows the individual download and copy controls. The native button works with keyboard and touch, and uses the current export progress, cancel and focus behavior. The existing settings and disabled-format explanations remain available in the scrollable menu.",
+      "rationale": "The zoom control starts at Fit. A shared range governs button stops, typed values, wheel input and gestures. The field exposes 25 through 400 percent to assistive technology, and the zoom-out button is enabled until the minimum.",
       "sources": [
         "design-principles",
         "color",
@@ -34,7 +34,7 @@
     },
     "bar-and-exports": {
       "status": "reviewed",
-      "rationale": "The ZIP stores files made by the individual export paths using the chosen composition, background and size. Capture occurs before yielding and preserves the still and GIF phase rules. The SVG viewport, raster dimensions, clear space, palette, artwork, format eligibility and GIF timing are unchanged.",
+      "rationale": "Zoom applies a uniform viewport transform. The official letterforms, bar placement and reference geometry are preserved. The smaller scale is for inspection. Final placement still uses the applicable size and clear-space guidance.",
       "sources": [
         "logo-system",
         "the-bar",
@@ -44,17 +44,17 @@
     },
     "media": {
       "status": "not-applicable",
-      "rationale": "The review image shows the existing export control set and new ZIP button. It contains only interface labels and icons. The app adds no media assets.",
+      "rationale": "The review screenshots show the existing Solid preview and controls. The product introduces no media or special applications.",
       "sources": []
     },
     "assets-and-approvals": {
       "status": "not-applicable",
-      "rationale": "Existing renderers and export restrictions apply to every ZIP entry. The change introduces no locked artwork, redistribution permission, new asset, library submission or dependency.",
+      "rationale": "The existing artwork and fonts are used in the same generator. The change creates no mark, lockup, asset or library submission.",
       "sources": []
     },
     "governance": {
       "status": "not-applicable",
-      "rationale": "The governing rules, captured source pages and validation rules are unchanged.",
+      "rationale": "The brand archive, policy and validation rules retain their existing scope.",
       "sources": []
     }
   },
@@ -72,38 +72,38 @@
       "B09",
       "B10"
     ],
-    "disposition": "B01–B10 retain their documented scope. Packaging the files preserves the existing composition, palette, clearance, and format controls and adds no new artwork or permissions."
+    "disposition": "B01–B10 retain their documented scope. This change adjusts the viewing scale for existing compositions."
   },
   "requiresFormalApproval": false,
-  "approvalStatus": "not-required-for-export-packaging",
-  "approvalRationale": "This adds a single download for existing eligible outputs. The export content, logo assets and availability restrictions are unchanged.",
+  "approvalStatus": "not-required-for-preview-zoom",
+  "approvalRationale": "The range applies only to the local inspection transform and uses existing artwork. No new brand treatment, asset distribution or submission is proposed.",
   "approvalEvidence": "No formal institutional approval claimed.",
-  "publicationScope": "Draft review in the existing public repository. Owner testing and release authorization for this change are pending.",
+  "publicationScope": "The owner authorized release to the existing GitHub repository and GitHub Pages. The package contains the zoom implementation, routed cache references, tests, project and brand review records, and screenshots of the existing generator UI.",
   "checks": [
     {
       "name": "brand-policy",
       "result": "passed",
-      "evidence": "The brand guard verifies captured source integrity and the fingerprint of this change."
+      "evidence": "Checked archived source integrity and the final changed-file fingerprint with the brand guard."
     },
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "All 1298 Jest tests in 106 suites passed on Node 22.23.0."
+      "evidence": "All 1,298 Jest tests in 106 suites passed on Node 22.23.0, including below-Fit button steps and clamping."
     },
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Chromium and WebKit passed six menu viewports (320, 390, 844, 900, 901 and 1440 px) under reduced motion: the old line is absent, actions stay in the scrollable menu, button labels meet 4.5:1 text contrast, and Enter requests one ZIP from the focused button. Both engines also passed iPhone 13 touch emulation for eligibility, ZIP download, cancel without a file and retry. Native assistive-technology output and an actual phone were not tested."
+      "evidence": "Chromium and WebKit exercised Solid at 1440 × 900 and 390 × 664, including startup/reload, zoom buttons and disabled minimum, numeric input, spinbutton arrows, Fit, desktop shortcuts and scroll, compact taps and reduced motion. Inspected both Chromium screenshots at 25 percent. Computed zoom text #111111 on #ffffff (18.9:1). Chromium touch smoke reached the minimum with a two-finger pinch and verified native page pinch outside the viewer."
     },
     {
       "name": "preview-export-parity",
       "result": "passed",
-      "evidence": "Python zipfile independently verified all archive CRCs. Chromium and WebKit archive entries matched the same individual downloads byte for byte for transparent Bar + RPI Triangles (PNG/SVG) and themed Bar only Ticker (PNG/SVG/JPG/GIF). Verified raster dimensions, SVG viewBoxes and background element, and GIF infinite-loop metadata. Existing preview, geometry and renderer paths remain unchanged."
+      "evidence": "Chromium and WebKit produced identical Triangle Grid headers and byte-identical downloaded SVG and default 4752 × 3121 PNG at 25, 100 and 400 percent. Chromium touch smoke confirmed unchanged downloadable Solid SVG across zoom levels. After integrating the bulk-export release, Chromium also verified settings-first actions, PNG and ZIP downloads and six viewport bounds."
     },
     {
-      "name": "owner-acceptance",
+      "name": "user-acceptance",
       "result": "pending",
-      "evidence": "The owner requested the changes. Testing and acceptance of this revision are pending."
+      "evidence": "Awaiting confirmation that the owner tested 25 percent and Fit at the Solid route. Release authorization was given on December 9. Physical-device and native assistive-technology checks remain unverified."
     }
   ]
 }
