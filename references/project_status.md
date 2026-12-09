@@ -1,8 +1,9 @@
 ## December 9 settings-first export menu
 
-Composition, theme background and size appear first, followed by shared pixel
+Composition, Background and Size appear first, followed by shared pixel
 dimensions and the file actions. All controls are visible. The menu uses two
-compact composition cards, a three-choice size row, and paired PNG and SVG
+compact composition cards, a full Background choice with Transparent and
+Theme color options, a three-choice size row, and paired PNG and SVG
 actions. JPG and available GIF actions show disabled reasons in place.
 Geometry and encoding use the existing export snapshot.
 

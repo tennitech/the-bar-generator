@@ -15,7 +15,7 @@
   <link rel="preload" href="assets/fonts/RPIGeist-Medium.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/RPIGeist-Bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/RPIGeistMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link href="css/style.css?v=20261209-export-settings-first" rel="stylesheet" type="text/css" />
+  <link href="css/style.css?v=20261209-export-background-choice" rel="stylesheet" type="text/css" />
   <link href="css/editor-accessibility.css?v=20261111-color-help-gap" rel="stylesheet" type="text/css">
   <script src="js/utils/editorAccessibility.js?v=20261110-larger-controls-release"></script>
   <link href="css/page-entrance.css?v=20261104-letter-resolve" rel="stylesheet" type="text/css">
@@ -139,10 +139,19 @@
                 </label>
               </div>
             </fieldset>
-            <label class="export_background">
-              <input id="export-include-background" type="checkbox">
-              <span>Include theme background</span>
-            </label>
+            <fieldset class="export_background">
+              <legend class="export_size-label">Background</legend>
+              <div class="export_pair">
+                <label class="export_background-option export_choice">
+                  <input id="export-background-transparent" type="radio" name="export-background" checked>
+                  <span class="export_choice-label"><span class="export_choice-text">Transparent</span><span class="export_choice-reserve" aria-hidden="true">Transparent</span></span>
+                </label>
+                <label class="export_background-option export_choice">
+                  <input id="export-include-background" type="radio" name="export-background">
+                  <span class="export_choice-label"><span class="export_choice-text">Theme color</span><span class="export_choice-reserve" aria-hidden="true">Theme color</span></span>
+                </label>
+              </div>
+            </fieldset>
             <span id="export-size-label" class="export_size-label">Size</span>
             <select id="export-size-select" hidden aria-hidden="true" tabindex="-1">
               <option value="large" selected>High resolution</option>
@@ -1114,7 +1123,7 @@
   <script src="js/utils/exportOptions.js?v=20261209-current-bar-swatches"></script>
   <script src="js/utils/transparentGif.js?v=20261208-shared-export-size"></script>
   <script src="js/utils/embedSupport.js?v=20261103-save-removal"></script>
-  <script src="js/utils/exportUi.js?v=20261209-export-settings-first"></script>
+  <script src="js/utils/exportUi.js?v=20261209-export-background-choice"></script>
   <script src="js/utils/barInformation.js?v=20261208-runway-about"></script>
   <script>BarInformation.sync();</script>
   <script src="js/utils/animationPalette.js?v=20261103-save-removal"></script>

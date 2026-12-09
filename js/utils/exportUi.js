@@ -2,7 +2,7 @@
   let active = null, nextId = 0, lastProgressAt = 0, selectedComposition = 'logo';
   let lastContext = null, designRevision = 0, creditsContext = false;
   const byId = id => document.getElementById(id);
-  const controls = () => ['save-png', 'save-jpg', 'save-svg', 'save-loop-gif', 'export-size-select', 'export-size-large', 'export-size-medium', 'export-size-standard', 'copy-svg', 'copy-png', 'export-composition-logo', 'export-composition-bar', 'export-include-background'].map(byId).filter(Boolean);
+  const controls = () => ['save-png', 'save-jpg', 'save-svg', 'save-loop-gif', 'export-size-select', 'export-size-large', 'export-size-medium', 'export-size-standard', 'copy-svg', 'copy-png', 'export-composition-logo', 'export-composition-bar', 'export-background-transparent', 'export-include-background'].map(byId).filter(Boolean);
   const text = (id, value) => { const element = byId(id); if (element) element.textContent = value; };
   function size() { const value = byId('export-size-select')?.value; return value === 'standard' || value === 'medium' ? value : 'large'; }
   function includeBackground() { return Boolean(byId('export-include-background')?.checked); }
@@ -299,7 +299,9 @@
         sync(false);
       });
     }
-    byId('export-include-background')?.addEventListener('change', () => sync(false));
+    for (const id of ['export-background-transparent', 'export-include-background']) {
+      byId(id)?.addEventListener('change', () => sync(false));
+    }
     byId('save-jpg')?.addEventListener('click', () => runLogoExport('jpg'));
     byId('export-size-select')?.addEventListener('change', () => sync(false));
     byId('export-cancel')?.addEventListener('click', () => {

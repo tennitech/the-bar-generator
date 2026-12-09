@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-09",
   "reviewer": "OpenAI GPT-6 via Codex, implementation, testing and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "3e3823ea5ce78aa8e6860cf60404d597fd1cd916802d3fb2fc678edc8bdc42d9",
+  "changeFingerprint": "83b935dcbc75e8ed9d2519fb783129d90dc0aaa309d6481b34fd85e8711de4d9",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "A compact settings-first menu puts native composition, background and size controls before all visible file actions. Neutral surfaces and official silhouette previews follow the source design principles.",
+      "rationale": "Composition, Background and Size are equally identified sections. Background has two native radio choices, with larger separation between settings and paired actions. Official silhouette geometry and neutral palette are reused.",
       "sources": [
         "design-principles",
         "color",

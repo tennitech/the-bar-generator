@@ -25,7 +25,7 @@ const evidence = process.env.RPI_EVIDENCE_DIR;
           ring: [style.outlineWidth, style.outlineOffset, style.outlineColor] };
       }));
       const before = await appearance();
-      assert.equal(before.length, 5);
+      assert.equal(before.length, 7);
       for (const row of before) {
         assert.equal(row.borderWidth, '1px');
         assert.deepEqual(row.radio, ['16px', '16px']);
@@ -39,11 +39,11 @@ const evidence = process.env.RPI_EVIDENCE_DIR;
       await page.keyboard.press('ArrowRight');
       assert.equal(await page.locator('#export-composition-bar').isChecked(), true);
       await page.keyboard.press('Tab');
-      assert.equal(await page.evaluate(() => document.activeElement.id), 'export-include-background');
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'export-background-transparent');
       assert.equal(await page.locator('#save-jpg').isDisabled(), true);
-      await page.keyboard.press('Space');
+      await page.keyboard.press('ArrowRight');
       assert.equal(await page.locator('#save-jpg').isEnabled(), true);
-      await page.keyboard.press('Space');
+      await page.keyboard.press('ArrowLeft');
       await page.keyboard.press('Tab');
       assert.equal(await page.evaluate(() => document.activeElement.id), 'export-size-large');
       await page.keyboard.press('ArrowDown');
@@ -66,7 +66,7 @@ const evidence = process.env.RPI_EVIDENCE_DIR;
       assert.equal(await page.getByRole('radio', { name: 'High resolution', exact: true }).count(), 1);
       // Busy jobs retain selection, block changes, and recover on cancel/finish.
       await page.evaluate(() => { window.exportChoiceTestJob = logoExportUI.begin('gif'); });
-      for (const id of ['export-composition-logo', 'export-composition-bar', 'export-size-large', 'export-size-medium', 'export-size-standard', 'export-include-background', 'save-png', 'save-jpg']) {
+      for (const id of ['export-composition-logo', 'export-composition-bar', 'export-size-large', 'export-size-medium', 'export-size-standard', 'export-background-transparent', 'export-include-background', 'save-png', 'save-jpg']) {
         assert.equal(await page.locator(`#${id}`).isDisabled(), true);
       }
       await page.locator('#export-cancel').click();

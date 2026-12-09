@@ -66,7 +66,7 @@ const base = process.env.RPI_SITE_URL || 'http://127.0.0.1:4322';
     await page.waitForFunction(() => !logoExportUI.isBusy());
     const themed = await read('png');
     assert.deepEqual([themed.width, themed.height, themed.corner], [1446, 1048, [214, 0, 28, 255]]);
-    await page.locator('#export-include-background').uncheck();
+    await page.locator('#export-background-transparent').check();
     if (caps.svg) {
       await page.evaluate(() => { window.__expectedSVG = captureLogoExportSnapshot().svgSource; });
       await open(); await page.locator('#copy-svg').click(); await page.waitForFunction(() => !logoExportUI.isBusy());

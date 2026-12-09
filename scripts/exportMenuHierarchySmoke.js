@@ -49,14 +49,14 @@ const evidence = process.env.RPI_EVIDENCE_DIR;
       assert(contrast.every(ratio => ratio >= 4.5), JSON.stringify(contrast));
       if (evidence) await menu.screenshot({ path: `${evidence}/${engine}-${width}-default.png` });
       assert(await menu.evaluate(element => {
-        const controls = ['#export-composition-logo', '#export-include-background', '#export-size-large', '#save-png']
+        const controls = ['#export-composition-logo', '#export-background-transparent', '#export-size-large', '#save-png']
           .map(selector => element.querySelector(selector));
         return controls.slice(1).every((control, index) => controls[index].compareDocumentPosition(control) & Node.DOCUMENT_POSITION_FOLLOWING);
       }));
       if (engine === 'chromium') {
         await page.locator('#export-composition-logo').focus();
         await page.keyboard.press('Tab');
-        assert.equal(await page.evaluate(() => document.activeElement.id), 'export-include-background');
+        assert.equal(await page.evaluate(() => document.activeElement.id), 'export-background-transparent');
         await page.keyboard.press('Tab');
         assert.equal(await page.evaluate(() => document.activeElement.id), 'export-size-large');
         await page.keyboard.press('Tab');
