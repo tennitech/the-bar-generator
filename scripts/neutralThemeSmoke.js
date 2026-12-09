@@ -58,15 +58,6 @@ async function themeRowCheck(page, mode, scheme) {
   assert.equal(selected.shadow, 'none');
   assert.equal(await wrapper.locator('[data-color-theme-swatch]').count(), 0);
   assert.equal(await row.getAttribute('aria-selected'), 'true');
-  if (mode === 'lunar') {
-    for (const label of [trigger.locator('.color_theme-label'), row.locator('.color_theme-label')]) {
-      const colors = await label.evaluate(el => {
-        const css = getComputedStyle(el);
-        return { text: css.color, background: css.backgroundColor };
-      });
-      assert.deepEqual(colors, { text: rgb('#d6001c'), background: rgb('#e1edf5') });
-    }
-  }
   assert.notEqual(await row.evaluate(el => getComputedStyle(el, '::after').content), 'none');
   assert.equal(await row.locator('.color_theme-indicator').count(), 0);
 
@@ -102,6 +93,24 @@ async function themeRowCheck(page, mode, scheme) {
   await trigger.press(idleValue === values[0] ? 'End' : 'Home');
   assert.deepEqual(await idle.evaluate(read), neutral);
   assert.equal((await row.evaluate(read)).bg, rgb(expectedBackground));
+  if (mode === 'lunar') {
+    const activeLabel = row.locator('.color_theme-label');
+    const labelSurface = label => label.evaluate(el => getComputedStyle(el).backgroundColor);
+    assert.equal(await labelSurface(trigger.locator('.color_theme-label')), 'rgba(0, 0, 0, 0)');
+    await row.hover();
+    const hovered = await row.evaluate(read);
+    assert.equal(hovered.bg, rgb('#0b1422'));
+    assert.equal(hovered.markInk, rgb('#d6001c'));
+    assert.equal(await labelSurface(activeLabel), 'rgba(0, 0, 0, 0)');
+    const renderedInk = await activeLabel.evaluate(el => {
+      const canvas = document.createElement('canvas');
+      const context = canvas.getContext('2d');
+      context.fillStyle = getComputedStyle(el).color;
+      context.fillRect(0, 0, 1, 1);
+      return Array.from(context.getImageData(0, 0, 1, 1).data).slice(0, 3);
+    });
+    assert.ok(contrast(renderedInk, [11, 20, 34]) >= 4.5);
+  }
   if (mode === 'blue') await page.screenshot({ path: path.join(evidence, engine + '-theme-rows.png'), scale: 'css' });
   await trigger.press('Escape');
   assert.equal(await page.locator('#color-mode-select').inputValue(), mode);

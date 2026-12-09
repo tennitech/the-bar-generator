@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-09",
   "reviewer": "OpenAI GPT-6 via Codex, implementation and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "4f4b1ff74d050776be53ff814e80c895762865ba2d228984b90ed12121a529ad",
+  "changeFingerprint": "dfca27078ee5803686b608e5a2591b223ac5bfdb079f194c17f7339fb963df90",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "Each revealed color row shows the current bar through the shared preview renderer. The miniature uses the option ink, fixed viewport and captured frame. Mission Control uses its navy panel and the same thumbnail layout. The picker retains its text label, focus outline and selected indicator. The Mission Control option and selected value use RPI red on a compact RPI silver surface with 4.55:1 text contrast.",
+      "rationale": "Each revealed color row shows the current bar through the shared preview renderer. The miniature uses the option ink, fixed viewport and captured frame. Mission Control uses its navy panel and the same thumbnail layout. The picker retains its text label, focus outline and selected indicator. Hover and keyboard focus use exact RPI red on the Mission Control thumbnail and a lighter tint for label contrast on navy.",
       "sources": [
         "design-principles",
         "color",
@@ -93,7 +93,7 @@
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Chromium desktop pointer and keyboard plus WebKit mobile touch and keyboard matched the active Triangle Grid configuration, refreshed after an edit, captured a Ticker frame, and displayed the appropriate Artemis source in Mission Control. Visually inspected desktop and mobile thumbnails. Chromium color smoke verified exact row colors, geometry, accessible focus, contrast and viewport fit. The legacy style-picker count and WebKit guidance focus assertions also fail on the preceding build. Chromium and WebKit verified the exact RPI red and silver on the Mission Control value and option at widths of 320 and 1440 CSS px, including keyboard focus and spacing beside the bar thumbnail."
+      "evidence": "Chromium desktop pointer and keyboard plus WebKit mobile touch and keyboard matched the active Triangle Grid configuration, refreshed after an edit, captured a Ticker frame, and displayed the appropriate Artemis source in Mission Control. Visually inspected desktop and mobile thumbnails. Chromium color smoke verified exact row colors, geometry, accessible focus, contrast and viewport fit. The legacy style-picker count and WebKit guidance focus assertions also fail on the preceding build. Chromium and WebKit verified the navy row, exact red SVG fill, contrasting red label, transparent label surface and ordinary selected value at 320 and 1440 CSS px. Pointer hover and keyboard focus were checked, and the Chromium color smoke measured at least 4.5:1 text contrast."
     },
     {
       "name": "preview-export-parity",
