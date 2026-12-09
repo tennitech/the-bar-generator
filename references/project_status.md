@@ -1,3 +1,10 @@
+## December 9 routed export menu cache repair
+
+Routed generator pages could reuse the previous HTML shell while loading
+current styles and scripts. The route stubs, Home prefetch and bootstrap now
+agree on a new shell URL. The bootstrap revalidates the shared document
+before using it. The menu layout and exported files are those of PR #264.
+
 ## December 9 export menu
 
 The menu opens with the current composition, background and pixel dimensions,

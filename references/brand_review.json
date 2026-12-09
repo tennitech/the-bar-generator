@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-09",
   "reviewer": "Codex self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "3350b14806fa06c2301a74e6f9f69031bd61e8dfacd495954b83d8c8b0127f4f",
+  "changeFingerprint": "d724786a84b760a9ebe10e508b51c8b3b4f4efd346081257d51ce434d118f1d6",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "Quiet neutral controls and typography put settings and additional formats behind native mutually exclusive disclosures. Keyboard focus, contrast and responsive bounds were checked.",
+      "rationale": "Routed pages revalidate the current shared document and pair it with its matching styles. The previously reviewed compact export interface is restored where old shell HTML could persist.",
       "sources": [
         "design-principles",
         "color",
@@ -34,7 +34,7 @@
     },
     "bar-and-exports": {
       "status": "reviewed",
-      "rationale": "Themed exports apply the same half-letter-height clear space to either composition. The fixed artwork scale, placement, theme colors and encoding paths use the existing shared export snapshot.",
+      "rationale": "The repair changes shell delivery only. Mark geometry, padding, theme colors, motion and export code are identical to the original release.",
       "sources": [
         "logo-system",
         "the-bar",
@@ -76,34 +76,34 @@
   },
   "requiresFormalApproval": false,
   "approvalStatus": "not-required-for-export-menu-presentation",
-  "approvalRationale": "The change reorganizes controls without adding new brand artwork, colors or logo geometry.",
+  "approvalRationale": "Shell delivery repair for the previously accepted export menu. Existing brand approval boundaries continue to apply.",
   "approvalEvidence": "No formal institutional approval claimed.",
-  "publicationScope": "Export menu presentation, responsive review images and supporting test and documentation changes.",
+  "publicationScope": "Routed generator shell cache repair and compact Circles QA screenshot.",
   "checks": [
     {
       "name": "brand-policy",
       "result": "passed",
-      "evidence": "Source integrity and final changed-file fingerprint checked with the brand guard."
+      "evidence": "Source inventory and final diff fingerprint verified by brand guard."
     },
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "All 1287 tests in 106 suites passed on Node.js 22.16.0."
+      "evidence": "All 1287 Jest tests on Node.js 22.16.0."
     },
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Chromium and WebKit at 320, 390, 844, 900, 901 and 1440 pixels exercised disclosure grouping, compact defaults, contrast, keyboard and fit. Inspected the 390 and 1440 pixel screenshots."
+      "evidence": "Chromium at 332 px on Circles with an intercepted stale shell confirmed the old URL was unused and only the two PNG actions were visible. Chromium and WebKit Ticker checks cover compact and wide widths."
     },
     {
       "name": "preview-export-parity",
       "result": "passed",
-      "evidence": "Verified real themed PNG downloads, Waveform GIF progress and dimensions and Chromium clipboard MIME, pixels and receiving-browser paste. The updated themed Bar only PNG dimensions and SVG viewport were verified through Ticker downloads."
+      "evidence": "Existing theme and half-letter geometry code is unchanged. Ticker browser checks exercised real PNG, JPG and SVG downloads."
     },
     {
       "name": "user-acceptance",
       "result": "pending",
-      "evidence": "Owner review pending. Physical devices and destination design apps were not tested."
+      "evidence": "Prior release approved. The user reported stale layout; the cache repair restores that previously approved menu."
     }
   ]
 }
