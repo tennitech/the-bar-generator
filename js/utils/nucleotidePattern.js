@@ -5,7 +5,7 @@
   const presets = Object.freeze([
     { label: 'Insulin · human INS', sequence: DEFAULT_SEQUENCE, accession: 'NM_000207.3', range: '60–109' },
     { label: 'Beta-globin · human HBB', sequence: 'ATGGTGCATCTGACTCCTGAGGAGAAGTCTGCCGTTACTGCCCTGTGGGG', accession: 'NM_000518.5', range: '51–100' },
-    { label: 'Insulin · RNA letters', sequence: DEFAULT_SEQUENCE.replace(/T/g, 'U'), accession: 'NM_000207.3', range: '60–109' }
+    { label: 'Beta-actin · human ACTB', sequence: 'ATGGATGATGATATCGCCGCGCTCGTCGTCGACAACGGCTCCGGCATGTG', accession: 'NM_001101.5', range: '85–134' }
   ]);
   function letters(value) { return String(value ?? '').toUpperCase().replace(/[^ATCGU]/g, ''); }
   function normalize(value) { return letters(value).slice(0, MAX_BASES); }
@@ -69,7 +69,6 @@
       link.textContent = `${preset.accession}, bases ${start}–${start + count - 1} (${count} bases)`;
       link.target = '_blank'; link.rel = 'noopener noreferrer';
       source.append(link);
-      if (index === 2) source.append(' · T replaced by U for RNA notation.');
     } else source.textContent = 'Custom sequence; no gene identity is inferred.';
     const status = root.querySelector('#nucleotide-status');
     const remaining = Math.max(0, MIN_BASES - count);

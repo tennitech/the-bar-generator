@@ -1,3 +1,5 @@
+const { readFileSync } = require('node:fs');
+const { resolve } = require('node:path');
 const model = require('../js/utils/nucleotidePattern');
 const { createBarPatternSVG } = require('../js/utils/barPattern');
 test('nucleotide alphabet, case, empty input and work bound', () => {
@@ -5,11 +7,25 @@ test('nucleotide alphabet, case, empty input and work bound', () => {
   expect(model.normalize('N')).toBe('');
   expect(model.normalize('A'.repeat(10000))).toHaveLength(50);
 });
-test('presets retain versioned coding-region excerpts and explicit RNA transcription', () => {
-  expect(model.presets[0]).toMatchObject({accession:'NM_000207.3', range:'60–109', sequence:'ATGGCCCTGTGGATGCGCCTCCTGCCCCTGCTGGCGCTGCTGGCCCTCTG'});
-  expect(model.presets[1]).toMatchObject({accession:'NM_000518.5', range:'51–100', sequence:'ATGGTGCATCTGACTCCTGAGGAGAAGTCTGCCGTTACTGCCCTGTGGGG'});
-  expect(model.presets[2].sequence).toBe(model.presets[0].sequence.replace(/T/g,'U'));
-  model.presets.forEach(preset => expect(preset.sequence).toHaveLength(50));
+test('three presets use distinct RefSeq coding-region excerpts and render distinct bars', () => {
+  expect(model.presets.map(({ accession, range, sequence }) => [accession, range, sequence])).toEqual([
+    ['NM_000207.3', '60–109', 'ATGGCCCTGTGGATGCGCCTCCTGCCCCTGCTGGCGCTGCTGGCCCTCTG'],
+    ['NM_000518.5', '51–100', 'ATGGTGCATCTGACTCCTGAGGAGAAGTCTGCCGTTACTGCCCTGTGGGG'],
+    ['NM_001101.5', '85–134', 'ATGGATGATGATATCGCCGCGCTCGTCGTCGACAACGGCTCCGGCATGTG']
+  ]);
+  const artwork = model.presets.map(({ sequence }) => model.svg({ sequence }).replace(/ data-base="[ATCGU]"/g, ''));
+  expect(new Set(artwork).size).toBe(3);
+});
+
+test('the gene snippet dropdown offers all three presets in model order plus custom input', () => {
+  const html = readFileSync(resolve(__dirname, '../generator/index.html'), 'utf8');
+  const select = html.match(/<select id="nucleotide-preset"[^>]*>([\s\S]*?)<\/select>/)[1];
+  const options = Array.from(select.matchAll(/<option value="([^"]+)"[^>]*>([^<]+)<\/option>/g),
+    ([, value, label]) => [value, label]);
+  expect(options).toEqual([
+    ['custom', 'Custom sequence'],
+    ...model.presets.map(({ label }, index) => [String(index), label])
+  ]);
 });
 test('one shape per base and U shares the T shape, not a sixth invented symbol', () => {
   const svg = model.svg({sequence:'ATCGU'});

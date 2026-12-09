@@ -43,15 +43,18 @@ Primary sources:
 
 ## Presets
 
-Presets are transcript excerpts, not complete genes or unique identifiers.
-Coordinates are one-based inclusive positions within the versioned NCBI record.
-GenBank CDS starts and literal ORIGIN sequences were checked through EFetch.
+Each preset uses the first 50 bases of the annotated coding sequence (CDS)
+of a different human RefSeq mRNA, in 5′ to 3′ order. The presets follow the
+records' DNA-letter convention, using T. Coordinates are one-based inclusive
+positions in each transcript record. The short excerpts do not uniquely
+identify genes. The versioned GenBank CDS starts and ORIGIN sequences were
+checked through NCBI EFetch on December 9, 2026.
 
 | Preset | Source | Coordinates | Bases |
 | --- | --- | --- | --- |
 | Human INS | [NM_000207.3](https://www.ncbi.nlm.nih.gov/nuccore/NM_000207.3) | 60–109 | `ATGGCCCTGTGGATGCGCCTCCTGCCCCTGCTGGCGCTGCTGGCCCTCTG` |
 | Human HBB | [NM_000518.5](https://www.ncbi.nlm.nih.gov/nuccore/NM_000518.5) | 51–100 | `ATGGTGCATCTGACTCCTGAGGAGAAGTCTGCCGTTACTGCCCTGTGGGG` |
-| INS RNA letters | Same INS record | 60–109 | Same 50 bases with T replaced by U |
+| Human ACTB | [NM_001101.5](https://www.ncbi.nlm.nih.gov/nuccore/NM_001101.5) | 85–134 | `ATGGATGATGATATCGCCGCGCTCGTCGTCGACAACGGCTCCGGCATGTG` |
 
 The table gives the 50-base maximum excerpts. A matching shorter input uses
 the corresponding prefix and displays its actual source coordinates.
@@ -60,7 +63,9 @@ Edits update the preset and source label. Arbitrary sequences are never assigned
 a gene identity. Randomize chooses a different actual length from 30 to 50 and a
 different verified preset, then uses that prefix. Undo restores the preceding
 sequence, including incomplete input. Reset restores 50 bases, INS and separate
-bases. The three Home samples come from the shared renderer.
+bases. Older links with the RNA-letter INS excerpt restore the original bases
+as custom input and retain their artwork. The launcher samples come from the
+shared renderer.
 
 ## Completion and limit feedback
 

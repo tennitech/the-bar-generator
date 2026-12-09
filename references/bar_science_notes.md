@@ -294,7 +294,8 @@ width 250, teeth are 7 units wide through 30 bases and shrink to 3.67 at 50;
 gaps stay at 1.33 units without overlap or a
 change to official mark geometry. This spacing is a visual density convention, not a molecular
 measurement. Green/red controls and dashed placeholders never enter exports.
-INS/HBB presets retain their recorded versioned CDS prefixes. See nucleotide_bar.md.
+The INS, HBB and ACTB presets encode the start of three versioned human RefSeq
+coding sequences. See [Nucleotide provenance and coordinates](nucleotide_bar.md).
 
 ## Audible Waveform LFO — November 4, 2026
 

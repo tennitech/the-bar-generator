@@ -1,3 +1,15 @@
+## December 9 distinct Nucleotide presets
+
+The RNA-letter insulin preset rendered the same bar as the DNA-letter insulin
+preset because T and U share a shape. Beta-actin (ACTB) replaces the duplicate.
+The three presets start at the annotated coding regions of human INS, HBB and
+ACTB RefSeq transcripts. Existing RNA-letter links retain their sequences as
+custom input. See [Nucleotide provenance and coordinates](nucleotide_bar.md).
+
+The focused preset, keyboard and export checks pass in Chromium and WebKit.
+The broader Nucleotide smoke script stops at the 50-base notice visibility
+assertion in both browsers on current main and on this change.
+
 ## December 9 generated launcher samples and wider scroll range
 
 Both launcher routes generate a fresh SVG sample for each published editor
