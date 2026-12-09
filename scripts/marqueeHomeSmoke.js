@@ -133,19 +133,23 @@ async function main() {
       if (process.env.RPI_ASCII_MODE && mode!==process.env.RPI_ASCII_MODE) continue;
       await page.goto(`${base}/generator/${mode==='lunar'?'lunar':'solid'}/?colorMode=${mode}`);
       await page.locator('#p5-container canvas').waitFor();
-      const result = await page.evaluate(async () => {
-        const snapshot=captureLogoExportSnapshot();
-        const blob=await createRasterExportBlob(snapshot,new AbortController().signal);
-        const image=new Image(); image.src=URL.createObjectURL(blob); await image.decode();
-        const canvas=document.createElement('canvas'); canvas.width=image.width; canvas.height=image.height;
-        const ctx=canvas.getContext('2d'); ctx.drawImage(image,0,0);
-        // A point in the fixed official R stem, independent of bar family.
-        const { exportPadding }=snapshot.geometry; const { scale }=snapshot.dimensions;
-        const px=[...ctx.getImageData(Math.floor((exportPadding+5)*scale),Math.floor((exportPadding+20)*scale),1,1).data]; URL.revokeObjectURL(image.src);
-        return { fg:snapshot.foreground.toLowerCase(),source:snapshot.svgSource.includes(`fill="${snapshot.foreground}"`),px };
-      });
-      assert.equal(result.fg,ink); assert.equal(result.source,true);
-      assert.deepEqual(result.px,[...ink.slice(1).match(/../g).map(n => parseInt(n,16)),255]);
+      if (mode === 'lunar') {
+        assert.equal(await page.locator('#save-button').getAttribute('aria-disabled'), 'true');
+      } else {
+        const result = await page.evaluate(async () => {
+          const snapshot=captureLogoExportSnapshot();
+          const blob=await createRasterExportBlob(snapshot,new AbortController().signal);
+          const image=new Image(); image.src=URL.createObjectURL(blob); await image.decode();
+          const canvas=document.createElement('canvas'); canvas.width=image.width; canvas.height=image.height;
+          const ctx=canvas.getContext('2d'); ctx.drawImage(image,0,0);
+          // A point in the fixed official R stem, independent of bar family.
+          const { exportPadding }=snapshot.geometry; const { scale }=snapshot.dimensions;
+          const px=[...ctx.getImageData(Math.floor((exportPadding+5)*scale),Math.floor((exportPadding+20)*scale),1,1).data]; URL.revokeObjectURL(image.src);
+          return { fg:snapshot.foreground.toLowerCase(),source:snapshot.svgSource.includes(`fill="${snapshot.foreground}"`),px };
+        });
+        assert.equal(result.fg,ink); assert.equal(result.source,true);
+        assert.deepEqual(result.px,[...ink.slice(1).match(/../g).map(n => parseInt(n,16)),255]);
+      }
       await page.evaluate(() => document.activeElement.blur()); await page.keyboard.type('rpi1824');
       await page.locator('.logo_animation_static-artwork > svg').waitFor();
       const background=mode==='black'?'#ffffff':'#000000';

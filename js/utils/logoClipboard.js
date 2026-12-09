@@ -17,12 +17,12 @@
     return native(`image/${format === 'svg' ? 'svg+xml' : format}`) ? 'image' : 'unavailable';
   }
   function sync(credits = false) {
+    const blocker = root.logoExportUI?.exportBlocker?.();
     for (const format of ['svg', 'png']) {
       const button = document.getElementById(`copy-${format}`), unavailable = mode(format) === 'unavailable';
       if (!button) continue;
       button.hidden = credits;
       const label = `Copy ${format.toUpperCase()}`;
-      const blocker = root.NucleotidePattern?.exportBlocker(document) || '';
       const themed = root.logoExportUI.includeBackground?.();
       const imageLabel = themed ? 'Lossless image' : 'Transparent image';
       const dimensions = root.RPI_LOGO_GEOMETRY && root.logoExportOptions

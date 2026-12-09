@@ -3964,6 +3964,7 @@ function buildCurrentBarPatternSVGFragment({
   exactBarWidth = REFERENCE_WIDTH,
   barHeight = REFERENCE_BAR_HEIGHT,
   fgColor = 'currentColor',
+  colorMode = currentColorMode,
   preview = true,
   values = getCurrentBarPatternValues(exactBarWidth)
 } = {}) {
@@ -3983,7 +3984,7 @@ function buildCurrentBarPatternSVGFragment({
     markup = geometry.rects.map(rect => `<rect x="${rect.x}" y="${rect.y}" width="${rect.width}" height="${rect.height}" fill="${fgColor}"/>`).join('');
   } else {
     markup = createBarPatternSVG({
-      currentShader, currentColorMode, barStartX, barY, exactBarWidth, barHeight, fgColor,
+      currentShader, currentColorMode: colorMode, barStartX, barY, exactBarWidth, barHeight, fgColor,
       textToBinary, textToMorse, parseNumericString, generateGridCircles,
       generateStaticPackedCircles: getCachedBarCircleGeometry, values: { ...values, nucleotidePreview: preview }
     });

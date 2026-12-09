@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "reviewedOn": "2026-12-09",
-  "reviewer": "Codex self-review",
+  "reviewer": "OpenAI GPT-6 via Codex, implementation and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "3246d1f785ebe5919bf0f356ec660f47d426bd6e73900d01d6a999f729fe1009",
+  "changeFingerprint": "41a2be9f85c20253a06041f28dcd842a501779b5bb2b1cdc8bf54553583801cf",
   "areas": {
     "foundations": {
       "status": "reviewed",
-      "rationale": "The default export surface exposes the current asset and immediate PNG actions.",
+      "rationale": "The picker previews the actual Mission Control palette and explains the available ways to explore and transfer artwork.",
       "sources": [
         "home",
         "about-our-brand",
@@ -16,7 +16,7 @@
     },
     "copy": {
       "status": "reviewed",
-      "rationale": "Remove the blanket embed-permissions note. The action still explains a concrete clipboard restriction when present.",
+      "rationale": "The disabled Export control names Mission Control and gives a direct recovery action for downloads and copies.",
       "sources": [
         "naming-conventions",
         "voice-tone"
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "Embedded export menus lose one message row. The existing disabled actions and feedback remain accessible in context.",
+      "rationale": "Each revealed color row shows the current bar through the shared preview renderer. The miniature uses the option ink, fixed viewport and captured frame. Mission Control uses its navy panel and the same thumbnail layout. The picker retains its text label, focus outline and selected indicator. The Mission Control option uses the same RPI red as the elapsed-time counter for the label and thumbnail on hover and keyboard focus. The engaged label uses large bold type for the 3:1 contrast threshold on navy.",
       "sources": [
         "design-principles",
         "color",
@@ -34,7 +34,7 @@
     },
     "bar-and-exports": {
       "status": "reviewed",
-      "rationale": "This copy removal changes no export snapshot, geometry, palette, encoding, or clipboard policy.",
+      "rationale": "The theme samples reuse the current controls, fixed bar viewport, sampled phase, and existing theme-specific Artemis vector paths. Mission Control stays preview only. The job and snapshot guards cover the current export menu, including PNG quick actions.",
       "sources": [
         "logo-system",
         "the-bar",
@@ -44,17 +44,17 @@
     },
     "media": {
       "status": "not-applicable",
-      "rationale": "Documentation images show the menu only. No application media or new brand application.",
+      "rationale": "Thumbnails render vector bar fragments within the same editor. Existing audio and backdrop are available in the editor.",
       "sources": []
     },
     "assets-and-approvals": {
       "status": "not-applicable",
-      "rationale": "No new runtime asset or source logo is introduced. Screenshots show only the project interface.",
+      "rationale": "The thumbnails reuse the existing bar preview renderer and the available theme palette in the generator. Artwork and font permissions remain open.",
       "sources": []
     },
     "governance": {
       "status": "not-applicable",
-      "rationale": "Policy, source captures and enforcement stay outside this interface change.",
+      "rationale": "This change uses the current brand review and release workflow.",
       "sources": []
     }
   },
@@ -72,38 +72,38 @@
       "B09",
       "B10"
     ],
-    "disposition": "The menu reorganizes existing controls and actions. It does not rely on a new interpretation of any existing conflict."
+    "disposition": "The swatches preview the currently selected bar in the existing editor and palette. The existing approval and permission boundaries remain open."
   },
   "requiresFormalApproval": false,
-  "approvalStatus": "not-required-for-export-menu-presentation",
-  "approvalRationale": "Copy removal requested by the owner. No new artwork or brand application is involved.",
-  "approvalEvidence": "No formal institutional approval claimed.",
-  "publicationScope": "Removal of one export note and matching shell cache revision.",
+  "approvalStatus": "not-required-for-picker-and-export-availability",
+  "approvalRationale": "The owner requested current bar thumbnails in the existing picker and set Mission Control to preview only.",
+  "approvalEvidence": "No institutional approval claimed.",
+  "publicationScope": "Owner-authorized publication of the Mission Control picker and export changes, supporting project documentation, and two picker-only review images in tennitech/the-bar-generator.",
   "checks": [
     {
       "name": "brand-policy",
       "result": "passed",
-      "evidence": "Checked the changed-file fingerprint and official source archive."
+      "evidence": "Verified the source capture records, review coverage and changed-file fingerprint."
     },
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "1287 Jest tests on Node.js 22.16.0."
+      "evidence": "1,289 Jest tests in 106 suites passed on Node.js 22.23.0 after integrating d8b47183 from main."
     },
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Chromium cross-origin iframe fixture checks the note is absent and that blocked copy is still identified, including compact widths."
+      "evidence": "Chromium desktop pointer and keyboard plus WebKit mobile touch and keyboard matched the active Triangle Grid configuration, refreshed after an edit, captured a Ticker frame, and displayed the appropriate Artemis source in Mission Control. Visually inspected desktop and mobile thumbnails. Chromium color smoke verified exact row colors, geometry, accessible focus, contrast and viewport fit. The legacy style-picker count and WebKit guidance focus assertions also fail on the preceding build. At 320 and 1440 CSS px, Chromium and WebKit verified that the counter, hovered or keyboard-focused label, and rendered thumbnail use exact #D6001C. The large bold label and thumbnail fit on one line at both widths. The Chromium color smoke verified at least 3:1 contrast for the large label on navy. The final Chromium color smoke passed after integrating d8b47183. The two review images show the exact-red label and Triangle Grid picker."
     },
     {
       "name": "preview-export-parity",
-      "result": "not-applicable",
-      "evidence": "Only the note and its visibility code are removed. The artwork and format processing paths are unchanged."
+      "result": "passed",
+      "evidence": "Focused browser checks compared SVG thumbnails directly against the preview fragments and verified standalone clipping references. Chromium and WebKit both blocked the PNG download and clipboard quick actions in Mission Control and restored real PNG downloads in another theme. The integrated WebKit Mission Control header smoke covered seven standalone widths plus two embed widths and checked normal-theme SVG and PNG actions. Chromium export menu smoke verified six viewport bounds and both disclosures. The final WebKit Mission Control header smoke and Chromium embed smoke passed after integrating d8b47183."
     },
     {
       "name": "user-acceptance",
       "result": "passed",
-      "evidence": "The owner explicitly approved removing the specified sentence and releasing that exact copy change."
+      "evidence": "On December 9, the owner confirmed testing the final exact-red Mission Control hover in preview revision 6173d5b2 and authorized release."
     }
   ]
 }

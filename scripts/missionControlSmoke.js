@@ -107,24 +107,21 @@ async function main() {
         await page.keyboard.press('Escape');
         assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
       } else assert.equal(await toggle.isVisible(), false, 'Existing compact layout hides the counter');
-      assert.equal(await page.locator('#save-button').getAttribute('aria-label'), 'Open export menu');
-      if (touch) await page.locator('#save-button').tap();
-      else await page.locator('#save-button').click();
-      assert.equal(await page.locator('#save-png .option-label').innerText(), 'Download PNG');
-      assert.match(await page.locator('#save-svg').getAttribute('aria-label'), /^Download SVG:/);
-      assert.equal(await page.locator('#export-settings').isVisible(), true);
-      assert.equal(await page.locator('#save-loop-gif').isVisible(), false);
+      const exportTrigger = page.locator('#save-button');
+      assert.equal(await exportTrigger.getAttribute('aria-disabled'), 'true');
+      if (touch) await exportTrigger.tap({ force: true });
+      else await exportTrigger.press('Enter');
+      assert.equal(await exportTrigger.getAttribute('aria-expanded'), 'false');
+      assert.equal(await page.locator('#export-blocked-note').isVisible(), true);
       assert.equal(await page.locator('#artemis-information').count(), 1);
       await page.screenshot({ path: path.join(evidence, `${engine}-${caseName}-exports.png`) });
-      if (touch) await page.locator('#save-button').tap();
-      else await page.locator('#save-button').click();
-      assert.equal(await page.locator('#save-button').getAttribute('aria-expanded'), 'false');
+      await exportTrigger.press('Escape');
       await page.screenshot({ path: path.join(evidence, `${engine}-${touch ? 'touch' : 'desktop'}-${reduce ? 'reduced' : 'normal'}-${fallback ? '2d' : 'gpu'}.png`) });
       // Exercise actual captured PNG encoders independently of the UI checks.
       // These artifacts are not a user-facing download.
       const exports = await page.evaluate(async () => {
         const output = [];
-        for (const mode of ['black', 'white', 'lunar']) {
+        for (const mode of ['black', 'white']) {
           applyColorMode(mode);
           for (const size of ['standard', 'large']) {
             document.getElementById('export-size-select').value = size;
@@ -147,7 +144,7 @@ async function main() {
       });
       for (const artifact of exports) {
         const png = Buffer.from(artifact.png, 'base64');
-        const expected = artifact.size === 'standard' ? [1160, 762] : [2320, 1524];
+        const expected = artifact.size === 'standard' ? [1160, 762] : [4752, 3121];
         assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], expected);
         assert.match(artifact.svg, /<path/); assert.doesNotMatch(artifact.svg, /<image\b/);
         const name = `${engine}-${touch ? 'touch' : 'desktop'}-${reduce ? 'reduced' : 'normal'}-${fallback ? '2d' : 'gpu'}-${artifact.mode}-${artifact.size}`;

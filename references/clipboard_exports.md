@@ -1,5 +1,8 @@
 # Clipboard exports
 
+Mission Control is preview only. Select another Artemis II color theme to
+use PNG or SVG clipboard copies or download the mark.
+
 November 10 update: **Bar + RPI** / **Bar only** selects the shared frozen
 composition for both native MIME payloads. PNG uses the selected crop's raster
 dimensions; SVG carries that crop's scalable viewBox and omits letter paths for
