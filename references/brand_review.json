@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "reviewedOn": "2026-12-09",
-  "reviewer": "OpenAI via Codex, research, implementation, testing and self-review",
+  "reviewer": "OpenAI GPT-6 via Codex, source review, implementation, browser testing and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "0f6594cb52fb2d9e27006d18973a6eacaeebf284848ce11e9091537c52ae1b4b",
+  "changeFingerprint": "84c82dd5266cbb2f762d04e2e108bfee7c3a112ec340a91407a4db371e43c54d",
   "areas": {
     "foundations": {
       "status": "reviewed",
-      "rationale": "The motion shows an adjustable lattice explicitly. Its offset and time represent geometry and elapsed time.",
+      "rationale": "The selected preview color continues across the navigation area so the generated mark carries the visual emphasis. The launcher and editor actions remain reachable on each layout.",
       "sources": [
         "home",
         "about-our-brand",
@@ -16,7 +16,7 @@
     },
     "copy": {
       "status": "reviewed",
-      "rationale": "Motion uses the existing Loop and Speed labels and the shared speed description. About Triangle Grid explains the endpoints, four-second default and still-setting behavior.",
+      "rationale": "Back to launcher keeps its existing wording and accessible name when the visible label is hidden on compact layouts. The actions group identifies the controls without adding visible copy.",
       "sources": [
         "naming-conventions",
         "voice-tone"
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "The default is a still grid. An explicit, labeled checkbox starts the loop. The native slider and numeric editor use the shared speed controls. Reduced motion suppresses automatic resume. The existing theme, fonts and spacing provide the control hierarchy and focus treatment. Loop and Speed match Ticker and Waveform in control hierarchy, switch, slider, labels, typography and speed markers.",
+      "rationale": "The top surface uses the existing canvas color and the standalone launcher link uses regular-weight RPIGeist. Contrast is evaluated against the canvas independently of the logo ink. On compact layouts the action group sits in a reserved row above the safe area, and the Export popup opens into the available space above it. The launcher reveals its outline on keyboard focus. The open sidebar paints behind the desktop actions up to the top edge and behind the compact actions down to the bottom edge. The controls and sidebar scrolling area remain independently reachable. Hover decoration is confined to the visible launcher label, with the existing keyboard outline still surrounding the link. The compact side rail reaches the top edge and has its own column beside the preview. In portrait the controls use a bottom sheet. The bottom toolbar is separated from the sidebar and its controls by a divider; zoom is hidden while the compact sidebar is open.",
       "sources": [
         "design-principles",
         "color",
@@ -34,7 +34,7 @@
     },
     "bar-and-exports": {
       "status": "reviewed",
-      "rationale": "The same primitive line geometry serves preview, header, stills and GIF. Every frame uses the fixed 250 × 18 reference domain, supplied letterforms, existing clip and uniform scale. The round trip reaches both turns, with the wrap supplying the next zero.",
+      "rationale": "The canvas reserves the controls row using the existing responsive workspace sizing. Export choices and file renderers keep the shared capture, colors, vector geometry and clear space. The popup and unavailable-export explanation follow the controls to the bottom on compact layouts.",
       "sources": [
         "logo-system",
         "the-bar",
@@ -44,17 +44,17 @@
     },
     "media": {
       "status": "not-applicable",
-      "rationale": "The GIF consists of generated line geometry. The scope includes no photography, production video, audio, marks or imagery.",
+      "rationale": "The visual evidence captures the existing editor controls and preview. The interface change adds no runtime media.",
       "sources": []
     },
     "assets-and-approvals": {
       "status": "not-applicable",
-      "rationale": "The preview and sample use the project’s existing vectors, ink and GIF encoder. The scope includes no runtime asset, new font or expanded permission. The review screenshot contains only the existing editor chrome and the new controls.",
+      "rationale": "The existing bundled font, logo and icons support the navigation change. The two evidence images are editor screenshots. The change uses no new font, logo, or lockup.",
       "sources": []
     },
     "governance": {
       "status": "not-applicable",
-      "rationale": "The required review records the Triangle Grid change. The captured sources and review rules retain their existing scope.",
+      "rationale": "The review covers editor navigation and responsive export placement. The governing rules and captured source records are unchanged.",
       "sources": []
     }
   },
@@ -72,38 +72,38 @@
       "B09",
       "B10"
     ],
-    "disposition": "B01–B10 retain the documented scope. The loop applies to Triangle Grid’s primitive line geometry. Circles Gradient remains outside this motion feature."
+    "disposition": "B01–B10 remain open. Navigation uses the existing app palette and supplied type. The change makes no new interpretation of artwork, font rights, logo composition or library approval."
   },
   "requiresFormalApproval": false,
-  "approvalStatus": "not-required-for-triangle-grid-motion",
-  "approvalRationale": "Triangle Grid uses the existing primitive lattice, supplied letterforms and approved palette. The optional GIF is a generator export. The visual evidence is a screenshot of the existing editor chrome. The change includes no official library submission or student-club approval request.",
+  "approvalStatus": "not-required-for-navigation-layout",
+  "approvalRationale": "This is an editor layout adjustment using the existing app controls, color palettes and fonts. It makes no official library submission or new institutional asset.",
   "approvalEvidence": "No formal institutional approval claimed.",
-  "publicationScope": "The owner authorized release on December 9 to the public GitHub repository and its existing GitHub Pages deployment. The package includes code, documentation, tests and one screenshot of the Motion controls.",
+  "publicationScope": "Draft review in the public GitHub repository. Owner acceptance and private Brand Hub verification are pending.",
   "checks": [
     {
       "name": "brand-policy",
       "result": "passed",
-      "evidence": "Source integrity and the final changed-file fingerprint were validated with npm run check:brand."
+      "evidence": "The local brand guard verifies the required source citations and current changed-file fingerprint."
     },
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "All 1,298 Jest tests in 106 suites passed on Node 22.23.0. Triangle Grid regressions cover both GIF turns, mirrored offsets, speed limits, live phase and Reset."
+      "evidence": "Jest passed 1293 tests across 106 suites on Node 22.23.0, including the synchronized generator shell, route bootstrap and launcher prefetch. After integrating Triangle Grid row offset (#274), all 1298 tests across 106 suites passed."
     },
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Chromium and WebKit at 1400 × 950 and 390 × 844 exercised the default still grid, keyboard loop and speed, manual offset, URL and shared snapshot restoration, reduced motion on load and preference change, Reset, touch toggle, touch speed and GIF availability. Inspected desktop and phone captures. Default Loop and Speed labels measure 7.17:1 against the sidebar. Compared the rendered controls to Ticker and Waveform and confirmed identical wording, switch, track, typography, colors and speed markers. Verified the explanation in About Triangle Grid. Repeated desktop, touch and export checks after matching the controls."
+      "evidence": "Chromium and WebKit exercised the desktop, phone and short landscape layout with reduced motion, launcher navigation, keyboard focus, sidebar toggles and export popup bounds. The Chromium theme smoke covered all ten available colors and measured launcher contrast. The WebKit mobile theme smoke covered all available colors on four routes in portrait and landscape, independent browser surfaces, repeated toggles, reload, Escape and viewport resize. The dark theme desktop and phone screenshots show the resulting placement. Both browsers passed 48 layout, first-paint and keyboard interaction cases, including local iframe fixtures and Mission Control’s unavailable Export explanation. The mobile theme smoke passed in both browsers. The follow-up measures the open sidebar against the desktop top and compact bottom in both engines, including layout breakpoints and the action button hit target. The refreshed Ring Wavefunction screenshots show the sidebar open in both layouts. The final hover check passed in Chromium and WebKit. It verified the resting label, label-only hover underline, visible keyboard focus ring, and compact arrow-only navigation. The dark-theme crop documents the desktop hover state. The compact revision reproduced Ring Wavefunction at 848 × 793 with a fine pointer. Both engines checked the compact rail and portrait sheet, preview fit, bottom toolbar separator and touch targets, zoom spacing, native touch scrolling and keyboard focus, and portrait and short landscape theme surfaces. After integration, the new Triangle Grid Loop and Speed controls and the GIF entry were reachable on the compact side rail in both engines. Each browser passed all 50 header, layout, first-paint and fixture cases on the integrated checkout. Compact focus keeps the workspace from scrolling behind the toolbar."
     },
     {
       "name": "preview-export-parity",
       "result": "passed",
-      "evidence": "Decoded every GIF frame in Chromium (200 frames, four-second bar-only) and WebKit (50 frames, one-second full-logo). Both files repeat indefinitely, preserve transparent frame disposal, and show mirrored motion about the midpoint. Four frame comparisons with SVG-derived raster references matched all binary-alpha pixels in Chromium. WebKit differed on at most 0.012% of full-logo pixels. The dense six-row grid animated in a forced 2D fallback at 4×. The header used the active geometry, and the still export retained the manual offset."
+      "evidence": "The settings-first export smoke passed in Chromium and WebKit at six widths, including actual PNG downloads. A focused layout run downloaded SVGs through the editor in Chromium and WebKit on desktop, phone and short landscape. The theme smoke decoded sample transparent PNGs and checked their alpha. The edge follow-up also downloaded PNG and SVG from Ring Wavefunction in both engines at 1440 px desktop, 390 px portrait and 844 × 290 px landscape. Ring Wavefunction PNG and SVG downloads passed in both engines at the reported 848 × 793, desktop, portrait touch, and short landscape touch widths."
     },
     {
-      "name": "owner-release-authorization",
-      "result": "passed",
-      "evidence": "On December 9 the owner authorized release of preview revision 255f022f and then required wording and styling to match existing loops. The candidate has the shared labels and layout. The owner did not specify manual verification steps."
+      "name": "owner-acceptance",
+      "result": "pending",
+      "evidence": "The owner reported compact sidebar and toolbar crowding in revision eecbb4be and supplied a Ring Wavefunction screenshot. Review of the compact revision and verification in the private Brand Hub are pending."
     }
   ]
 }

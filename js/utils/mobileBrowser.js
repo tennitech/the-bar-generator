@@ -64,7 +64,7 @@
     // Safari's top tint follows the header, not the controls sheet at the
     // bottom. Keep that bottom surface independent for toolbar/overscroll fill.
     const background = introBackground || getComputedStyle(
-      touchLayout.matches && headerSurface ? headerSurface : visibleSurface
+      headerSurface || visibleSurface
     ).backgroundColor;
     // Computed surfaces are rgb(), while the captured intro palette uses exact
     // hex colors. Do not classify a black intro as light browser chrome.

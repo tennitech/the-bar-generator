@@ -15,7 +15,7 @@
   <link rel="preload" href="assets/fonts/RPIGeist-Medium.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/RPIGeist-Bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/RPIGeistMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link href="css/style.css?v=20261209-nucleotide-dropdowns" rel="stylesheet" type="text/css" />
+  <link href="css/style.css?v=20261209-compact-controls" rel="stylesheet" type="text/css" />
   <link href="css/editor-accessibility.css?v=20261209-quiet-parameter-controls" rel="stylesheet" type="text/css">
   <script src="js/utils/editorAccessibility.js?v=20261110-larger-controls-release"></script>
   <link href="css/page-entrance.css?v=20261104-letter-resolve" rel="stylesheet" type="text/css">
@@ -48,7 +48,7 @@
   <script src="js/utils/waveformAudio.js?v=20261117-loop-controls"></script>
   <script src="js/utils/waveformScope.js?v=20261117-loop-controls"></script>
   <script src="js/utils/generatorParameters.js?v=20261209-row-offset-controls"></script>
-  <script src="js/utils/generatorInitialState.js?v=20261201-ticker-span"></script>
+  <script src="js/utils/generatorInitialState.js?v=20261209-generator-navigation"></script>
   <script>GeneratorInitialState.apply(document.documentElement);</script>
   <script>
     if (!window.__RPI_LAUNCHER_SAMPLING__) {
@@ -64,10 +64,10 @@
   <!-- App Header -->
   <header class="app-header" data-page-entrance>
     <div class="header-brand">
-      <a id="brand-title" class="brand-title header_launcher-link" href="./" data-action-title="Back to launcher">
+      <a id="brand-title" class="brand-title header_launcher-link" href="./" aria-label="Back to launcher" data-action-title="Back to launcher">
         <span class="header_launcher-content">
-          <span aria-hidden="true">←</span>
-          <span>Back to launcher</span>
+          <span class="header_launcher-arrow" aria-hidden="true">←</span>
+          <span class="header_launcher-label">Back to launcher</span>
         </span>
       </a>
     </div>
@@ -106,7 +106,7 @@
         <span>Earth return clock synchronized.</span>
       </div>
     </section>
-    <div class="header-actions">
+    <div class="header-actions" role="group" aria-label="Generator actions">
       <a class="header_icon-button" href="https://github.com/tennitech/the-bar-generator" target="_blank"
         rel="noopener noreferrer" aria-label="View project repository on GitHub" title="View project repository">
         <svg data-feather="github" class="header_icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
@@ -1146,7 +1146,7 @@
   <script src="js/utils/secretIntro.js?v=20261103-intro-dropdown"></script>
   <script src="js/utils/keyboardShortcuts.js?v=20261111-menu-consistency"></script>
   <script src="js/utils/inputLimitFeedback.js?v=20261110-input-limit-feedback"></script>
-  <script src="js/main.js?v=20261209-row-offset-controls"></script>
+  <script src="js/main.js?v=20261209-compact-controls"></script>
   <script src="js/utils/logoClipboard.js?v=20261209-current-bar-swatches"></script>
   <script src="js/drawing.js?v=20261209-row-offset-controls"></script>
   <script>
@@ -1160,7 +1160,7 @@
       }
     });
   </script>
-  <script src="js/utils/mobileBrowser.js?v=20261118-frontify-surface-sync"></script>
+  <script src="js/utils/mobileBrowser.js?v=20261209-generator-navigation"></script>
 </body>
 
 </html>

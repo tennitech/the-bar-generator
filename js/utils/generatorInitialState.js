@@ -67,7 +67,7 @@
     const lunarCounterRect = lunarCounterIsVisible ? lunarCounter.getBoundingClientRect() : null;
     const inlineGaps = [];
 
-    if (brandRect && actionsRect) inlineGaps.push(actionsRect.left - brandRect.right);
+    if (brandRect && actionsRect && actionsRect.top < brandRect.bottom) inlineGaps.push(actionsRect.left - brandRect.right);
     if (lunarCounterRect && actionsRect) inlineGaps.push(actionsRect.left - lunarCounterRect.right);
 
     const smallestInlineGap = inlineGaps.length ? Math.min(...inlineGaps) : Infinity;
