@@ -157,18 +157,45 @@ async function atRest(page) {
     await afterFrames(page, 2);
     assert.equal(await position(page), swipeStart, 'vertical wheel motion leaves a hovered lane still');
     assert.equal(await page.locator('#marquee-details[data-hover-preview]:popover-open').count(), 1);
+    const nextTile = await page.locator('#drag-test').evaluate((asset, x) => {
+      const tiles = [...asset.closest('.marquee_row').querySelectorAll('.marquee_item:not(.is-measure) .bar_asset_wrap')];
+      return tiles.map(link => {
+        const bounds = link.getBoundingClientRect();
+        return { href: link.href, center: bounds.left + bounds.width / 2 };
+      }).find(tile => tile.href !== asset.href && tile.center > x + 80 && tile.center < innerWidth - 20);
+    }, point.x);
+    assert.ok(nextTile, 'another sample is reachable to the right of the hovered tile');
+    await page.evaluate(() => {
+      document.addEventListener('wheel', () => {
+        window.wheelLabelHidden = !document.querySelector('#marquee-details:popover-open');
+      }, { once: true });
+    });
     await page.mouse.wheel(40, 4);
     await page.waitForFunction(start => Math.abs(document.querySelector('#drag-test').getBoundingClientRect().left - start + 40) < 1, swipeStart);
+    assert.equal(await page.evaluate(() => window.wheelLabelHidden), true);
     await page.mouse.wheel(-25, 0);
     await page.waitForFunction(start => Math.abs(document.querySelector('#drag-test').getBoundingClientRect().left - start + 15) < 1, swipeStart);
+    await page.mouse.wheel(Math.round(nextTile.center - point.x - 15), 0);
+    const settledLink = page.locator('#marquee-details:popover-open [data-marquee-details-link]');
+    await page.waitForFunction(({ point, href }) => {
+      const hit = document.elementFromPoint(point.x, point.y)?.closest('.bar_asset_wrap');
+      const link = document.querySelector('#marquee-details:popover-open [data-marquee-details-link]');
+      return hit?.href === href && link?.href === href;
+    }, { point, href: nextTile.href });
+    assert.equal(await settledLink.evaluate(link => link.href), nextTile.href);
     assert.equal(page.url(), `${base}/`, 'a wheel swipe never navigates');
-    results.push({ horizontalWheel: 'moves the hovered lane in both directions' });
+    results.push({ horizontalWheel: 'moves the lane and restores the title for the settled tile' });
 
     point = await target(page); await page.mouse.move(point.x, point.y); await page.mouse.down();
     const reducedBefore = await position(page); await move(page, point, -70); await page.mouse.up();
     assert.ok(Math.abs(await position(page) - reducedBefore + 70) < 1);
     await atRest(page); assert.equal(page.url(), `${base}/`);
-    results.push({ reducedMotion: 'direct drag with no coast' });
+    await page.waitForFunction(({ x, y, href }) => {
+      const hit = document.elementFromPoint(x - 70, y)?.closest('.bar_asset_wrap');
+      const link = document.querySelector('#marquee-details:popover-open [data-marquee-details-link]');
+      return hit?.href === href && link?.href === href;
+    }, point);
+    results.push({ reducedMotion: 'direct drag restores the label without coasting' });
 
     // The same native target owns the highlight and label outside the artwork.
     point = await target(page);

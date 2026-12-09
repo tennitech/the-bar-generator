@@ -1,8 +1,10 @@
 ## December 9 launcher touch navigation
 
 Tapping a bar on either launcher opens that sample's exact editor link.
-Horizontal swipes browse the lane. Mouse hover reveals the title, and
-keyboard activation still opens the named details link.
+Horizontal swipes browse the lane. Mouse hover reveals the title. If
+the pointer stays over the lane, the title returns for the bar beneath
+it after the swipe or drag settles. Keyboard activation still opens the
+named details link.
 
 ## December 9 generator navigation
 
