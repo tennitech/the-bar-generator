@@ -39,7 +39,7 @@ async function main() {
  try {
   await open();
   assert.equal(await page.locator('#nucleotide-length').count(),0);
-  assert.equal((await state()).sequence.length,50);
+  assert.equal((await state()).sequence,await page.evaluate(()=>NucleotidePattern.DEFAULT_SEQUENCE));
   assert.equal(await input.getAttribute('maxlength'),'50');
   for (const variant of ['separate','backbone']) {
    await select('#nucleotide-variant',variant);
@@ -175,7 +175,7 @@ async function main() {
   await page.waitForFunction(()=>typeof buildCurrentBarOnlySVG==='function' && document.querySelector('#p5-container canvas'));
   assert.deepEqual(await state(),randomized);
   await page.locator('[data-parameter-style="nucleotide"][data-parameter-action="reset"]').click();
-  assert.equal((await input.inputValue()).length,50);
+  assert.equal(await input.inputValue(),await page.evaluate(()=>NucleotidePattern.DEFAULT_SEQUENCE));
   assert.equal(await page.locator('#nucleotide-preset').inputValue(),'0');
   await page.screenshot({path:`/tmp/nucleotide-${engine}-desktop.png`,fullPage:true});
   await open('?nucleotideLength=30&nucleotideSequence='+ 'A'.repeat(40));

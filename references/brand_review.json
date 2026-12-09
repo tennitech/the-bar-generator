@@ -3,11 +3,11 @@
   "reviewedOn": "2026-12-09",
   "reviewer": "OpenAI GPT-6 via Codex, research, implementation, testing and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "aa0056d66883173c49741194107a326eb4a02a1fcf721e8aa6417f6b6e8d2adf",
+  "changeFingerprint": "c44426d6a3d3da6519437ec7f9a1447cf60df0c62a70859ff247aaefacc58c44",
   "areas": {
     "foundations": {
       "status": "reviewed",
-      "rationale": "Three human transcript records ground the existing encoding in distinct, traceable biological data.",
+      "rationale": "Three verified transcript excerpts connect the existing Nucleotide encoding to published work by RPI researchers and collaborators.",
       "sources": [
         "home",
         "about-our-brand",
@@ -16,7 +16,7 @@
     },
     "copy": {
       "status": "reviewed",
-      "rationale": "The dropdown labels identify the three human genes by name and symbol. Versioned RefSeq links and transcript coordinates identify the excerpts. The documentation states the DNA-letter convention and the limits of interpreting a short excerpt.",
+      "rationale": "Labels identify each gene and study context. The study link credits RPI research, while the versioned RefSeq link identifies the exact selected range. Documentation records which residues the two internal excerpts encode and which sequence is the reference allele.",
       "sources": [
         "naming-conventions",
         "voice-tone"
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "The current keyboard dropdown and mobile native select expose the three excerpts and custom input. The source link follows the selected sequence and its actual length.",
+      "rationale": "The existing keyboard dropdown and mobile native select offer three presets plus custom input. Keyboard-reachable links below the dropdown open the study and exact RefSeq range. Link destinations follow the matched sequence and its actual displayed length.",
       "sources": [
         "design-principles",
         "color",
@@ -34,7 +34,7 @@
     },
     "bar-and-exports": {
       "status": "reviewed",
-      "rationale": "T and U share one geometry, so the former alternate insulin notation repeated the same artwork. ACTB replaces that preset. The original RNA-letter sequence restores as custom data in older URLs. Preset data feeds the existing fixed preview, header and export geometry.",
+      "rationale": "The three excerpts feed the fixed preview, header and export geometry. Randomize keeps the next length inside the selected excerpt. Explicit historical sequences and archived launcher artwork retain their renderings.",
       "sources": [
         "logo-system",
         "the-bar",
@@ -49,7 +49,7 @@
     },
     "assets-and-approvals": {
       "status": "not-applicable",
-      "rationale": "This change adds a short, cited RefSeq excerpt as data and uses the existing artwork and official vectors.",
+      "rationale": "The presets use cited reference sequence data and existing artwork and vectors.",
       "sources": []
     },
     "governance": {
@@ -75,8 +75,8 @@
     "disposition": "B01–B10 remain open. The sequence correction leaves existing scope boundaries and stricter app controls in place."
   },
   "requiresFormalApproval": false,
-  "approvalStatus": "not-required-for-nucleotide-preset-correction",
-  "approvalRationale": "A replacement sequence changes data within the existing geometric encoding. There is no new mark, institutional lockup, official library submission, or disputed pattern treatment.",
+  "approvalStatus": "not-required-for-rpi-research-presets",
+  "approvalRationale": "The three research citations and public reference excerpts add data within the existing geometric encoding. This change introduces no official library submission, new artwork, or institutional lockup.",
   "approvalEvidence": "No formal institutional approval claimed.",
   "publicationScope": "Local preview and feature branch. Repository publication and user acceptance are pending.",
   "checks": [
@@ -88,22 +88,22 @@
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "1,289 Jest tests across 106 suites on Node 22.23.0, including exact source fixtures, distinct rendered geometry and matching dropdown options."
+      "evidence": "1,289 Jest tests across 106 suites on Node 22.23.0, including reference sequences, dropdown/default consistency, length-aware randomization and archived sequence matching."
     },
     {
       "name": "refseq-excerpts",
       "result": "passed",
-      "evidence": "Fetched versioned NCBI GenBank records. Compared all 50 letters of each preset with the ORIGIN slice starting at the annotated CDS start: INS NM_000207.3 60–109, HBB NM_000518.5 51–100, and ACTB NM_001101.5 85–134."
+      "evidence": "Compared the exact ORIGIN slices against the annotated CDS in versioned NCBI GenBank records: frq XM_011396823.1 3363–3410, NRS1 NM_001181940.1 1–50, APP NM_000484.4 2269–2316. Confirmed the frq and APP residue mappings in the RefSeq translations."
     },
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Chromium and WebKit with reduced motion: keyboard selected each of the three options, the mobile viewport used a native select, source links and ranges matched, and default-theme source text contrast measured 7.17:1. Tested shortening ACTB, sharing and restoring it, restoring a legacy RNA-letter URL, and Randomize, Undo and Reset."
+      "evidence": "Chromium and WebKit with reduced motion: keyboard selected all three presets and opened the correct study URLs in new tabs, range links matched full and shortened excerpts, the native mobile select worked at 390 px, default source contrast measured 7.17:1, and older query and snapshot links restored as custom. Randomize, Undo and Reset passed."
     },
     {
       "name": "preview-export-parity",
       "result": "passed",
-      "evidence": "Chromium and WebKit produced three visually distinct rendered canvases. Shared bar and header SVG, frozen export SVG and downloaded SVG carried the expected bases for each preset. Each downloaded PNG decoded to different nonempty pixel content."
+      "evidence": "All three presets produced distinct rendered canvases, header and export SVGs with the expected bases, actual SVG downloads, and distinct decoded nonempty PNGs in Chromium and WebKit. The three historical Nucleotide launcher SVGs match their explicit queries byte for byte in Chromium. Both browsers also matched all 19 generated launcher samples to their restored links."
     },
     {
       "name": "legacy-nucleotide-smoke",

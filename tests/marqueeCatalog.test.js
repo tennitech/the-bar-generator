@@ -19,7 +19,7 @@ test('archived samples retain their SVG geometry and unique paths', () => {
     expect(entry.variants.length).toBeGreaterThanOrEqual(1);
     expect(entry.variants.length).toBeLessThanOrEqual(3);
     expect(entry.variants[0].path).toBe(entry.path);
-    if (entry.value !== 'ruler') expect(entry.query).toBe('');
+    if (!['ruler', 'nucleotide'].includes(entry.value)) expect(entry.query).toBe('');
     expect(Object.isFrozen(entry.variants)).toBe(true);
     const artwork = new Set();
     for (const sample of entry.variants) {
@@ -31,6 +31,10 @@ test('archived samples retain their SVG geometry and unique paths', () => {
       expect(svg).toContain('viewBox="0 0 250 18"');
       expect(svg).not.toMatch(/<image|NaN|undefined/);
       expect(svg).toMatch(/<(path|rect|circle|polygon)\b/);
+      if (entry.value === 'nucleotide') {
+        const bases = Array.from(svg.matchAll(/data-base="([ATCGU])"/g), match => match[1]).join('');
+        expect(new URLSearchParams(sample.query).get('nucleotideSequence')).toBe(bases);
+      }
       artwork.add(svg);
     }
     expect(artwork.size).toBe(entry.variants.length);

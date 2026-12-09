@@ -34,7 +34,7 @@
   <script src="js/utils/shareState.js?v=20261209-launcher-samples"></script>
   <script src="js/utils/randomizeHistory.js?v=20261104-parameter-action-recovery"></script>
   <script src="js/utils/musicStyle.js?v=20261111-music-score-r2"></script>
-  <script src="js/utils/nucleotidePattern.js?v=20261209-nucleotide-presets"></script>
+  <script src="js/utils/nucleotidePattern.js?v=20261209-rpi-nucleotide-studies"></script>
   <script src="js/utils/waveformNotes.js?v=20261111-waveform-notes-r2"></script>
   <script src="js/utils/dataGraph.js?v=20261111-data-graph-r3"></script>
   <script src="js/utils/dataGraphControls.js?v=20261111-data-graph-r3"></script>
@@ -348,11 +348,11 @@
               <label for="nucleotide-input" class="control-label">SEQUENCE</label>
               <span class="nucleotide_ready" aria-hidden="true"><svg class="nucleotide_ready-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Ready</span>
             </div>
-            <input type="text" id="nucleotide-input" data-url-parameter="nucleotideSequence" value="ATGGCCCTGTGGATGCGCCTCCTGCCCCTGCTGGCGCTGCTGGCCCTCTG" maxlength="50" pattern="[ATCGUatcgu]*" spellcheck="false" autocapitalize="characters" autocomplete="off" class="control-input" minlength="30" aria-describedby="nucleotide-hint nucleotide-status nucleotide-limit-error">
+            <input type="text" id="nucleotide-input" data-url-parameter="nucleotideSequence" value="GTACTTCCTGACGACCATTTTGTGATGCTCGTCACCACTCGCCGCGTC" maxlength="50" pattern="[ATCGUatcgu]*" spellcheck="false" autocapitalize="characters" autocomplete="off" class="control-input" minlength="30" aria-describedby="nucleotide-hint nucleotide-status nucleotide-limit-error">
             <div id="nucleotide-hint" class="control-hint">30–50 bases: A, T, C, G or U. Read 5′ → 3′.</div>
             <div class="nucleotide_feedback">
               <div class="nucleotide_progress-track">
-                <progress id="nucleotide-progress" class="nucleotide_progress" max="50" value="50" aria-label="Sequence length"></progress>
+                <progress id="nucleotide-progress" class="nucleotide_progress" max="50" value="48" aria-label="Sequence length"></progress>
                 <span class="nucleotide_minimum-marker" aria-hidden="true"></span>
               </div>
               <div class="nucleotide_progress-labels" aria-hidden="true"><span>0</span><span class="nucleotide_minimum-label">30 min</span><span>50 max</span></div>
@@ -364,9 +364,9 @@
             <label for="nucleotide-preset" class="control-label">GENE SNIPPET</label>
             <div class="select-wrapper"><select id="nucleotide-preset" class="control-select">
               <option value="custom">Custom sequence</option>
-              <option value="0" selected>Insulin · human INS</option>
-              <option value="1">Beta-globin · human HBB</option>
-              <option value="2">Beta-actin · human ACTB</option>
+              <option value="0" selected>frq · Fungal circadian clock</option>
+              <option value="1">NRS1 · Baker’s yeast</option>
+              <option value="2">APP · Human amyloid precursor</option>
             </select></div>
             <div id="nucleotide-source" class="control-hint"></div>
           </div>
@@ -1131,7 +1131,7 @@
   <script src="js/utils/secretIntro.js?v=20261103-intro-dropdown"></script>
   <script src="js/utils/keyboardShortcuts.js?v=20261111-menu-consistency"></script>
   <script src="js/utils/inputLimitFeedback.js?v=20261110-input-limit-feedback"></script>
-  <script src="js/main.js?v=20261209-launcher-samples-current-swatches"></script>
+  <script src="js/main.js?v=20261209-rpi-nucleotide-studies"></script>
   <script src="js/utils/logoClipboard.js?v=20261209-current-bar-swatches"></script>
   <script src="js/drawing.js?v=20261209-mission-control-theme"></script>
   <script>

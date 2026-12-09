@@ -8,10 +8,10 @@ test('nucleotide alphabet, case, empty input and work bound', () => {
   expect(model.normalize('A'.repeat(10000))).toHaveLength(50);
 });
 test('three presets use distinct RefSeq coding-region excerpts and render distinct bars', () => {
-  expect(model.presets.map(({ accession, range, sequence }) => [accession, range, sequence])).toEqual([
-    ['NM_000207.3', '60–109', 'ATGGCCCTGTGGATGCGCCTCCTGCCCCTGCTGGCGCTGCTGGCCCTCTG'],
-    ['NM_000518.5', '51–100', 'ATGGTGCATCTGACTCCTGAGGAGAAGTCTGCCGTTACTGCCCTGTGGGG'],
-    ['NM_001101.5', '85–134', 'ATGGATGATGATATCGCCGCGCTCGTCGTCGACAACGGCTCCGGCATGTG']
+  expect(model.presets.map(({ accession, transcriptStart, sequence, studyUrl }) => [accession, transcriptStart, sequence, studyUrl])).toEqual([
+    ['XM_011396823.1', 3363, 'GTACTTCCTGACGACCATTTTGTGATGCTCGTCACCACTCGCCGCGTC', 'https://www.nature.com/articles/s41467-024-47761-z'],
+    ['NM_001181940.1', 1, 'ATGGATATGCTTCATAATAAATGTAGTGATGCTATCAAAAGCACCTCCAA', 'https://journals.plos.org/plosbiology/article?id=10.1371/journal.pbio.3001548'],
+    ['NM_000484.4', 2269, 'GTGGGCGGTGTTGTCATAGCGACAGTGATCGTCATCACCTTGGTGATG', 'https://www.nature.com/articles/ncomms4037']
   ]);
   const artwork = model.presets.map(({ sequence }) => model.svg({ sequence }).replace(/ data-base="[ATCGU]"/g, ''));
   expect(new Set(artwork).size).toBe(3);
@@ -26,6 +26,7 @@ test('the gene snippet dropdown offers all three presets in model order plus cus
     ['custom', 'Custom sequence'],
     ...model.presets.map(({ label }, index) => [String(index), label])
   ]);
+  expect(html.match(/<input[^>]*id="nucleotide-input"[^>]*value="([^"]+)"/)[1]).toBe(model.DEFAULT_SEQUENCE);
 });
 test('one shape per base and U shares the T shape, not a sixth invented symbol', () => {
   const svg = model.svg({sequence:'ATCGU'});

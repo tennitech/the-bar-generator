@@ -1,10 +1,12 @@
-## December 9 distinct Nucleotide presets
+## December 9 RPI research presets for Nucleotide
 
-The RNA-letter insulin preset rendered the same bar as the DNA-letter insulin
-preset because T and U share a shape. Beta-actin (ACTB) replaces the duplicate.
-The three presets start at the annotated coding regions of human INS, HBB and
-ACTB RefSeq transcripts. Existing RNA-letter links retain their sequences as
-custom input. See [Nucleotide provenance and coordinates](nucleotide_bar.md).
+Nucleotide offers verified coding-region excerpts from `frq`, `NRS1` and
+`APP`, each tied to a study by RPI researchers and collaborators. The dropdown
+links to the corresponding publication and the exact displayed RefSeq range.
+The 48-base fungal clock excerpt is the default. Randomize selects lengths
+that fit the chosen excerpt. Previously saved sequences still open as custom
+input, and historical launcher samples pin their original sequences.
+See [Nucleotide provenance and coordinates](nucleotide_bar.md).
 
 The focused preset, keyboard and export checks pass in Chromium and WebKit.
 The broader Nucleotide smoke script stops at the 50-base notice visibility
