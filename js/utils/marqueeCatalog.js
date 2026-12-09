@@ -1,6 +1,5 @@
-/* Current implemented families only. Every still is captured offline from the
-   shared preview/export path by scripts/generateMarqueeAssets.js. The homepage
-   selects these static URLs once; lane scrolling never changes their artwork. */
+/* Archived launcher captures. Retained for reproducing historical artwork
+   and compatibility tests. The live launcher uses marqueeSamples.js. */
 (function (scope) {
   // Deliberately bounded, real controls, not arbitrary decorative mutations.
   // Fixed-art families retain their sole canonical sample. Circle packing keeps

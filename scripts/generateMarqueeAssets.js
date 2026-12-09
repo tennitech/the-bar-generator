@@ -1,5 +1,5 @@
-/* Developer maintenance tool, not a production build step. Run against a local
-   checkout when generator defaults or geometry change. Never invent samples. */
+/* Historic SVG capture check. The live launcher uses marqueeSamples.js
+   and does not depend on these archived files or this script. */
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const assert = require('node:assert/strict');

@@ -1,5 +1,6 @@
 /* Home reveals its bar samples; generator artwork keeps its print reveal. */
 (function (scope) {
+  if (scope.__RPI_LAUNCHER_SAMPLING__) return;
   const root = document.documentElement;
   const motion = scope.matchMedia('(prefers-reduced-motion: reduce)');
   const completed = new WeakSet();
@@ -278,11 +279,15 @@
       }
     });
   }
+  // The launcher sample producer has its own timeout. Once it returns,
+  // bound image decoding independently so it cannot hold the welcome.
+  function waitForSelectorAssets() {
+    clearTimeout(readinessTimer);
+    if (selectorPending) readinessTimer = setTimeout(startSelector, 2200);
+  }
   if (selectorPending) {
     root.classList.add('has-selector-entrance', 'has-selector-assets');
-    // An unavailable asset, font, or later script must never hide navigation
-    // indefinitely. Slow images can fade in individually after this deadline.
-    readinessTimer = setTimeout(startSelector, 2200);
+    waitForSelectorAssets();
   } else if (!stopped && !scope.AsciiEntrance) root.classList.add('has-page-entrance');
   if (!selectorPage) {
     observer = new MutationObserver(prepareCanvas);
@@ -309,6 +314,7 @@
     if ((!selectorPage && active) || event.target.id === 'color-mode-select') cancel();
   }, true);
   document.addEventListener('visibilitychange', () => { if (document.hidden) cancel(); });
-  scope.PageEntrance = { revealAsset, revealGenerator: prepareCanvas, cancel, isActive: () => Boolean(selectorPending || active),
+  scope.PageEntrance = { revealAsset, revealGenerator: prepareCanvas, cancel, waitForSelectorAssets,
+    waitForSelectorContent: () => clearTimeout(readinessTimer), isActive: () => Boolean(selectorPending || active),
     isHoldingArtwork: () => Boolean(selectorPending || (active && (active.kind === 'selector' || active.hold))) };
 })(window);

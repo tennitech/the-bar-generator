@@ -1,3 +1,19 @@
+## December 9 generated launcher samples and wider scroll range
+
+Both launcher routes generate a fresh SVG sample for each published editor
+design. The current style selector and routable values supply inventory and
+labels. The editor's Randomize, still renderer and snapshot serializer
+supply artwork and exact editor links. Moving a design into or out of the
+released selector automatically changes the gallery. Circles Gradient
+keeps its canonical appearance under the existing brand-review boundary.
+Fixed artwork keeps its current vector.
+
+One short-lived editor frame prepares the batch without loading p5 or
+creating a canvas. The rows share one SVG image URL per design. Steady scrolling only updates the
+lane transforms. The ten speed presets are shuffled per load and cover
+2.4–20 CSS px/s at the reference viewport. The welcome timing and input
+controls retain their existing paths. See the [launcher handoff](marquee_home_handoff.md).
+
 ## December 9 slower launcher scrolling
 
 The ten launcher row speeds range from 8 to 18.4 CSS px/s at the

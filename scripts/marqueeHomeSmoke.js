@@ -2,7 +2,6 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const { chromium, webkit, devices } = require('playwright');
-const { entries } = require('../js/utils/marqueeCatalog');
 const base = (process.env.RPI_SITE_URL || 'http://127.0.0.1:8779').replace(/\/$/, '');
 const engine = process.env.RPI_BROWSER || 'chromium';
 const evidence = process.env.RPI_MARQUEE_EVIDENCE || '/tmp/marquee-home-evidence';
@@ -40,9 +39,15 @@ async function main() {
         sourceCount:new Set([...document.images].map(image => image.src)).size,
         count:document.images.length, overflow:document.documentElement.scrollWidth>innerWidth
       }));
-      assert.deepEqual(inventory.styles.sort(),entries.map(entry => entry.value).sort());
+      const styles = await page.evaluate(async () => {
+        const html = await fetch('generator/index.html').then(response => response.text());
+        const shell = new DOMParser().parseFromString(html, 'text/html');
+        return MarqueeSamples.getLauncherOptions(shell.querySelector('#style-select').options,
+          GeneratorRoutes.ROUTABLE_STYLE_VALUES).map(option => option.value);
+      });
+      assert.deepEqual(inventory.styles.sort(),styles.sort());
       assert.equal(inventory.background,rgb('#000000')); assert.equal(inventory.image,'none');
-      assert.equal(inventory.sourceCount,entries.length); assert.equal(inventory.overflow,false); assert.ok(inventory.count<300);
+      assert.equal(inventory.sourceCount,styles.length); assert.equal(inventory.overflow,false); assert.ok(inventory.count<300);
       await page.screenshot({ path:path.join(evidence,`${engine}-${touch?'touch':'desktop'}-home.png`) });
       checks.push({ touch,inventory });
       await page.goto(`${base}/generator/solid/?colorMode=black`);

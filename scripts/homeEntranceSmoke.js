@@ -100,7 +100,7 @@ async function verifyStagger(page) {
     // Force the previously unanimated fallback and a harmless resize before load.
     const slow = await context({viewport:{width:1230,height:1470}});
     await slow.addInitScript(() => { document.startViewTransition = undefined; });
-    await slow.route('**/assets/images/marquee-bars/**', async route => { await new Promise(r=>setTimeout(r,1000)); await route.continue(); });
+    await slow.route(/\/generator\/index\.html\?launcherSamples=/, async route => { await new Promise(r=>setTimeout(r,1000)); await route.continue(); });
     await slow.route('**/*.woff2', async route => { await new Promise(r=>setTimeout(r,1100)); await route.continue(); });
     const page = await slow.newPage(); await page.goto(base,{waitUntil:'domcontentloaded'});
     assert.equal(await page.locator('[data-entrance-page]').evaluate(e=>getComputedStyle(e).opacity),'0');
@@ -136,7 +136,7 @@ async function verifyStagger(page) {
     results.push({kind:'bounded-unresolved-decode',...bounded}); await stalled.close();
     for (const mode of ['reduced','interaction','live-reduced','history']) {
       const ctx=await context({reducedMotion:mode==='reduced'?'reduce':'no-preference'});
-      if(['interaction','live-reduced','history'].includes(mode)) await ctx.route('**/assets/images/marquee-bars/**',async route=>{await new Promise(r=>setTimeout(r,700));await route.continue();});
+      if(['interaction','live-reduced','history'].includes(mode)) await ctx.route(/\/generator\/index\.html\?launcherSamples=/,async route=>{await new Promise(r=>setTimeout(r,700));await route.continue();});
       const page=await ctx.newPage(); await page.goto(base,{waitUntil:'domcontentloaded'});
       if(mode==='interaction') await page.keyboard.press(engine === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab');
       if(mode==='live-reduced') await page.emulateMedia({reducedMotion:'reduce'});
@@ -156,10 +156,10 @@ async function verifyStagger(page) {
     const nav=await context(), native=await nav.newPage();
     await native.goto(base,{waitUntil:'domcontentloaded'}); await native.locator('.marquee_skip-link').focus();
     await Promise.all([native.waitForURL('**/generator/solid/'),native.keyboard.press('Enter')]);
-    await native.locator('#p5-container canvas').waitFor();
+    await native.locator('#p5-container canvas[data-preview-ready]').waitFor();
     await native.waitForFunction(()=>!PageEntrance.isActive());
     await native.goBack(); await native.locator('[data-marquee-stage]').waitFor(); await finished(native);
-    await native.goForward(); await native.locator('#p5-container canvas').waitFor(); await native.waitForFunction(()=>!PageEntrance.isActive());
+    await native.goForward(); await native.locator('#p5-container canvas[data-preview-ready]').waitFor(); await native.waitForFunction(()=>!PageEntrance.isActive());
     results.push({kind:'native-keyboard-history',visible:true}); await nav.close();
     // Shared utility retains the generator's original print path and fallback.
     for(const supported of [true,false]) {

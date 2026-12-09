@@ -612,3 +612,14 @@ img {
 .marquee_details-label > [aria-hidden="true"] {
   flex: none;
 }
+
+.marquee_recovery {
+  position: absolute;
+  z-index: 2;
+  inset: 1.5rem auto auto 1.5rem;
+  color: var(--rpi-white);
+}
+
+.marquee_recovery a {
+  color: inherit;
+}

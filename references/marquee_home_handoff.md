@@ -2,17 +2,23 @@
 
 ## Runtime behavior
 
-`js/utils/marqueeCatalog.js` lists all 21 implemented families; unfinished Music,
-Data Graph and Truss are excluded. Repeating rows use SVG stills from
-`buildCurrentBarOnlySVG()`, the actual shared preview/export geometry. Samples
-use authored default controls, reduced motion, white source mode and the
-canonical initial packing seed 1. The Artemis still retains its supplied vector
-source. The splash uses exact black, without a radial gradient. The Home
-route and its marquee alias fit horizontal lanes to the visible viewport and
-vary autoplay speed from 8 to 29.6 CSS px/s at the reference scale.
-The gentlest rows drift at 8, 10.4 and 12.8 CSS px/s. The clip
-applies at the viewport edge. The individual SVG design viewports and export timing are
-independent of lane placement and scroll speed.
+Both launcher routes read the editor's current enabled, routable options.
+Options in Under Construction stay in the editor until they move to a
+released category. A short-lived editor frame uses the same Randomize
+action, snapshot serializer and `buildCurrentBarOnlySVG()` renderer as the
+workspace. Each fresh load captures one varied setting per configurable
+published design. Circles Gradient uses its canonical reference treatment
+pending the existing contextual review. Fixed designs and the supplied
+Artemis vector retain their authored artwork.
+
+The sampler keeps motion paused and uses the SVG renderer directly. It
+returns one static SVG and one exact editor link per design, then is
+removed. The launcher skips the p5 download, canvas and WebGL setup.
+The gallery reuses each SVG image URL at every repeat. Frames update only
+lane transforms, with no pattern rendering after startup. The ten speeds
+are shuffled on each load and span 2.4–20 CSS px/s at the reference scale.
+The viewport clips the scrolling rows. Artwork geometry and export timing
+use their existing generators.
 
 Hover a bar to reveal a Geist Mono label and right arrow beside its left
 edge. The label fits in the gap and links to the sample's generator URL.
@@ -42,15 +48,16 @@ messages require the exact same origin and current iframe window.
 ## Verification and maintenance
 
 ```sh
-RPI_SITE_URL=http://127.0.0.1:8000 RPI_MARQUEE_CHECK=1 node scripts/generateMarqueeAssets.js
+RPI_SITE_URL=http://127.0.0.1:8000 RPI_BROWSER=chromium node scripts/marqueeSamplesSmoke.js
+RPI_SITE_URL=http://127.0.0.1:8000 RPI_BROWSER=webkit node scripts/marqueeSamplesSmoke.js
 RPI_SITE_URL=http://127.0.0.1:8000 RPI_BROWSER=chromium node scripts/marqueeHomeSmoke.js
 RPI_SITE_URL=http://127.0.0.1:8000 RPI_BROWSER=webkit node scripts/marqueeHomeSmoke.js
 ```
 
 The [desktop](review-images/marquee-mono-label/desktop.png) and
 [phone](review-images/marquee-mono-label/phone.png) label crops show visible
-width alignment with project-generated samples in Chromium. The release uses
-the bundled RPIGeist Mono font and keeps the existing catalog.
+width alignment with project-generated samples in Chromium. The launcher uses
+the bundled RPIGeist Mono font.
 
 The [desktop crop](review-images/horizontal-marquee/desktop.png) and
 [phone crop](review-images/horizontal-marquee/phone.png) show the
@@ -59,11 +66,11 @@ Both capture the live preview with reduced motion. The selected crops
 contain project-generated samples. See the recorded browser checks for
 full-viewport coverage and speed measurements.
 
-Omit `RPI_MARQUEE_CHECK` only when intentionally refreshing representative product
-samples after reviewed default/geometry changes. Verification requires identical
-SVG structure/text; numeric coordinates allow only 1e-10 reference-unit drift
-for cross-host floating-point serialization. It never refits geometry or changes
-the actual model. The Circles capture explicitly asserts the canonical seed.
+The browser sample check compares captured artwork with the editor opened
+from its link. SVG structure and text must match. Numeric coordinates may
+differ by up to 1e-10 reference units for floating-point serialization.
+The historical catalog and capture script preserve the original fixture
+set. They are outside the launcher runtime.
 
 Chromium's cached `page.url()` was stale for one native background-tab fixture;
 actual document location, title, loaded home landmark and screenshot established
