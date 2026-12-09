@@ -70,23 +70,24 @@ test.each(['svg', 'png', 'gif'])('bar-only %s filenames identify the crop withou
   expect(filename({ ...snapshot, composition: 'logo' }, format)).not.toContain('bar-only');
 });
 
-test('themed frames use half the letter height or half the bar height without scaling the artwork', () => {
+test('themed frames use half the letter height for both compositions without scaling the artwork', () => {
   const { viewport } = require('../js/utils/exportOptions');
   expect(viewport(RPI_LOGO_GEOMETRY, 'logo', true)).toEqual({
     x: -55.74425, y: -55.74425, width: 361.4885, height: 261.977
   });
   expect(viewport(RPI_LOGO_GEOMETRY, 'bar', true)).toEqual({
-    x: -9, y: 123.4885, width: 268, height: 36
+    x: -55.74425, y: 76.74425, width: 361.4885, height: 129.4885
   });
   const jpg = dimensions('standard', RPI_LOGO_GEOMETRY, 'bar', 'jpg', true);
-  expect(jpg).toEqual({ logoWidth: 1000, scale: 4, width: 1072, height: 144 });
+  expect(jpg).toEqual({ logoWidth: 1000, scale: 4, width: 1446, height: 518 });
   expect(filename({ background: '#d6001c', composition: 'bar', dimensions: jpg }, 'jpg'))
-    .toBe('rpi-bar-solid-bar-only-black-bg-d6001c-1072x144.jpg');
+    .toBe('rpi-bar-solid-bar-only-black-bg-d6001c-1446x518.jpg');
 });
 
 test('Medium fits the GIF frame budget for a full-logo matte, and High resolution exceeds it', () => {
   const { fitsFrameBudget } = require('../js/utils/transparentGif');
   expect(fitsFrameBudget(dimensions('medium', RPI_LOGO_GEOMETRY, 'logo', 'gif', true))).toBe(true);
   expect(fitsFrameBudget(dimensions('large', RPI_LOGO_GEOMETRY, 'logo', 'gif', true))).toBe(false);
-  expect(fitsFrameBudget(dimensions('large', RPI_LOGO_GEOMETRY, 'bar', 'gif', true))).toBe(true);
+  expect(fitsFrameBudget(dimensions('medium', RPI_LOGO_GEOMETRY, 'bar', 'gif', true))).toBe(true);
+  expect(fitsFrameBudget(dimensions('large', RPI_LOGO_GEOMETRY, 'bar', 'gif', true))).toBe(false);
 });

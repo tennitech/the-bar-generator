@@ -1,3 +1,12 @@
+## December 9 export menu
+
+The menu opens with the current composition, background and pixel dimensions,
+followed by Download PNG and Copy PNG. Export settings contains composition,
+background and size. More formats contains SVG, JPG and eligible GIF actions.
+Opening either section collapses the other. Format prerequisites stay visible
+on unavailable actions. The presentation changes keep the existing export
+snapshot, artwork geometry and encoding paths.
+
 ## December 9 single Randomize die at every width
 
 Randomize uses the same outlined 20 px die and 6 px label gap on phones,
@@ -31,7 +40,7 @@ supported clipboard actions. Compact composition previews use the official
 silhouettes and show the selected matte when enabled. JPG uses a dashed border
 while unavailable. It is available with that setting and uses
 lossy compression. The opaque frame adds half the RPI letter height on each
-side of the complete logo and half the bar height on each side of Bar only.
+side of both compositions.
 The Size control now sets the same raster dimensions for PNG, JPG and GIF.
 Medium fits full-logo GIFs within the existing frame budget. High resolution
 remains available for stills and for GIFs that fit. Oversized or long-loop
