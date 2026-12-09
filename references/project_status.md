@@ -1,3 +1,9 @@
+## December 9 preview zoom range
+
+The generator preview opens at 100% (Fit) and supports 25% to 400%. The
+zoom controls step through 75%, 50% and 25% below Fit. Fit and its keyboard
+shortcut return the centered mark to 100%. See [inspection zoom](bar_science_notes.md#viewport-relative-inspection-zoom).
+
 ## December 9 bulk export
 
 Download all packages the current export choices as one ZIP. It reuses the

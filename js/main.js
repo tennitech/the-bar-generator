@@ -2161,8 +2161,9 @@ function setup() {
   if (zoomLevelDisplay) {
     const applyInput = () => {
       const raw = zoomLevelDisplay.value.trim();
-      const percent = /^fit$/i.test(raw) ? 100 : Number(raw.replace('%', ''));
-      const message = window.InputLimitFeedback.rangeMessage(percent, 100, 400);
+      const { MIN_ZOOM_PERCENT, MAX_ZOOM_PERCENT } = window.viewportZoomUtils;
+      const percent = /^fit$/i.test(raw) ? DEFAULT_ZOOM_LEVEL * 100 : Number(raw.replace('%', ''));
+      const message = window.InputLimitFeedback.rangeMessage(percent, MIN_ZOOM_PERCENT, MAX_ZOOM_PERCENT);
       if (message) window.InputLimitFeedback.signal(zoomLevelDisplay, message);
       if (Number.isFinite(percent) && percent > 0) setZoomLevel(percent / 100);
     };
@@ -6642,18 +6643,20 @@ function getPointerZoomAnchor(event) {
 }
 
 function updateZoomControls() {
-  const percent = Math.round(zoomTargetLevel * 100);
-  const fitted = percent === 100;
+  const { MIN_ZOOM_PERCENT, MAX_ZOOM_PERCENT } = window.viewportZoomUtils;
+  const targetPercent = zoomTargetLevel * 100;
+  const percent = Math.round(targetPercent);
+  const fitted = zoomTargetLevel === DEFAULT_ZOOM_LEVEL;
   if (zoomLevelDisplay) {
     if (document.activeElement !== zoomLevelDisplay) zoomLevelDisplay.value = `${percent}%`;
     zoomLevelDisplay.setAttribute('aria-valuenow', String(percent));
     zoomLevelDisplay.setAttribute('aria-valuetext', fitted ? 'Fit to viewport, 100 percent' : `${percent} percent of fitted view`);
   }
-  if (zoomOutBtn) zoomOutBtn.disabled = fitted;
-  if (zoomInBtn) zoomInBtn.disabled = percent >= 400;
+  if (zoomOutBtn) zoomOutBtn.disabled = targetPercent <= MIN_ZOOM_PERCENT;
+  if (zoomInBtn) zoomInBtn.disabled = targetPercent >= MAX_ZOOM_PERCENT;
   if (zoomResetBtn) zoomResetBtn.classList.remove('is-active');
   const status = document.getElementById('zoom-status');
-  if (status) status.textContent = fitted ? 'Whole mark · preview only' : 'Drag to inspect · preview only';
+  if (status) status.textContent = zoomTargetLevel > DEFAULT_ZOOM_LEVEL ? 'Drag to inspect · preview only' : 'Whole mark · preview only';
   isPanningMode = zoomTargetLevel > 1.001 || zoomLevel > 1.001;
   updatePanTouchAction();
 }
@@ -6663,7 +6666,7 @@ function stepPreviewZoom(direction) {
 }
 
 function fitPreview() {
-  setZoomLevel(1, { resetPan: true });
+  setZoomLevel(DEFAULT_ZOOM_LEVEL, { resetPan: true });
 }
 
 function setZoomLevel(nextZoomLevel, options = {}) {

@@ -5,8 +5,10 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   const MARK_WIDTH = 250;
   const MARK_HEIGHT = 150.911;
-  const STOPS = [100, 125, 150, 200, 250, 300, 400];
-  const clampZoom = value => Math.max(1, Math.min(4, Number(value) || 1));
+  const MIN_ZOOM_PERCENT = 25;
+  const MAX_ZOOM_PERCENT = 400;
+  const STOPS = [MIN_ZOOM_PERCENT, 50, 75, 100, 125, 150, 200, 250, 300, MAX_ZOOM_PERCENT];
+  const clampZoom = value => Math.max(MIN_ZOOM_PERCENT / 100, Math.min(MAX_ZOOM_PERCENT / 100, Number(value) || 1));
 
   function getFitLayout(width, height, reservedControlSpace = 88) {
     width = Math.max(1, Number(width) || 1);
@@ -29,7 +31,7 @@
     const next = direction > 0
       ? STOPS.find(stop => stop > percent + 0.1)
       : [...STOPS].reverse().find(stop => stop < percent - 0.1);
-    return (next || (direction > 0 ? 400 : 100)) / 100;
+    return (next || (direction > 0 ? MAX_ZOOM_PERCENT : MIN_ZOOM_PERCENT)) / 100;
   }
 
   function getPanBounds(layout, level) {
@@ -47,5 +49,5 @@
     };
   }
 
-  return { getFitLayout, getNextZoom, getPanBounds, anchorPan, clampZoom };
+  return { MIN_ZOOM_PERCENT, MAX_ZOOM_PERCENT, getFitLayout, getNextZoom, getPanBounds, anchorPan, clampZoom };
 });

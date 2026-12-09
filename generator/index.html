@@ -1022,7 +1022,7 @@
         <button id="zoom-out-btn" class="workspace-btn" aria-label="Zoom out (-)" aria-keyshortcuts="-" data-tooltip="Zoom out (-)">
           <svg data-feather="minus" class="" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
         </button>
-        <input type="text" id="zoom-level" class="zoom-level-input" value="100%" maxlength="32" aria-label="Preview zoom" role="spinbutton" inputmode="decimal" aria-valuemin="100" aria-valuemax="400" aria-valuenow="100" aria-describedby="zoom-help"
+        <input type="text" id="zoom-level" class="zoom-level-input" value="100%" maxlength="32" aria-label="Preview zoom" role="spinbutton" inputmode="decimal" aria-valuemin="25" aria-valuemax="400" aria-valuenow="100" aria-describedby="zoom-help"
           title="100% fits this viewport. Preview zoom does not change exports.">
         <button id="zoom-in-btn" class="workspace-btn" aria-label="Zoom in (+)" aria-keyshortcuts="= Shift+= Plus" data-tooltip="Zoom in (+)">
           <svg data-feather="plus" class="" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -1031,7 +1031,7 @@
         <button id="zoom-reset-btn" class="workspace-btn zoom_controls-fit" aria-label="Fit logo to viewport (0)" aria-keyshortcuts="0" data-tooltip="Fit whole mark (0)">Fit</button>
         </div>
         <p id="zoom-status" class="u-sr-only" aria-live="polite">Whole mark · preview only</p>
-        <span id="zoom-help" class="u-sr-only">100 percent fits the full mark to this viewport. Enlarge to inspect the bar. Scroll or pinch over the preview to zoom. Drag while enlarged. Pinch outside the preview to zoom the page. Press 0 to fit. Export dimensions do not change.</span>
+        <span id="zoom-help" class="u-sr-only">Zoom from 25 to 400 percent. 100 percent fits the full mark to this viewport. Scroll or pinch over the preview to zoom. Drag while enlarged. Pinch outside the preview to zoom the page. Press 0 to fit. Export dimensions do not change.</span>
       </div>
     </main>
   </div>
@@ -1132,7 +1132,7 @@
   <script src="js/utils/quantumStudyControls.js?v=20261117-loop-controls"></script>
   <script src="js/utils/quantumControls.js?v=20261117-loop-controls"></script>
   <script src="js/utils/previewControls.js?v=20261103-save-removal"></script>
-  <script src="js/utils/viewportZoom.js?v=20261103-save-removal"></script>
+  <script src="js/utils/viewportZoom.js?v=20261209-preview-zoom-out"></script>
   <script src="js/utils/viewerTouch.js"></script>
   <script src="js/utils/themeMotion.js"></script>
   <script src="js/utils/sidebarScrollCue.js?v=20261110-compact-sidebar-footer"></script>
@@ -1149,7 +1149,7 @@
   <script src="js/utils/secretIntro.js?v=20261103-intro-dropdown"></script>
   <script src="js/utils/keyboardShortcuts.js?v=20261111-menu-consistency"></script>
   <script src="js/utils/inputLimitFeedback.js?v=20261110-input-limit-feedback"></script>
-  <script src="js/main.js?v=20261209-compact-controls"></script>
+  <script src="js/main.js?v=20261209-preview-zoom-out"></script>
   <script src="js/utils/logoClipboard.js?v=20261209-current-bar-swatches"></script>
   <script src="js/drawing.js?v=20261209-download-all"></script>
   <script>

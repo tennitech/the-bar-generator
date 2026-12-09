@@ -141,7 +141,7 @@ These checks use Chromium's isolated headless clipboard for real MIME readback. 
 
 ## Preview zoom
 
-100% fits the complete mark to the available preview area. Enlarge up to 400% to inspect the bar. Use the − / + buttons, enter a percentage, or scroll over the preview. Drag while enlarged. Fit or the 0 key restores the full mark; + and − also work outside text controls. Two-finger pinch inside the viewer enlarges the artwork; pinch outside it and browser keyboard zoom enlarge the page.
+The preview opens at 100%, which fits the complete mark to the available area. Zoom from 25% to 400%. Use the − / + buttons, enter a percentage, or scroll over the preview. Drag while enlarged. Fit or the 0 key restores the full mark; + and − also work outside text controls. Two-finger pinch inside the viewer zooms the artwork; pinch outside it and browser keyboard zoom enlarge the page.
 
 Zoom is relative to the current viewport and does not change downloads. The same 100% setting can be larger on a desktop than on a phone. Check the final placement size separately before using a complex bar pattern.
 
