@@ -1,8 +1,9 @@
 ## December 9 launcher welcome animation
 
-On both launcher routes, samples emerge in place in four interleaved
+On both launcher routes, the gallery starts blank for 140 ms after the
+artwork is ready. Samples then emerge in place in four interleaved
 groups, starting 170 ms apart. Each sample fades from fully hidden to
-full opacity over 220 ms. The full reveal takes up to 730 ms. Horizontal
+full opacity over 220 ms. The full sequence takes up to 870 ms. Horizontal
 travel holds until the gallery is fully visible, then eases into the
 existing row speeds.
 The Back to launcher link and browser history restore the gallery

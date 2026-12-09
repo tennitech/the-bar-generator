@@ -9,6 +9,9 @@ html.has-selector-entrance.is-selector-entering [data-entrance-page="selector"] 
 html.has-staggered-entrance.is-selector-entering [data-entrance-page="selector"] {
   transition: none;
 }
+html.has-selector-entrance.is-selector-entering [data-entry-mode="stagger"] [data-entrance-bar] {
+  opacity: 0;
+}
 html.has-selector-entrance.is-selector-entering [data-entry-mode="stagger"] [data-entrance-bar="active"] {
   animation: selectorBarReveal var(--selector-bar-duration, 220ms) ease-out var(--selector-bar-delay, 0ms) both;
 }
@@ -40,7 +43,7 @@ html.has-page-entrance::view-transition-new(page-artwork) {
 @media (prefers-reduced-motion: reduce) {
   html.has-selector-entrance [data-entrance-page="selector"],
   html.has-selector-assets .bar_asset.is-entrance-decoding { opacity: 1; transition: none; }
-  html.has-selector-entrance.is-selector-entering [data-entry-mode="stagger"] [data-entrance-bar="active"] { animation: none; }
+  html.has-selector-entrance.is-selector-entering [data-entry-mode="stagger"] [data-entrance-bar] { opacity: 1; animation: none; }
   html.has-page-entrance [data-entrance-plane] { mask-image: none; }
   html.has-page-entrance::view-transition-new(page-artwork) { animation: none; }
 }

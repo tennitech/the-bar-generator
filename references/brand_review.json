@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-09",
   "reviewer": "OpenAI GPT-6 via Codex, implementation, testing and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "7c5a4108b2271745c396cd98308ee9dd72c6eb16f8a7f78b06b8d93b4750cd6c",
+  "changeFingerprint": "e1692e3b2c2113f7b8339de5fb7ea81a2f2224e1ef1fb76344c5a68c5e570979",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "Visible samples fade in once in four interleaved groups. Layout, color and text styles, keyboard access, reduced motion and native navigation are preserved.",
+      "rationale": "The gallery starts with a brief blank beat so that each displayed sample visibly takes part in the reveal. The four interleaved groups retain their timing, and the reveal respects reduced motion and keyboard navigation.",
       "sources": [
         "design-principles",
         "color",
@@ -93,7 +93,7 @@
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Chromium and WebKit each passed 13 real-HTTP cases. Verified the first group reaches full opacity while a later group remains fully hidden, followed by the handoff to the usual scroll. Checks also covered both routes, desktop and narrow viewports, keyboard, history, return from the editor, stalled asset recovery, and initial and live reduced motion. Visually inspected a frame during playback."
+      "evidence": "Chromium and WebKit each passed 13 real-HTTP cases. Verified every bar is hidden on the first frame of the reveal, then the first group reaches full opacity while a later group is still hidden. The gallery then eases into its usual scroll. Checks also covered both routes, desktop and narrow viewports, keyboard, history, return from the editor, stalled asset recovery, and initial and live reduced motion. Captured a frame during playback."
     },
     {
       "name": "preview-export-parity",

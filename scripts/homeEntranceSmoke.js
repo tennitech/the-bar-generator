@@ -10,12 +10,21 @@ function observe() {
   Math.random = () => 0.37;
   window.__entrySamples = [];
   const start = performance.now();
+  let recordedRevealStart = false;
   function sample(now) {
     const page = document.querySelector('[data-entrance-page="selector"]');
     if (page) {
-      window.__entrySamples.push({ time: now, opacity: Number(getComputedStyle(page).opacity),
+      const opacity = Number(getComputedStyle(page).opacity);
+      const mode = document.querySelector('[data-entrance-plane]')?.dataset.entryMode;
+      let blankStart;
+      if (!recordedRevealStart && mode === 'stagger' && opacity === 1) {
+        recordedRevealStart = true;
+        const bars = [...page.querySelectorAll('[data-entrance-bar]')];
+        blankStart = bars.length > 0 && bars.every(bar => Number(getComputedStyle(bar).opacity) === 0);
+      }
+      window.__entrySamples.push({ time: now, opacity, blankStart,
         active: Boolean(window.PageEntrance?.isActive()), hold: Boolean(window.PageEntrance?.isHoldingArtwork()),
-        mode: document.querySelector('[data-entrance-plane]')?.dataset.entryMode,
+        mode,
         bars: [...document.querySelectorAll('[data-entrance-bar="active"]')].map(bar => Number(getComputedStyle(bar).opacity)),
         tracks: [...document.querySelectorAll('.marquee_track')].slice(0, 3).map(item => item.style.transform) });
     }
@@ -30,6 +39,8 @@ async function verifyStagger(page) {
   await finished(page);
   const samples = await page.evaluate(() => window.__entrySamples);
   assert.equal(samples[0].opacity, 0, 'the pending gallery stays concealed while artwork settles');
+  assert.equal(samples.find(s => s.blankStart !== undefined)?.blankStart, true,
+    'every bar stays hidden when the gallery first begins its reveal');
   const revealed = samples.filter(s => {
     if (s.bars.length < 4) return false;
     const [first, second, third, fourth] = s.bars;
@@ -42,7 +53,7 @@ async function verifyStagger(page) {
   revealed.forEach(s => assert.deepEqual(s.tracks, revealed[0].tracks));
   const plane = page.locator('[data-entrance-plane]');
   assert.equal(await plane.getAttribute('data-entry-mode'), 'stagger');
-  assert.ok(Number(await plane.getAttribute('data-entry-duration')) <= 730);
+  assert.ok(Number(await plane.getAttribute('data-entry-duration')) <= 870);
   assert.equal(await plane.evaluate(e => getComputedStyle(e).maskImage), 'none');
   assert.equal(await plane.locator('[data-entrance-bar="active"]').count(), 0);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
@@ -102,7 +113,7 @@ async function verifyStagger(page) {
         for (const bar of document.querySelectorAll('[data-entrance-bar="active"]')) {
           for (const animation of bar.getAnimations()) {
             animation.pause();
-            animation.currentTime = 335;
+            animation.currentTime = 475;
           }
         }
       });
