@@ -17,7 +17,6 @@ const evidence = process.env.RPI_EVIDENCE_DIR;
     assert.equal(await page.locator('#export-size-select').inputValue(), 'large');
     assert.equal(await page.locator('#export-size-select option:checked').textContent(), 'High resolution');
     await open();
-    await page.locator('#export-settings > summary').click();
     assert.equal(await page.locator('#export-dimensions').textContent(), 'PNG · 4752 × 3121 px');
     for (const [size, width, height] of [['large', 4752, 3121], ['standard', 1160, 762]]) {
       await page.locator(`#export-size-${size}`).check();
@@ -35,7 +34,6 @@ const evidence = process.env.RPI_EVIDENCE_DIR;
     await page.locator('#export-size-large').check();
     assert.equal(await page.locator('#save-loop-gif').isDisabled(), true);
     await page.locator('#export-size-medium').check();
-    await page.locator('#export-more-formats > summary').click();
     // Observe actual GIF encoder reports, not simulated time-based progress.
     await page.evaluate(() => {
       window.__exportReports = [];

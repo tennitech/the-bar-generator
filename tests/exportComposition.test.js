@@ -135,7 +135,7 @@ test.each(['svg', 'png'])('clipboard %s shares the selected frozen export and ke
 
 test('composition choices have native radio semantics, visible labels and hidden diagrams', () => {
   const html = read('generator/index.html');
-  expect(html).toContain('<legend class="export_size-label">Export composition</legend>');
+  expect(html).toContain('<legend class="export_size-label">Composition</legend>');
   for (const value of ['logo', 'bar']) {
     expect(html).toContain(`id="export-composition-${value}" type="radio" name="export-composition"`);
     expect(html).toContain(`id="export-composition-preview-${value}"`);

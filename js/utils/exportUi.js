@@ -58,7 +58,6 @@
       if (option) option.checked = size() === value;
     }
     if (byId('export-settings')) byId('export-settings').hidden = credits;
-    if (byId('export-more-formats')) byId('export-more-formats').hidden = credits;
     let gifBlocker = '';
     if (!credits && root.RPI_LOGO_GEOMETRY && root.logoExportOptions) {
       const geometry = root.RPI_LOGO_GEOMETRY;
@@ -77,9 +76,6 @@
         diagram.style.color = themed && scheme ? scheme.fg : '';
       }
       const dimensions = root.logoExportOptions.dimensions(size(), geometry, composition(), 'png', themed);
-      const compositionLabel = root.logoExportOptions.compositionLabel(composition());
-      text('export-current', `${compositionLabel} · ${themed ? 'Theme background' : 'Transparent'}`);
-      text('export-current-size', pixelSize(dimensions));
 
       for (const format of ['png', 'jpg', 'svg', 'gif']) {
         const button = byId(format === 'gif' ? 'save-loop-gif' : `save-${format}`);
@@ -255,11 +251,7 @@
     if (focusWasInMenu) {
       if (outcome === 'error') {
         const retry = byId(job.triggerId || (job.format === 'gif' ? 'save-loop-gif' : `save-${job.format}`));
-        if (retry && !retry.disabled) {
-          const section = retry.closest?.('details');
-          if (section) section.open = true;
-          retry.focus();
-        }
+        if (retry && !retry.disabled) retry.focus();
         else byId('save-button')?.focus();
       } else {
         const status = byId('export-message'); status.tabIndex = -1; status.focus({ preventScroll: true });

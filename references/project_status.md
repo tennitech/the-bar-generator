@@ -1,3 +1,11 @@
+## December 9 settings-first export menu
+
+Composition, theme background and size appear first, followed by shared pixel
+dimensions and the file actions. All controls are visible. The menu uses two
+compact composition cards, a three-choice size row, and paired PNG and SVG
+actions. JPG and available GIF actions show disabled reasons in place.
+Geometry and encoding use the existing export snapshot.
+
 ## December 9 generated launcher samples and wider scroll range
 
 Both launcher routes generate a fresh SVG sample for each published editor

@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-09",
   "reviewer": "OpenAI GPT-6 via Codex, implementation, testing and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "28df0b751b9cb742d0af9b71413a439c99dec959f1a1af086e12da7c60388ed4",
+  "changeFingerprint": "3e3823ea5ce78aa8e6860cf60404d597fd1cd916802d3fb2fc678edc8bdc42d9",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -16,7 +16,7 @@
     },
     "copy": {
       "status": "reviewed",
-      "rationale": "Labels come from the editor. The gallery recovery describes the failure and links directly to the generator. Contributor references explain generation and verify the actual behavior.",
+      "rationale": "Short labels and the setup-first order make composition and file choices easy to scan. Format blockers keep their recovery language.",
       "sources": [
         "naming-conventions",
         "voice-tone"
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "Both launcher routes share the gallery sampler, preexisting native links, focus and motion preferences. The still artwork enters in four groups, then horizontal scroll uses shuffled presets from 2.4 to 20 CSS px/s at the reference viewport. Failure retains direct editor navigation.",
+      "rationale": "A compact settings-first menu puts native composition, background and size controls before all visible file actions. Neutral surfaces and official silhouette previews follow the source design principles.",
       "sources": [
         "design-principles",
         "color",
@@ -34,7 +34,7 @@
     },
     "bar-and-exports": {
       "status": "reviewed",
-      "rationale": "The sampler uses existing Randomize, the native selector, the existing snapshot serializer and the same SVG renderer. Motion is frozen in sampled links. Fixed geometry, all artwork sources and export formats retain their existing paths. The share restore preserves the captured Nucleotide sequence and Ring Wavefunction phase.",
+      "rationale": "The display rearranges existing controls. Geometry, clear space, theme pairing, frame timing, encoding and clipboard MIME stay in their existing paths.",
       "sources": [
         "logo-system",
         "the-bar",
@@ -76,34 +76,34 @@
   },
   "requiresFormalApproval": false,
   "approvalStatus": "not-required-for-launcher-snapshot-pipeline",
-  "approvalRationale": "The launcher reuses existing editor settings, published options and vector sources. Circles Gradient retains the canonical treatment pending the existing contextual decision. The change adds no institutional artwork or lockup.",
+  "approvalRationale": "Presentation of existing RPI export options. No new brand artwork or logo geometry.",
   "approvalEvidence": "No formal institutional approval claimed.",
-  "publicationScope": "GitHub repository and existing GitHub Pages deployment, authorized by the owner on December 9.",
+  "publicationScope": "Settings-first export UI, generator shell version, documentation and QA screenshots.",
   "checks": [
     {
       "name": "brand-policy",
       "result": "passed",
-      "evidence": "Verified the archived official source records and final changed-file fingerprint against current main."
+      "evidence": "Checked official source archive and final change fingerprint."
     },
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "All 1,288 Jest tests across 106 suites on Node 24.22.3 after integrating current main."
+      "evidence": "Full Jest suite on Node.js 22.16.0."
     },
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Chromium and WebKit each checked all 19 published designs, rendered sample pixels at two sizes, randomized a new batch, automatically changed membership after selector edits, recovered from an unavailable sampler, and passed 13 entrance cases. Measured 2.4\u201320 CSS px/s at the reference viewport. Inspected desktop and narrow artwork, and checked keyboard, paused and reduced motion, viewport resizing, contrast, click and emulated touch. Local headless batches populated launcher DOM in 153\u2013326 ms across two engines and two viewport sizes, with no p5 request or remaining sampler frame. Repeated all entrance and generated-sample checks in both engines after merging the current-bar swatch and Mission Control export changes."
+      "evidence": "Chromium and WebKit at 320, 390, 844, 900, 901, and 1440 px tested visible controls and bounds. Chromium checked keyboard order. Both checked contrast and format prerequisites. Screenshots inspected."
     },
     {
       "name": "preview-export-parity",
       "result": "passed",
-      "evidence": "Opened all 19 generated links in each browser and compared the restored SVG artwork, including randomized Circles seed, Nucleotide input and Ring Wavefunction phase. Export menu smoke at six Chromium widths checked composition controls and actual PNG downloads. No new export format or algorithm was introduced."
+      "evidence": "Browser tests verified Ticker downloads including both themed compositions, Waveform GIF dimensions, and PNG/SVG clipboard behavior in Chromium."
     },
     {
-      "name": "owner-acceptance",
-      "result": "passed",
-      "evidence": "After reviewing the launcher preview at revision 4641f38b, the owner authorized shipping the launcher separately from the parameter controls prototype on December 9."
+      "name": "user-acceptance",
+      "result": "pending",
+      "evidence": "Settings-first layout is available for review. Physical mobile devices and native design application placement were not tested."
     }
   ]
 }
