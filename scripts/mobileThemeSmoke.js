@@ -138,7 +138,7 @@ async function main() {
 
     const desktop = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     await desktop.goto(`${base}/generator/solid/`);
-    await desktop.locator('#p5-container canvas').waitFor();
+    await desktop.locator('#p5-container canvas[data-preview-ready="true"]').waitFor();
     assert.equal(await desktop.locator('#style-select + .custom-select-trigger').evaluate(e => getComputedStyle(e).textTransform), 'uppercase');
     assert.equal(await desktop.locator('#style-select').isVisible(), false);
     assert.equal(await desktop.locator('.mobile_controls-header').isVisible(), false);

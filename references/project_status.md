@@ -5,13 +5,13 @@ launcher uses regular-weight RPIGeist as a standalone link. Hovering
 underlines the label, and keyboard focus outlines the whole link.
 GitHub, Export, and the design controls toggle form a group at the upper
 right.
-In the compact layout, the link shows an arrow with its accessible name
-and the actions sit above the bottom safe area. The workspace reserves
-that row so the preview and zoom tools stay clear of the actions. The
-open sidebar reaches the viewport edge behind the buttons at the top
-on desktop and at the bottom in compact layouts. Its scroll area and
-footer leave room for the buttons. Export opens above the compact row
-and scrolls in short viewports.
+In compact layouts, the launcher shows a named arrow and the bottom
+actions have a reserved row above the safe area. The side rail extends
+to the top and the preview fits beside it. In portrait, a bottom sheet
+keeps the preview above the settings. The toolbar has a separator while
+the sidebar is open, with the footer ending above it. Zoom stays in the
+preview area and is hidden while compact controls are open. Export opens
+above the toolbar and scrolls in short viewports.
 
 ## December 9 launcher swipe and row spacing
 

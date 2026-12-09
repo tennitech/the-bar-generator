@@ -18,19 +18,28 @@ async function checkSidebarEdge(page, compact) {
     const actions = document.querySelector('.header-actions').getBoundingClientRect();
     const toggle = document.getElementById('mobile-menu-toggle');
     const button = toggle.getBoundingClientRect();
+    const workspace = document.querySelector('.app-main').getBoundingClientRect();
+    const zoom = document.querySelector('.zoom_controls');
+    const stylesheet = getComputedStyle(document.querySelector('.header-actions'));
     const x = sidebarBox.right - 4;
     return {
       top: sidebarBox.top, bottom: sidebarBox.bottom,
       topSurface: document.elementFromPoint(x, 1)?.closest('#app-sidebar') === sidebar,
-      bottomSurface: document.elementsFromPoint(x, innerHeight - 1).includes(sidebar),
+      portrait: matchMedia('(orientation: portrait)').matches,
+      previewClear: workspace.right <= sidebarBox.left + 1 || workspace.bottom <= sidebarBox.top + 1,
+      zoomHidden: !zoom.getClientRects().length,
+      dockDivider: stylesheet.borderTopStyle === 'solid' && stylesheet.borderTopColor !== 'rgba(0, 0, 0, 0)',
+      dockButtonInset: button.top - actions.top,
       headerBottom: header.bottom, scrollTop: scroller.top,
-      actionsTop: actions.top, footerBottom: footer.bottom, height: innerHeight,
+      actionsTop: actions.top, footerBottom: footer.bottom,
       toggleReachable: toggle.contains(document.elementFromPoint(button.x + button.width / 2, button.y + button.height / 2))
     };
   });
   assert.ok(edge.toggleReachable, JSON.stringify(edge));
   if (compact) {
-    assert.ok(Math.abs(edge.bottom - edge.height) < 1 && edge.bottomSurface, JSON.stringify(edge));
+    assert.ok(Math.abs(edge.bottom - edge.actionsTop) < 1, JSON.stringify(edge));
+    assert.ok(edge.previewClear && edge.zoomHidden && edge.dockDivider && edge.dockButtonInset >= 12, JSON.stringify(edge));
+    if (!edge.portrait) assert.ok(Math.abs(edge.top) < 1 && edge.topSurface, JSON.stringify(edge));
     assert.ok(edge.footerBottom <= edge.actionsTop + 1, JSON.stringify(edge));
   } else {
     assert.ok(Math.abs(edge.top) < 1 && edge.topSurface, JSON.stringify(edge));
@@ -67,6 +76,8 @@ async function measure(page) {
       topSurface: getComputedStyle(document.querySelector('.app-header')).backgroundColor,
       canvasSurface: getComputedStyle(document.querySelector('.logo-container')).backgroundColor,
       workspace: box(document.querySelector('.app-main')),
+      zoom: box(document.querySelector('.zoom_controls')),
+      sidebarExpanded: document.getElementById('mobile-menu-toggle').getAttribute('aria-expanded') === 'true',
       github: box(document.querySelector('.header-actions > a')),
       opacity: getComputedStyle(title).opacity,
       overflow: title.scrollWidth > title.clientWidth + 1,
@@ -110,6 +121,8 @@ function check(m, compact) {
     assert.ok(m.title.width >= 44 && m.title.height >= 44, JSON.stringify(m));
     assert.ok(Math.abs(m.actions.bottom - m.viewport.height) < 1, JSON.stringify(m));
     assert.ok(m.workspace.bottom <= m.actions.y + 1, JSON.stringify(m));
+    if (m.sidebarExpanded) assert.equal(m.zoom.height, 0);
+    else assert.ok(m.zoom.height > 0 && m.actions.y - m.zoom.bottom >= 6, JSON.stringify(m));
   } else {
     assert.ok(m.brand.right <= m.actions.x - 8, JSON.stringify(m));
     assert.ok(Math.abs(m.toggle.right - m.actions.right) < 0.6, JSON.stringify(m));
@@ -136,7 +149,7 @@ function check(m, compact) {
     recursive: true
   });
   try {
-    const cases = [...[[320, 568], [390, 844], [480, 700], [640, 700], [641, 700], [768, 800], [900, 800], [901, 800], [1024, 768], [1100, 800], [1101, 800], [1280, 900], [1440, 900], [1920, 1080], [2560, 1440], [3840, 2160]].map(([width, height]) => ({
+    const cases = [...[[320, 568], [390, 844], [480, 700], [640, 700], [641, 700], [768, 800], [848, 793], [900, 800], [901, 800], [1024, 768], [1100, 800], [1101, 800], [1280, 900], [1440, 900], [1920, 1080], [2560, 1440], [3840, 2160]].map(([width, height]) => ({
       width,
       height,
       touch: false,

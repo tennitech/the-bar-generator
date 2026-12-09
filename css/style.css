@@ -3579,14 +3579,11 @@ body { min-height: 0; }
 
 @media (pointer: coarse) and (max-width: 1100px) {
   :root {
-    --header-action-gap: 0.5rem;
     --mobile-panel-width: min(22rem, 46vw);
-    --mobile-panel-height: calc((var(--viewport-height) - var(--header-safe-height) - var(--editor-dock-height)) * 0.6);
     --sidebar-width: var(--mobile-panel-width);
     --header-height: 3.5rem;
   }
   body { background-color: var(--bg-canvas); }
-  .header-actions { gap: var(--header-action-gap); }
   .save-button { padding-inline: 0.75rem; }
   .app-sidebar {
     position: absolute;
@@ -3603,7 +3600,6 @@ body { min-height: 0; }
     transition: transform var(--duration-normal) var(--ease-out-expo);
   }
   .app-sidebar.active { transform: translateX(0); box-shadow: none; }
-  .app-layout:has(.app-sidebar.active) .app-main { margin-right: var(--mobile-panel-width); }
   .mobile_controls-header {
     display: flex;
     flex: 0 0 auto;
@@ -3653,22 +3649,6 @@ body { min-height: 0; }
   .zoom_controls .workspace-btn[data-tooltip]::after { display: none; }
 }
 
-/* Portrait editing is a bottom sheet with the preview still visible above it. */
-@media (pointer: coarse) and (max-width: 1100px) and (orientation: portrait) {
-  .app-sidebar {
-    top: auto;
-    width: 100%;
-    height: calc(var(--mobile-panel-height) + var(--editor-dock-height));
-    transform: translateY(100%);
-    border-top: 1px solid var(--border-color);
-    border-left: 0;
-    padding-left: env(safe-area-inset-left, 0px);
-  }
-  .app-sidebar.active { transform: translateY(0); }
-  .app-layout:has(.app-sidebar.active) .app-main { margin-right: 0; margin-bottom: calc(var(--mobile-panel-height) + var(--editor-dock-height)); }
-  .app-layout:has(.app-sidebar.active) .zoom_controls { display: none; }
-}
-
 /* In short landscape views, a side rail frees the full preview height. */
 @media (pointer: coarse) and (max-width: 1100px) and (orientation: landscape) {
   .app-main { padding-left: env(safe-area-inset-left, 0px); }
@@ -3682,7 +3662,6 @@ body { min-height: 0; }
   .zoom_controls-row { flex-direction: column; }
   .zoom_controls .workspace-divider { width: 1.5rem; height: 1px; margin: 0.125rem; }
   .zoom_controls .zoom-level-input { width: 3.25rem; }
-  .app-layout:has(.app-sidebar.active) .zoom_controls { display: none; }
 }
 
 @media (pointer: coarse) and (max-width: 1100px) {
@@ -3739,7 +3718,7 @@ body { min-height: 0; }
 
 @media (pointer: coarse) and (max-width: 1100px) {
   /* The scroll fade belongs below the fixed sheet heading. */
-  .app-sidebar::before { top: 3.5625rem; }
+  .app-sidebar::before { top: calc(3.5625rem + env(safe-area-inset-top, 0px)); }
 }
 
 /* Native pickers use natural labels; the established web controls keep caps. */
@@ -4104,13 +4083,26 @@ body:is(.theme-white-on-red, .theme-gray-on-red) .header_launcher-link {
 /* Keep the controls above the bottom safe area and reserve their row in the workspace. */
 @media (max-width: 900px), (pointer: coarse) and (max-width: 1100px) {
   :root {
-    --editor-dock-height: calc(3.5rem + env(safe-area-inset-bottom, 0px));
+    --editor-dock-height: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+    --mobile-panel-height: calc((var(--viewport-height) - var(--header-safe-height) - var(--editor-dock-height)) * 0.6);
+    --compact-rail-width: min(var(--sidebar-width), 58vw);
+    --header-action-gap: 0.75rem;
+    --header-control-size: 2.75rem;
     --sidebar-top-inset: 0px;
     --export-panel-width: min(19.5rem, calc(100vw - 1rem));
   }
   .app-layout { background-color: var(--bg-canvas); }
   .app-main { margin-bottom: var(--editor-dock-height); }
-  .app-sidebar { padding-bottom: var(--editor-dock-height); }
+  .app-sidebar {
+    top: calc(-1 * var(--header-safe-height));
+    bottom: var(--editor-dock-height);
+    width: var(--compact-rail-width);
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: 0;
+  }
+  .app-layout:has(.app-sidebar.active) .app-main { margin-right: var(--compact-rail-width); }
+  .zoom_controls { bottom: 1.5rem; }
+  .app-layout:has(.app-sidebar.active) .zoom_controls { display: none; }
   .app-header { padding-left: max(0.5rem, env(safe-area-inset-left, 0px)); }
   .header_launcher-link {
     min-width: 2.75rem;
@@ -4129,8 +4121,15 @@ body:is(.theme-white-on-red, .theme-gray-on-red) .header_launcher-link {
     justify-content: center;
     padding-inline: max(0.5rem, env(safe-area-inset-left, 0px)) max(0.5rem, env(safe-area-inset-right, 0px));
     padding-bottom: env(safe-area-inset-bottom, 0px);
+    border-top: 1px solid transparent;
+    background: var(--bg-canvas);
   }
-  .header-actions > .save-section { position: static; flex: 0 1 12rem; }
+  body:has(.app-sidebar.active) .header-actions {
+    border-top-color: var(--border-color);
+    background: var(--bg-sidebar);
+  }
+  .header-actions :is(.header_icon-button, .mobile-menu-toggle, .save-button) { min-height: 2.75rem; }
+  .header-actions > .save-section { position: static; flex: 0 1 10rem; }
   .header-actions .save-button.primary-button { width: 100%; }
   .header-actions .save-section > :is(.save-menu, .export_blocked-note) {
     top: auto;
@@ -4144,6 +4143,32 @@ body:is(.theme-white-on-red, .theme-gray-on-red) .header_launcher-link {
     max-height: calc(var(--viewport-height) - var(--editor-dock-height) - max(0.5rem, env(safe-area-inset-top, 0px)));
     max-width: calc(100% - 2 * max(0.5rem, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)));
   }
+}
+
+/* Portrait editing keeps the preview above a bottom sheet. */
+@media (max-width: 900px) and (orientation: portrait),
+  (pointer: coarse) and (max-width: 1100px) and (orientation: portrait) {
+  .app-sidebar {
+    top: auto;
+    width: 100%;
+    max-width: none;
+    height: var(--mobile-panel-height);
+    padding-top: 0;
+    padding-left: env(safe-area-inset-left, 0px);
+    border-top: 1px solid var(--border-color);
+    border-left: 0;
+    transform: translateY(100%);
+  }
+  .app-sidebar.active { transform: none; }
+  .app-sidebar::before { top: 0; }
+  .app-layout:has(.app-sidebar.active) .app-main {
+    margin-right: 0;
+    margin-bottom: calc(var(--mobile-panel-height) + var(--editor-dock-height));
+  }
+}
+
+@media (pointer: coarse) and (max-width: 1100px) and (orientation: portrait) {
+  .app-sidebar::before { top: 3.5625rem; }
 }
 
 /* Parameter feedback: quiet defaults, visible edits and steady input targets. */
