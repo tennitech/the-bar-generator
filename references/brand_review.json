@@ -3,11 +3,11 @@
   "reviewedOn": "2026-12-09",
   "reviewer": "OpenAI GPT-6 via Codex, implementation, testing and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "42ed559db10b077dba22fabafacff51c9b78651ef9dcad815a61a6a10e4f2860",
+  "changeFingerprint": "f9e678d899601ecb0c45d102a4e2b9b12e6ff1677082172c32cf14129ef2756c",
   "areas": {
     "foundations": {
       "status": "reviewed",
-      "rationale": "The launcher supports exploration with distinct editor samples. The editor keeps direct controls for experimentation and removes redundant change indicators.",
+      "rationale": "The launcher keeps the bars available for direct exploration on trackpads and uses even framing at the viewport edges.",
       "sources": [
         "home",
         "about-our-brand",
@@ -16,7 +16,7 @@
     },
     "copy": {
       "status": "reviewed",
-      "rationale": "The launcher handoff and project status describe generation, limits and navigation. Removing the default count leaves the existing action labels and concise field defaults.",
+      "rationale": "Project status and the launcher handoff describe the wheel interaction and row placement. User-facing controls and labels retain their existing wording.",
       "sources": [
         "naming-conventions",
         "voice-tone"
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "The bounded launcher window preserves artwork and links, motion preferences and navigation. Editor groups drop the count and accent rule, retain accessible default descriptions, and use the existing Reset, Undo, Randomize and focus treatments.",
+      "rationale": "A horizontal swipe can dismiss hover details and move the lane, with tap and keyboard details preserved. Equal-height lanes place half the internal gap at each edge.",
       "sources": [
         "design-principles",
         "color",
@@ -34,7 +34,7 @@
     },
     "bar-and-exports": {
       "status": "reviewed",
-      "rationale": "Launcher variations use the existing still renderer and exact snapshots. Removing editor change indicators leaves parameter values, reset and undo state, scientific geometry and output rendering intact.",
+      "rationale": "Only launcher wheel handling and row positions change. The same artwork frames, renderer, exact snapshots and export geometry are used.",
       "sources": [
         "logo-system",
         "the-bar",
@@ -44,17 +44,17 @@
     },
     "media": {
       "status": "not-applicable",
-      "rationale": "Two documentation-only screenshots show the existing editor controls. No runtime media or institutional artwork are introduced.",
+      "rationale": "This update reuses the existing SVG bar images and adds no media or institutional assets.",
       "sources": []
     },
     "assets-and-approvals": {
       "status": "not-applicable",
-      "rationale": "Fixed artwork retains its supplied source. Runtime variants use existing configurable controls and geometry. No source files, rights or asset distribution scope change.",
+      "rationale": "There are no changes to source assets, color treatments or rights.",
       "sources": []
     },
     "governance": {
       "status": "not-applicable",
-      "rationale": "This record covers the launcher and editor changes. The policy, source archive and review checks are unchanged.",
+      "rationale": "No brand source, interpretation or policy tooling changes.",
       "sources": []
     }
   },
@@ -75,50 +75,35 @@
     "disposition": "B01\u2013B10 remain open. Circles Gradient stays in its canonical reference treatment and supplied Artemis artwork remains fixed."
   },
   "requiresFormalApproval": false,
-  "approvalStatus": "not-required-for-launcher-and-editor-controls",
-  "approvalRationale": "Additional launcher variants use existing parameters and renderer. Editor change indicators are removed without modifying asset permissions, brand treatments or lockups.",
+  "approvalStatus": "not-required-for-launcher-interaction-layout",
+  "approvalRationale": "The change concerns layout and wheel input. Existing artwork, permissions and lockups are preserved.",
   "approvalEvidence": "No formal institutional approval claimed.",
-  "publicationScope": "GitHub Pages release of the launcher and editor update.",
+  "publicationScope": "Local launcher preview for owner testing.",
   "checks": [
     {
       "name": "brand-policy",
       "result": "passed",
-      "evidence": "Verified official source archive and final changed-file fingerprint against main."
+      "evidence": "Reviewed the official page archive and the changed-file fingerprint."
     },
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "All 1,288 Jest tests passed across 106 suites."
+      "evidence": "All 1,290 tests across 106 suites passed, including row centering, hover dismissal and non-cancelable wheel packets."
     },
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Chromium and WebKit verified separate initial configurable samples, rerandomization, fresh artwork on successive columns in both directions, unchanged anchors inside the viewport, a bounded column count, current style discovery, and preserved entrance and scrolling speeds. After 32 additional column movements Chrome and WebKit retained a single sampler and fewer object URLs than tiles. Inspected desktop and narrow output. Chromium checked keyboard, touch, pointer, pause and reduced-motion interactions."
+      "evidence": "Chromium and WebKit reproduced hover blocking native wheel input on the previous revision, then verified horizontal wheel movement in both directions, vertical input preservation and keyboard-pinned details on both routes. Both engines measured the artwork frame margins at 1440\u00d7900, 390\u00d7844, 844\u00d7390 and 1230\u00d71470 on both routes, within 0.15 CSS px of half the interior gap. Inspected the phone render. Chromium and WebKit passed the broader drag, touch, keyboard and history smoke. A WebKit run initially failed a coast timing assertion and passed on rerun. Chromium verified exact artwork and links across all 19 launcher styles. Physical trackpad verification remains for the owner."
     },
     {
       "name": "preview-export-parity",
-      "result": "passed",
-      "evidence": "Chromium and WebKit reopened all 19 current sample types and an incoming variation through the exact editor snapshot and matched the resulting SVG. Export algorithms and formats are unchanged."
+      "result": "not-applicable",
+      "evidence": "The patch uses the existing editor snapshots and only changes where the images are displayed and how a lane moves."
     },
     {
       "name": "owner-acceptance",
-      "result": "passed",
-      "evidence": "The owner used the local preview at 0e61ad62 and asked to ship on December 9 after checking spacing, keeping Undo and Reset text only."
-    },
-    {
-      "name": "editor-control-feedback",
-      "result": "passed",
-      "evidence": "Chromium and WebKit each passed 16 control checks, including default descriptions, keyboard focus, reduced motion and exact SVG restoration after Undo. On /generator/binary/ both browsers verified edits, Reset and Undo and the absence of indicators at 390, 900, 901 and 1440 CSS px. Inspected WebKit compact output. The separate broader mobile smoke passed the changed control checks at five sizes but failed a pre-existing dark-theme root/body background check, reproduced with assets from the previous revision."
-    },
-    {
-      "name": "editor-owner-acceptance",
-      "result": "passed",
-      "evidence": "The owner used the local preview at 0e61ad62 and asked to ship on December 9 after checking spacing, keeping Undo and Reset text only."
-    },
-    {
-      "name": "release-layout-and-integration",
-      "result": "passed",
-      "evidence": "Chromium and WebKit checked Morse editor at 320, 390, 900, 901 and 1440 CSS px. The actions stayed clear of the section label, with 8 px horizontal padding, gaps of at least 4 px, and 16 px before the first label; touch targets were 44 px tall. Inspected the narrow and wide screenshots and exercised edits, Undo and Reset. Chromium retested all 19 exact launcher links, incoming artwork, and the integrated export menu including PNG downloads. All 1,288 tests passed after integration."
+      "result": "pending",
+      "evidence": "The launcher preview awaits review."
     }
   ]
 }

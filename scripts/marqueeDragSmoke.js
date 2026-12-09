@@ -149,6 +149,21 @@ async function atRest(page) {
     results.push({ resizeAndCancel: 'passed' });
 
     await page.emulateMedia({ reducedMotion: 'reduce' });
+    point = await target(page);
+    await page.mouse.move(point.x, point.y);
+    await page.getByRole('dialog').waitFor();
+    const swipeStart = await position(page);
+    await page.mouse.wheel(0, 35);
+    await afterFrames(page, 2);
+    assert.equal(await position(page), swipeStart, 'vertical wheel motion leaves a hovered lane still');
+    assert.equal(await page.locator('#marquee-details[data-hover-preview]:popover-open').count(), 1);
+    await page.mouse.wheel(40, 4);
+    await page.waitForFunction(start => Math.abs(document.querySelector('#drag-test').getBoundingClientRect().left - start + 40) < 1, swipeStart);
+    await page.mouse.wheel(-25, 0);
+    await page.waitForFunction(start => Math.abs(document.querySelector('#drag-test').getBoundingClientRect().left - start + 15) < 1, swipeStart);
+    assert.equal(page.url(), `${base}/`, 'a wheel swipe never navigates');
+    results.push({ horizontalWheel: 'moves the hovered lane in both directions' });
+
     point = await target(page); await page.mouse.move(point.x, point.y); await page.mouse.down();
     const reducedBefore = await position(page); await move(page, point, -70); await page.mouse.up();
     assert.ok(Math.abs(await position(page) - reducedBefore + 70) < 1);

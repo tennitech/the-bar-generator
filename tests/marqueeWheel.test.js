@@ -6,7 +6,7 @@ function wheel(overrides = {}) {
 }
 
 test.each([
-  [{}, 30], [{ deltaX: -12.5 }, -12.5],
+  [{}, 30], [{ cancelable: false }, 30], [{ deltaX: -12.5 }, -12.5],
   [{ deltaX: 2, deltaMode: 1 }, 0],
   [{ deltaX: 3, deltaMode: 1 }, 48],
   [{ deltaX: 1, deltaY: 0, deltaMode: 2 }, 800],
@@ -18,7 +18,7 @@ test.each([
 test.each([
   { deltaX: 0, deltaY: 60 }, { deltaX: 20, deltaY: 60 }, { deltaX: 20, deltaY: 20 },
   { ctrlKey: true }, { metaKey: true }, { altKey: true }, { defaultPrevented: true },
-  { cancelable: false }, { deltaX: Infinity }, { deltaY: NaN }, { deltaX: NaN },
+  { deltaX: Infinity }, { deltaY: NaN }, { deltaX: NaN },
 ])('leaves vertical, zoom, modified or unavailable native input alone: %j', overrides => {
   expect(getHorizontalWheelDelta(wheel(overrides), 800)).toBe(0);
 });
@@ -73,4 +73,22 @@ test('direct wheel manipulation remains available with reduced motion or keyboar
     expect(state.inertiaVelocity).toBe(0);
     expect(state.inertiaOffset).toBe(0);
   } finally { delete global.document; }
+});
+
+test('a horizontal swipe dismisses hover details and applies non-cancelable momentum', () => {
+  const { state, send } = fixture();
+  state.detailsAsset = {};
+  state.dismissHoverDetails = jest.fn(() => { state.detailsAsset = null; });
+  expect(send({ deltaX: 20 }).preventDefault).toHaveBeenCalledTimes(1);
+  expect(state.dismissHoverDetails).toHaveBeenCalledTimes(1);
+  expect(send({ deltaX: 10, cancelable: false }).preventDefault).not.toHaveBeenCalled();
+  expect(state.travel).toBe(370);
+});
+
+test('a swipe leaves details opened by keyboard or tap in place', () => {
+  const { state, send } = fixture();
+  state.detailsAsset = {};
+  state.dismissHoverDetails = jest.fn();
+  expect(send({ deltaX: 20 }).preventDefault).not.toHaveBeenCalled();
+  expect(state.travel).toBe(400);
 });
