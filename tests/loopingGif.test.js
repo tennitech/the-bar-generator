@@ -264,3 +264,23 @@ test.each(['ticker'])('%s resets its motion clock on every Loop change', style =
   context.setMotionEnabledForStyle(style, false);
   expect(context.resetAnimationClock).toHaveBeenCalledTimes(4);
 });
+
+test.each([0.05, 0.25, 0.397, 1])('Triangle Grid captures both turns at %s cycles per second', triangleGridSpeed => {
+  const values = { triangleGridSpeed };
+  const plan = getLoopingGifFramePlan('triangle-grid', values);
+  const offsets = Array.from({ length: plan.frameCount }, (_, index) => plan.getRowOffset(index / plan.frameCount));
+  const halfway = offsets.length / 2;
+  expect(plan.periodSeconds).toBeCloseTo(1 / triangleGridSpeed);
+  expect(offsets[0]).toBe(0);
+  expect(offsets[halfway]).toBe(100);
+  expect(plan.getRowOffset(1)).toBe(0);
+  expect(offsets.at(-1)).toBeGreaterThan(0);
+  for (let index = 1; index < halfway; index++) {
+    expect(offsets[index]).toBeGreaterThan(offsets[index - 1]);
+    expect(offsets.at(-index)).toBeCloseTo(offsets[index]);
+  }
+  const next = advanceLiveLoopPhase(0.375, 'triangle-grid', values, 20);
+  const preview = getLoopingAnimationState('triangle-grid', values, { phase: next });
+  expect(next).toBeCloseTo(0.375 + triangleGridSpeed * 0.02);
+  expect(preview.getRowOffset(preview.progress)).toBeCloseTo(plan.getRowOffset(next));
+});

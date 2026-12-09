@@ -7,7 +7,7 @@
 
   root.loopingGifUtils = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
-  const LOOPING_GIF_STYLE_SET = new Set(['ticker', 'waveform', 'wave-quantum', 'well-modes', 'rabi']);
+  const LOOPING_GIF_STYLE_SET = new Set(['ticker', 'waveform', 'wave-quantum', 'well-modes', 'rabi', 'triangle-grid']);
   // Uniform 20 ms GIF frames avoid alternating delays at the default cadence.
   const DEFAULT_CAPTURE_FPS = 50;
   const MIN_CAPTURE_FPS = 12;
@@ -26,7 +26,8 @@
   const LOOP_SPEED_LIMITS = Object.freeze({
     gradient: Object.freeze({ min: 0.02, max: 0.4, step: 0.001, default: 0.1 }),
     ticker: Object.freeze({ min: 0.08, max: 1.6, step: 0.001, default: 0.4 }),
-    waveform: Object.freeze({ min: 0.06, max: 1.2, step: 0.001, default: 0.3 })
+    waveform: Object.freeze({ min: 0.06, max: 1.2, step: 0.001, default: 0.3 }),
+    'triangle-grid': Object.freeze({ min: 0.05, max: 1, step: 0.001, default: 0.25 })
   });
   const DEFAULT_LOOP_SPEEDS = Object.freeze(Object.fromEntries(
     Object.entries(LOOP_SPEED_LIMITS).map(([style, limits]) => [style, limits.default])
@@ -115,6 +116,7 @@
     const normalizedStyle = normalizeLoopingGifStyle(style);
     if (isQuantumStudy(normalizedStyle)) return getQuantumStudyModel().normalizeSpeed(values[`${studyPrefix(normalizedStyle)}Speed`] ?? 1) / getQuantumStudyModel().PERIOD_SECONDS;
     if (normalizedStyle === 'wave-quantum') return getQuantumModel().normalizeSpeed(values.quantumSpeed ?? 1) / getQuantumModel().PERIOD_SECONDS;
+    if (normalizedStyle === 'triangle-grid') return normalizeLoopSpeed(normalizedStyle, values.triangleGridSpeed);
     if (normalizedStyle === 'ticker') {
       return normalizeLoopSpeed(normalizedStyle, values.tickerSpeed);
     }
@@ -205,6 +207,18 @@
       MAX_CAPTURE_FPS
     );
     const barWidth = toPositiveNumber(options.barWidth, 250);
+
+    if (normalizedStyle === 'triangle-grid') {
+      const periodSeconds = 1 / getLoopSpeed(normalizedStyle, values);
+      // Both turns must land on exact frame positions. Sample [0, 1) so
+      // GIF playback supplies the next zero without duplicating the seam.
+      const frameCount = 2 * Math.floor(getFrameCountForPeriod(periodSeconds, fps) / 2);
+      return { style: normalizedStyle, periodSeconds, frameCount,
+        frameDelayMs: Math.round(periodSeconds * 1000 / frameCount), repeatWidth: 0,
+        getLoopOffsetX: () => 0,
+        getRowOffset: phase => 50 * (1 - Math.cos(2 * Math.PI * phase))
+      };
+    }
 
     if (isQuantumStudy(normalizedStyle)) {
       const model = getQuantumStudyModel(), prefix = studyPrefix(normalizedStyle);
