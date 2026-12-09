@@ -81,7 +81,10 @@ function fixture(random = 0) {
   vm.runInContext(fs.readFileSync(require.resolve('../js/utils/dataGraphControls'), 'utf8'), context);
   vm.runInContext(source.slice(source.indexOf('function generateRandomStaffPattern()'), source.indexOf('function updateWaveformScopeControls()')), context);
   vm.runInContext(fs.readFileSync(require.resolve('../js/utils/parameterControls'), 'utf8'), context);
-  vm.runInContext(source.slice(source.indexOf('function getTriangleGridControlValues'), source.indexOf('function updateTrianglesCountDisplay')), context);
+  context.normalizeStyleValue = require('../js/utils/generatorRoutes').normalizeStyleValue;
+  context.setMotionEnabledForStyle = (style, enabled) => { fields[`${style}-motion-toggle`].checked = enabled; };
+  vm.runInContext(source.slice(source.indexOf('function getMotionControlConfig'), source.indexOf('function getLoopRuntimeValues')), context);
+  vm.runInContext(source.slice(source.indexOf('function syncTriangleGridSpeedDisplay'), source.indexOf('function updateTrianglesCountDisplay')), context);
 
   vm.runInContext(source.slice(source.indexOf('function getCirclesGradientControlValues'), source.indexOf('function updateGridVariantDisplay')), context);
   vm.runInContext(source.slice(source.indexOf('const NEURAL_CONTROL_DEFAULTS'), source.indexOf('function updateTriangleGridVariantDisplay')), context);
@@ -132,6 +135,10 @@ test.each(active)('%s: authored defaults agree with runtime Reset, randomization
     h.context.randomizeStyleParameters(style);
     expect(h.snapshot(style)).not.toBe(before);
     expect(h.buttons[style].disabled).toBe(h.snapshot(style) === baseline);
+  }
+  if (style === 'triangle-grid') {
+    h.fields['triangle-grid-motion-toggle'].checked = true;
+    h.fields['triangle-grid-speed-slider'].value = '0.5';
   }
   h.context.resetStyleParameters(style);
   expect(h.snapshot(style)).toBe(baseline);

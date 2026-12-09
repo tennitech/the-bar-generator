@@ -201,3 +201,14 @@ are 1000, 1600 and 4096 pixels before clear space. Full-logo GIFs at 4096 pixels
 exceed the two-frame budget. This choice stays available for PNG and JPG, and
 the GIF action explains which smaller setting enables it. Long Ring loops
 request a smaller setting explicitly. Timing and palette rules are unchanged.
+
+
+## December 9 Triangle Grid row offset
+
+Triangle Grid GIF exports one complete back-and-forth cycle using the selected
+speed, even when its live loop is off. It starts at zero offset and reaches
+100 at the halfway frame. Capture uses an even frame count and omits the
+closing zero frame because replay supplies it. Frame delays are balanced on
+the existing GIF centisecond clock. The infinitely repeating file supports
+the same composition, theme background, size limits and transparency as
+the other animated bars. SVG, PNG, JPG and clipboard use the manual Row Offset.

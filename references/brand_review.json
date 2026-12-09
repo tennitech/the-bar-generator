@@ -3,7 +3,7 @@
   "reviewedOn": "2026-12-09",
   "reviewer": "OpenAI GPT-6 via Codex, source review, implementation, browser testing and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "4191d7b6749a66f26efcc1b23a68e02832f67a2f74b1b871eb32c8447d45ba9d",
+  "changeFingerprint": "84c82dd5266cbb2f762d04e2e108bfee7c3a112ec340a91407a4db371e43c54d",
   "areas": {
     "foundations": {
       "status": "reviewed",
@@ -88,12 +88,12 @@
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "Jest passed 1293 tests across 106 suites on Node 22.23.0, including the synchronized generator shell, route bootstrap and launcher prefetch."
+      "evidence": "Jest passed 1293 tests across 106 suites on Node 22.23.0, including the synchronized generator shell, route bootstrap and launcher prefetch. After integrating Triangle Grid row offset (#274), all 1298 tests across 106 suites passed."
     },
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Chromium and WebKit exercised the desktop, phone and short landscape layout with reduced motion, launcher navigation, keyboard focus, sidebar toggles and export popup bounds. The Chromium theme smoke covered all ten available colors and measured launcher contrast. The WebKit mobile theme smoke covered all available colors on four routes in portrait and landscape, independent browser surfaces, repeated toggles, reload, Escape and viewport resize. The dark theme desktop and phone screenshots show the resulting placement. Both browsers passed 48 layout, first-paint and keyboard interaction cases, including local iframe fixtures and Mission Control’s unavailable Export explanation. The mobile theme smoke passed in both browsers. The follow-up measures the open sidebar against the desktop top and compact bottom in both engines, including layout breakpoints and the action button hit target. The refreshed Ring Wavefunction screenshots show the sidebar open in both layouts. The final hover check passed in Chromium and WebKit. It verified the resting label, label-only hover underline, visible keyboard focus ring, and compact arrow-only navigation. The dark-theme crop documents the desktop hover state. The compact revision reproduced Ring Wavefunction at 848 × 793 with a fine pointer. Both engines checked the compact rail and portrait sheet, preview fit, bottom toolbar separator and touch targets, zoom spacing, native touch scrolling and keyboard focus, and portrait and short landscape theme surfaces."
+      "evidence": "Chromium and WebKit exercised the desktop, phone and short landscape layout with reduced motion, launcher navigation, keyboard focus, sidebar toggles and export popup bounds. The Chromium theme smoke covered all ten available colors and measured launcher contrast. The WebKit mobile theme smoke covered all available colors on four routes in portrait and landscape, independent browser surfaces, repeated toggles, reload, Escape and viewport resize. The dark theme desktop and phone screenshots show the resulting placement. Both browsers passed 48 layout, first-paint and keyboard interaction cases, including local iframe fixtures and Mission Control’s unavailable Export explanation. The mobile theme smoke passed in both browsers. The follow-up measures the open sidebar against the desktop top and compact bottom in both engines, including layout breakpoints and the action button hit target. The refreshed Ring Wavefunction screenshots show the sidebar open in both layouts. The final hover check passed in Chromium and WebKit. It verified the resting label, label-only hover underline, visible keyboard focus ring, and compact arrow-only navigation. The dark-theme crop documents the desktop hover state. The compact revision reproduced Ring Wavefunction at 848 × 793 with a fine pointer. Both engines checked the compact rail and portrait sheet, preview fit, bottom toolbar separator and touch targets, zoom spacing, native touch scrolling and keyboard focus, and portrait and short landscape theme surfaces. After integration, the new Triangle Grid Loop and Speed controls and the GIF entry were reachable on the compact side rail in both engines. Each browser passed all 50 header, layout, first-paint and fixture cases on the integrated checkout. Compact focus keeps the workspace from scrolling behind the toolbar."
     },
     {
       "name": "preview-export-parity",

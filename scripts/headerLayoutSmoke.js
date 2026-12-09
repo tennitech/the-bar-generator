@@ -24,6 +24,7 @@ async function checkSidebarEdge(page, compact) {
     const x = sidebarBox.right - 4;
     return {
       top: sidebarBox.top, bottom: sidebarBox.bottom,
+      viewport: [innerWidth, innerHeight], bodyScroll: document.body.scrollTop,
       topSurface: document.elementFromPoint(x, 1)?.closest('#app-sidebar') === sidebar,
       portrait: matchMedia('(orientation: portrait)').matches,
       previewClear: workspace.right <= sidebarBox.left + 1 || workspace.bottom <= sidebarBox.top + 1,
@@ -37,7 +38,7 @@ async function checkSidebarEdge(page, compact) {
   });
   assert.ok(edge.toggleReachable, JSON.stringify(edge));
   if (compact) {
-    assert.ok(Math.abs(edge.bottom - edge.actionsTop) < 1, JSON.stringify(edge));
+    assert.ok(Math.abs(edge.bottom - edge.actionsTop) < 1 && edge.bodyScroll === 0, JSON.stringify(edge));
     assert.ok(edge.previewClear && edge.zoomHidden && edge.dockDivider && edge.dockButtonInset >= 12, JSON.stringify(edge));
     if (!edge.portrait) assert.ok(Math.abs(edge.top) < 1 && edge.topSurface, JSON.stringify(edge));
     assert.ok(edge.footerBottom <= edge.actionsTop + 1, JSON.stringify(edge));

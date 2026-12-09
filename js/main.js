@@ -474,7 +474,8 @@ const DEFAULT_MOTION_ENABLED = !(typeof window !== 'undefined'
   && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 const MOTION_ENABLED_BY_STYLE = {
   ticker: DEFAULT_MOTION_ENABLED,
-  waveform: DEFAULT_MOTION_ENABLED
+  waveform: DEFAULT_MOTION_ENABLED,
+  'triangle-grid': false
 };
 const DEFAULT_ZOOM_LEVEL = 1;
 const HEADER_ACTION_COLLAPSE_BUFFER = 16;
@@ -939,6 +940,8 @@ function getCurrentMotionStyle() {
       return 'ticker';
     case 4:
       return 'waveform';
+    case 15:
+      return 'triangle-grid';
     default:
       return null;
   }
@@ -962,6 +965,14 @@ function getMotionControlConfig(style) {
     };
   }
 
+  if (normalizedStyle === 'triangle-grid') {
+    return {
+      toggle: document.getElementById('triangle-grid-motion-toggle'),
+      speedSlider: document.getElementById('triangle-grid-speed-slider'),
+      speedDisplay: document.getElementById('triangle-grid-speed-display')
+    };
+  }
+
   return {
     toggle: null,
     speedSlider: null,
@@ -982,6 +993,7 @@ function getLoopRuntimeValues() {
     tickerWidthRatio: tickerWidthRatioSlider ? tickerWidthRatioSlider.value : 2,
     tickerSpeed: normalizeLoopSpeed('ticker', tickerSpeedSlider ? tickerSpeedSlider.value : undefined),
     tickerReverse: tickerReverseToggle ? tickerReverseToggle.checked : false,
+    triangleGridSpeed: document.getElementById('triangle-grid-speed-slider')?.value,
     waveformSpeed: normalizeLoopSpeed('waveform', waveformSpeedSlider ? waveformSpeedSlider.value : undefined),
     waveformReverse: waveformReverseToggle ? waveformReverseToggle.checked : false
   };
@@ -1332,6 +1344,9 @@ function resetStyleParameters(style) {
       break;
     case 'triangle-grid':
       setTriangleGridControls({ variant: 2 });
+      getMotionControlConfig('triangle-grid').speedSlider.value = getDefaultLoopSpeed('triangle-grid');
+      syncTriangleGridSpeedDisplay();
+      setMotionEnabledForStyle('triangle-grid', false);
       break;
     case 'triangles':
       if (trianglesDirectionSelect) {
@@ -2534,9 +2549,13 @@ function setup() {
 
   // Setup style selector
   styleSelect.addEventListener('change', function () {
-    // A deliberate menu selection starts its motion; restored snapshots keep their transport.
+    // Triangle Grid is opt-in. Existing translating styles start on selection.
     const style = normalizeStyleValue(styleSelect.value);
-    if (styleSupportsMotion(style)) setMotionEnabledForStyle(style, !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    if (style === 'triangle-grid') {
+      if (!window.barShareController?.isRestoring()) resetAnimationClock();
+    } else if (styleSupportsMotion(style)) {
+      setMotionEnabledForStyle(style, !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    }
     handleStyleChange();
     updateUrlParameters();
   });
@@ -2709,9 +2728,19 @@ function setup() {
     triangleGridVariantSlider.addEventListener('input', applyPreset);
     for (const key of ['rows', 'density', 'stroke', 'stagger']) {
       document.getElementById(`triangle-grid-${key}`).addEventListener('input', () => {
-        updateTriangleGridVariantDisplay(); updateUrlParameters(); requestUpdate();
+        if (!window.barShareController?.isRestoring()) commitTriangleGridParameter(key);
       });
     }
+    const { toggle, speedSlider } = getMotionControlConfig('triangle-grid');
+    toggle.addEventListener('change', () => {
+      if (window.barShareController?.isRestoring()) return;
+      setMotionEnabledForStyle('triangle-grid', toggle.checked);
+      updateUrlParameters();
+    });
+    speedSlider.addEventListener('input', () => {
+      if (!window.barShareController?.isRestoring()) commitTriangleGridSpeed();
+    });
+    syncTriangleGridSpeedDisplay();
     updateTriangleGridVariantDisplay();
   }
 
@@ -2989,9 +3018,17 @@ function setup() {
       slider: document.getElementById(`triangle-grid-${key}`),
       display: document.getElementById(`triangle-grid-${key}-display`),
       refreshDisplay: updateTriangleGridVariantDisplay,
-      commit: () => { updateTriangleGridVariantDisplay(); updateUrlParameters(); requestUpdate(); },
-      ariaLabel: `Set triangle grid ${key}`
+      commit: () => commitTriangleGridParameter(key),
+      ariaLabel: `Set triangle grid ${key === 'stagger' ? 'row offset' : key}`
     })),
+    {
+      ...window.MotionSpeed.editor('triangle-grid', getMotionControlConfig('triangle-grid').speedSlider),
+      slider: getMotionControlConfig('triangle-grid').speedSlider,
+      display: getMotionControlConfig('triangle-grid').speedDisplay,
+      refreshDisplay: syncTriangleGridSpeedDisplay,
+      commit: commitTriangleGridSpeed,
+      ariaLabel: 'Set triangle grid motion speed'
+    },
     {
       slider: trianglesCountSlider,
       display: trianglesCountDisplay,
@@ -3303,6 +3340,26 @@ function updateNeuralNetworkHiddenLayersDisplay() {
   if (!neuralNetworkHiddenLayersSlider || !neuralNetworkHiddenLayersDisplay) return;
   neuralNetworkHiddenLayersDisplay.textContent = neuralNetworkHiddenLayersSlider.value;
   updateNeuralNetworkControls();
+}
+
+function syncTriangleGridSpeedDisplay() {
+  const { speedSlider, speedDisplay } = getMotionControlConfig('triangle-grid');
+  window.MotionSpeed.sync('triangle-grid', speedSlider, speedDisplay);
+}
+
+function commitTriangleGridSpeed() {
+  syncTriangleGridSpeedDisplay();
+  updateUrlParameters();
+  requestUpdate();
+}
+
+function commitTriangleGridParameter(key) {
+  if (key === 'stagger' && isMotionEnabledForStyle('triangle-grid')) {
+    setMotionEnabledForStyle('triangle-grid', false);
+  }
+  updateTriangleGridVariantDisplay();
+  updateUrlParameters();
+  requestUpdate();
 }
 
 function getTriangleGridControlValues() {
@@ -3771,6 +3828,7 @@ function handleStyleChange() {
         if (neuralNetworkGroup) neuralNetworkGroup.style.display = 'block';
         break;
       case 'triangle-grid':
+        isAnimated = true;
         if (triangleGridGroup) triangleGridGroup.style.display = 'block';
         break;
       case 'triangles':
@@ -3895,6 +3953,8 @@ function getCurrentBarPatternValues(exactBarWidth) {
     pointConnectVariant: pointConnectVariantSlider ? pointConnectVariantSlider.value : 1,
     ...getNeuralNetworkControlValues(),
     ...getTriangleGridControlValues(),
+    triangleGridAnimatedStagger: isMotionEnabledForStyle('triangle-grid')
+      ? loopAnimationState?.getRowOffset?.(loopAnimationState.progress) : undefined,
     ...(typeof getTrianglePatternControlValues === 'function'
       ? getTrianglePatternControlValues()
       : { trianglesDirection: 'down-right', trianglesCount: 14 }),
@@ -5394,6 +5454,9 @@ function updateUrlParameters() {
 
   if (styleSelect && styleSelect.value === 'triangle-grid') {
     for (const [key, value] of Object.entries(getTriangleGridControlValues())) params.set(key, String(value));
+    if (isMotionEnabledForStyle('triangle-grid')) params.set('triangleGridLoop', 'true');
+    const speed = normalizeLoopSpeed('triangle-grid', getMotionControlConfig('triangle-grid').speedSlider.value);
+    if (speed !== getDefaultLoopSpeed('triangle-grid')) params.set('triangleGridSpeed', String(speed));
   }
 
   if (styleSelect && styleSelect.value === 'triangles') {
@@ -5590,6 +5653,9 @@ function applyUrlParameters() {
   }
   if (triangleGridVariantSlider) {
     setTriangleGridControls(params);
+    getMotionControlConfig('triangle-grid').speedSlider.value = params.triangleGridSpeed;
+    MOTION_ENABLED_BY_STYLE['triangle-grid'] = params.triangleGridLoop
+      && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
 
   if (trianglesDirectionSelect) trianglesDirectionSelect.value = params.trianglesDirection;
@@ -5724,6 +5790,7 @@ function updateAllDisplays() {
   updatePointConnectVariantDisplay();
   updateNeuralNetworkHiddenLayersDisplay();
   updateTriangleGridVariantDisplay();
+  syncTriangleGridSpeedDisplay();
   updateTrussSegmentsDisplay();
   updateTrussThicknessDisplay();
   updateStaffTempoDisplay();
@@ -5882,7 +5949,8 @@ function draw() {
   // Commit a complete mark, never a letters-only frame while an SVG decodes.
   // Firefox can finish the image asynchronously after the initial p5 draw. Keep
   // the previous complete canvas during parameter/size changes until ready.
-  const usesCanonicalImage = ![1, 2, 4, 17, 22, 24, 26, 27].includes(currentShader);
+  const animatedTriangleGrid = currentShader === 15 && isMotionEnabledForStyle('triangle-grid');
+  const usesCanonicalImage = !animatedTriangleGrid && ![1, 2, 4, 17, 22, 24, 26, 27].includes(currentShader);
   const readyBarImage = usesCanonicalImage ? getReadyCanonicalBarImage(window) : null;
   if (usesCanonicalImage && !readyBarImage) return;
   if (currentShader === 24 && typeof window.createLunarBarVectorFragment !== 'function') return;
@@ -5930,7 +5998,7 @@ function draw() {
   pop();
 
   // Draw bottom bar
-  drawBottomBar(currentWidth, responsiveLogoScale, readyBarImage);
+  drawBottomBar(currentWidth, responsiveLogoScale, readyBarImage, animatedTriangleGrid);
 
   const previewCanvas = window._renderer?.canvas;
   if (previewCanvas?.dataset && previewCanvas.dataset.previewReady !== 'true') {
@@ -5955,7 +6023,7 @@ function draw() {
 
 }
 
-function drawBottomBar(currentWidth, responsiveLogoScale = getRenderedResponsiveLogoScale(), readyBarImage = null) {
+function drawBottomBar(currentWidth, responsiveLogoScale = getRenderedResponsiveLogoScale(), readyBarImage = null, animatedTriangleGrid = false) {
   // Static preview and raster exports consume the same clipped SVG.
   // Motion keeps its immediate shared geometry, avoiding asynchronous frame lag.
   if (![1, 2, 4, 17, 22, 26, 27].includes(currentShader)) {
@@ -5970,6 +6038,10 @@ function drawBottomBar(currentWidth, responsiveLogoScale = getRenderedResponsive
       const scheme = colors[currentColorMode];
       drawLunarBarPattern(null, 0, 0, REFERENCE_WIDTH, REFERENCE_BAR_HEIGHT,
         scheme ? scheme.fg : '#000000', currentColorMode);
+    } else if (animatedTriangleGrid) {
+      const state = getCurrentLoopAnimationState();
+      drawAnimatedTriangleGrid({ ...getTriangleGridControlValues(),
+        triangleGridAnimatedStagger: state.getRowOffset(state.progress) }, colors[currentColorMode].fg);
     } else {
       drawCanonicalBarPattern(window, 0, 0, REFERENCE_WIDTH, REFERENCE_BAR_HEIGHT, readyBarImage);
     }
@@ -6363,27 +6435,6 @@ function drawBottomBar(currentWidth, responsiveLogoScale = getRenderedResponsive
       noStroke(); fill(fgColor);
       circle(node.x, node.y, node.fillRadius * 2);
     }
-  } else if (currentShader === 15) {
-    // Triangle grid pattern
-    resetShader();
-    noFill();
-    const geometry = createTriangleGridPatternGeometry({
-      barStartX,
-      barY: 0,
-      exactBarWidth,
-      barHeight: rectHeight,
-      ...getTriangleGridControlValues()
-    });
-
-    stroke(fgColor);
-    strokeWeight(geometry.thickness);
-    strokeCap(SQUARE);
-    strokeJoin(MITER);
-
-    for (let i = 0; i < geometry.lines.length; i++) {
-      const lineSegment = geometry.lines[i];
-      line(lineSegment.x1, lineSegment.y1, lineSegment.x2, lineSegment.y2);
-    }
   } else if (currentShader === 16) {
     // Circles gradient pattern
     resetShader();
@@ -6555,6 +6606,7 @@ function togglePlayback() {
   }
 
   setMotionEnabledForStyle(currentStyle, !isMotionEnabledForStyle(currentStyle));
+  if (currentStyle === 'triangle-grid') updateUrlParameters();
 }
 
 function getPanBounds() {
@@ -6902,7 +6954,7 @@ function setupShareLinks() {
       });
       resetAnimationClock();
       lastWaveformScopeTimestamp = 0;
-      for (const style of Object.keys(MOTION_ENABLED_BY_STYLE)) MOTION_ENABLED_BY_STYLE[style] = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      for (const style of ['ticker', 'waveform']) MOTION_ENABLED_BY_STYLE[style] = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       applyUrlParameters();
       window.quantumStudyControls.readQuery();
       window.quantumStudyControls.select();

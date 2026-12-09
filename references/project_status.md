@@ -13,6 +13,22 @@ the sidebar is open, with the footer ending above it. Zoom stays in the
 preview area and is hidden while compact controls are open. Export opens
 above the toolbar and scrolls in short viewports.
 
+## December 9 Triangle Grid row offset motion
+
+Triangle Grid uses the shared Motion section with Loop and a 0.2–4× Speed control.
+At 1× the alternate rows travel from aligned to one cell of offset and back
+in four seconds. Editing the manual offset returns to the still grid. Existing
+links open still, and the preview respects reduced-motion preferences.
+GIF captures one endlessly repeating round trip at the selected speed. Static
+exports retain the manual offset. See [the motion model and export behavior](bar_science_notes.md#triangle-grid-row-offset-loop--december-9-2026).
+
+Verified in Chromium and WebKit at desktop and phone sizes. Decoded the entire
+four-second bar-only GIF and one-second full-logo GIF, including infinite repeat
+metadata. On December 9 the owner authorized release of local preview revision
+`255f022f` and required the visible Motion controls to match the other loops.
+The shared Loop and Speed labels and layout carry that direction into the
+release candidate. About Triangle Grid explains the cycle.
+
 ## December 9 launcher swipe and row spacing
 
 Horizontal trackpad swipes dismiss the hover label and move the row directly.

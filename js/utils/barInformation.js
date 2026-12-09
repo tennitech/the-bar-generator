@@ -63,7 +63,7 @@
   },
   "triangle-grid": {
     "title": "Triangle Grid",
-    "text": "A triangular lattice fills the bar. Choose a wide, balanced or fine preset, then adjust rows, density, stroke and offset. This is geometry, not a measured material or structure."
+    "text": "Row Offset shifts every other row from aligned at 0 to one cell over at 100. Turn on Loop to sweep back and forth in four seconds at 1×. Adjust Row Offset to return to a still grid."
   },
   "triangles": {
     "title": "Triangles",

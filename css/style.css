@@ -4091,6 +4091,8 @@ body:is(.theme-white-on-red, .theme-gray-on-red) .header_launcher-link {
     --sidebar-top-inset: 0px;
     --export-panel-width: min(19.5rem, calc(100vw - 1rem));
   }
+  /* Keep focusing a control from scrolling the workspace behind the fixed toolbar. */
+  body:has(.app-header) { overflow: clip; }
   .app-layout { background-color: var(--bg-canvas); }
   .app-main { margin-bottom: var(--editor-dock-height); }
   .app-sidebar {
