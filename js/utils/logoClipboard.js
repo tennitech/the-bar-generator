@@ -17,11 +17,10 @@
     return native(`image/${format === 'svg' ? 'svg+xml' : format}`) ? 'image' : 'unavailable';
   }
   function sync(credits = false) {
-    const group = document.getElementById('clipboard-actions');
-    if (!group) return;
-    group.hidden = credits;
     for (const format of ['svg', 'png']) {
       const button = document.getElementById(`copy-${format}`), unavailable = mode(format) === 'unavailable';
+      if (!button) continue;
+      button.hidden = credits;
       const label = `Copy ${format.toUpperCase()}`;
       const blocker = root.NucleotidePattern?.exportBlocker(document) || '';
       const themed = root.logoExportUI.includeBackground?.();
@@ -32,7 +31,7 @@
         : unavailable ? `Not supported here. Save the ${format.toUpperCase()} file instead.`
           : format === 'svg' ? 'Scalable vector'
             : dimensions ? `${dimensions.width} × ${dimensions.height} px, ${imageLabel.toLowerCase()}` : imageLabel;
-      button.querySelector('.option-label').textContent = format.toUpperCase();
+      button.querySelector('.option-label').textContent = label;
       button.querySelector('.option-desc').textContent = unavailable ? (root.embedSupport?.clipboardBlocked() ? 'Blocked by site' : 'Use download') : (format === 'svg' ? 'Scalable vector' : imageLabel);
       button.title = unavailable ? description : '';
       button.setAttribute('aria-label', `${label}: ${root.logoExportOptions?.compositionLabel(root.logoExportUI.composition?.()) || 'Bar + RPI'}, ${description}`);

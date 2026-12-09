@@ -3,11 +3,11 @@
   "reviewedOn": "2026-12-09",
   "reviewer": "Codex self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "0d78f58297def41951a61078a25fc095e93f50be2a27f9f06834d96838b2bc46",
+  "changeFingerprint": "e2dcff4fe239d597654040b41249c648ae572c4bd0ab2fc635f892a128aded3c",
   "areas": {
     "foundations": {
       "status": "reviewed",
-      "rationale": "The review checklist ties the delivered interface to the actual route and layout the contributor tested.",
+      "rationale": "The default export surface exposes the current asset and immediate PNG actions.",
       "sources": [
         "home",
         "about-our-brand",
@@ -16,35 +16,45 @@
     },
     "copy": {
       "status": "reviewed",
-      "rationale": "The handoff calls for clear expectations and evidence before attributing a mismatch to browser cache.",
+      "rationale": "Short labels distinguish direct actions from the two disclosures. Unavailable format descriptions give recovery guidance.",
       "sources": [
         "naming-conventions",
         "voice-tone"
       ]
     },
     "interface": {
-      "status": "not-applicable",
-      "rationale": "Contributor documentation only. No runtime, brand policy, source archive, or asset changes.",
-      "sources": []
+      "status": "reviewed",
+      "rationale": "Quiet neutral controls and typography put settings and additional formats behind native mutually exclusive disclosures. Keyboard focus, contrast and responsive bounds were checked.",
+      "sources": [
+        "design-principles",
+        "color",
+        "typography",
+        "pattern"
+      ]
     },
     "bar-and-exports": {
-      "status": "not-applicable",
-      "rationale": "Contributor documentation only. No runtime, brand policy, source archive, or asset changes.",
-      "sources": []
+      "status": "reviewed",
+      "rationale": "The existing snapshot, geometry, clear space, encoding and native clipboard paths are used by the rearranged controls.",
+      "sources": [
+        "logo-system",
+        "the-bar",
+        "color",
+        "pattern"
+      ]
     },
     "media": {
       "status": "not-applicable",
-      "rationale": "Contributor documentation only. No runtime, brand policy, source archive, or asset changes.",
+      "rationale": "Documentation images show the menu only. No application media or new brand application.",
       "sources": []
     },
     "assets-and-approvals": {
       "status": "not-applicable",
-      "rationale": "Contributor documentation only. No runtime, brand policy, source archive, or asset changes.",
+      "rationale": "No new runtime asset or source logo is introduced. Screenshots show only the project interface.",
       "sources": []
     },
     "governance": {
       "status": "not-applicable",
-      "rationale": "Contributor documentation only. No runtime, brand policy, source archive, or asset changes.",
+      "rationale": "Policy, source captures and enforcement stay outside this interface change.",
       "sources": []
     }
   },
@@ -62,33 +72,38 @@
       "B09",
       "B10"
     ],
-    "disposition": "The decorative UI icon does not rely on any interpretation currently open in B01\u2013B10."
+    "disposition": "The menu reorganizes existing controls and actions. It does not rely on a new interpretation of any existing conflict."
   },
   "requiresFormalApproval": false,
-  "approvalStatus": "not-required-for-contributor-documentation",
-  "approvalRationale": "Contributor verification and handoff text only. No change to the generator or its artwork.",
+  "approvalStatus": "not-required-for-export-menu-presentation",
+  "approvalRationale": "The change reorganizes controls without adding new brand artwork, colors or logo geometry.",
   "approvalEvidence": "No formal institutional approval claimed.",
-  "publicationScope": "Owner-authorized publication of the responsive review and release checklist in the generator repository.",
+  "publicationScope": "Export menu presentation, responsive review images and supporting test and documentation changes.",
   "checks": [
     {
       "name": "brand-policy",
       "result": "passed",
-      "evidence": "Verified source records and final changed-file fingerprint."
+      "evidence": "Source integrity and final changed-file fingerprint checked with the brand guard."
     },
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "All 1,288 Jest tests passed across 106 suites after integrating main at 6c6d16df."
-    },
-    {
-      "name": "documentation-links",
-      "result": "passed",
-      "evidence": "Verified the responsive checklist link from submission and release steps and project status."
+      "evidence": "All 1288 tests in 106 suites passed on Node.js 22.16.0."
     },
     {
       "name": "rendered-ui",
-      "result": "not-applicable",
-      "evidence": "No site or runtime changes."
+      "result": "passed",
+      "evidence": "Chromium and WebKit at 320, 390, 844, 900, 901 and 1440 pixels exercised disclosure grouping, compact defaults, contrast, keyboard and fit. Inspected the 390 and 1440 pixel screenshots."
+    },
+    {
+      "name": "preview-export-parity",
+      "result": "passed",
+      "evidence": "Verified real themed PNG downloads, Waveform GIF progress and dimensions and Chromium clipboard MIME, pixels and receiving-browser paste."
+    },
+    {
+      "name": "user-acceptance",
+      "result": "pending",
+      "evidence": "Owner review pending. Physical devices and destination design apps were not tested."
     }
   ]
 }

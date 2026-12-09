@@ -52,6 +52,7 @@ const evidence = process.env.RPI_EVIDENCE_DIR;
       assert.match(await frame.locator('#copy-png').innerText(), /embed permissions/);
     }
     let downloads = 0; const countDownload = () => { downloads++; }; page.on('download', countDownload);
+    await frame.locator('#export-more-formats > summary').click();
     await frame.locator('#save-svg').click();
     await frame.waitForFunction(() => !logoExportUI.isBusy());
     await page.waitForTimeout(500);

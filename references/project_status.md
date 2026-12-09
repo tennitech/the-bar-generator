@@ -1,3 +1,12 @@
+## December 9 export menu
+
+The menu opens with the current composition, background and pixel dimensions,
+followed by Download PNG and Copy PNG. Export settings contains composition,
+background and size. More formats contains SVG, JPG and eligible GIF actions.
+Opening either section collapses the other. Format prerequisites stay visible
+on unavailable actions. The presentation changes keep the existing export
+snapshot, artwork geometry and encoding paths.
+
 ## December 9 single Randomize die at every width
 
 Randomize uses the same outlined 20 px die and 6 px label gap on phones,

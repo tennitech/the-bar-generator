@@ -181,3 +181,12 @@ control. Smaller file, Medium and High resolution use artwork widths of 1000, 16
 When the selected dimensions exceed the encoder's two-frame memory budget,
 the GIF action is dashed and asks for a smaller selection. Long full-logo
 Ring loops also ask for Smaller file. SVG keeps its own scalable viewport.
+
+## December 9 export menu
+
+The opening view shows the current PNG composition, background and dimensions.
+Export settings opens composition and size choices. More formats opens SVG,
+JPG and eligible GIF actions, with the reason shown for unavailable actions.
+The native disclosures share a group so the expanded sections fit in one menu
+on compact screens. Their controls use the same frozen export snapshot as the
+two PNG actions.

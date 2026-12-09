@@ -110,7 +110,7 @@ async function main() {
       assert.equal(await page.locator('#save-button').getAttribute('aria-label'), 'Open export menu');
       if (touch) await page.locator('#save-button').tap();
       else await page.locator('#save-button').click();
-      assert.equal(await page.locator('#export-download-label').innerText(), 'Download');
+      assert.equal(await page.locator('#save-png .option-label').innerText(), 'Download PNG');
       assert.match(await page.locator('#save-svg').getAttribute('aria-label'), /^Download SVG:/);
       assert.equal(await page.locator('#export-settings').isVisible(), true);
       assert.equal(await page.locator('#save-loop-gif').isVisible(), false);
