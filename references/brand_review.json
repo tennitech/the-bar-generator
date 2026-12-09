@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "reviewedOn": "2026-12-09",
-  "reviewer": "OpenAI GPT-6 via Codex, source review, implementation, browser testing and self-review",
+  "reviewer": "OpenAI via Codex, research, implementation, testing and self-review",
   "sourceSnapshot": "2026-11-17",
-  "changeFingerprint": "84c82dd5266cbb2f762d04e2e108bfee7c3a112ec340a91407a4db371e43c54d",
+  "changeFingerprint": "c2b478495cd43cd36cacd83ffb423e85026cd87f683efcf886168fa02e20aca4",
   "areas": {
     "foundations": {
       "status": "reviewed",
-      "rationale": "The selected preview color continues across the navigation area so the generated mark carries the visual emphasis. The launcher and editor actions remain reachable on each layout.",
+      "rationale": "The selector gives the existing Union bar a clear organizational home, and both launchers use the same visible name.",
       "sources": [
         "home",
         "about-our-brand",
@@ -16,7 +16,7 @@
     },
     "copy": {
       "status": "reviewed",
-      "rationale": "Back to launcher keeps its existing wording and accessible name when the visible label is hidden on compact layouts. The actions group identifies the controls without adding visible copy.",
+      "rationale": "Naming Conventions explicitly preserves Rensselaer Union as an established name. The picker uses uppercase, and the About heading uses its existing title style. The organizational attribution is retained.",
       "sources": [
         "naming-conventions",
         "voice-tone"
@@ -24,7 +24,7 @@
     },
     "interface": {
       "status": "reviewed",
-      "rationale": "The top surface uses the existing canvas color and the standalone launcher link uses regular-weight RPIGeist. Contrast is evaluated against the canvas independently of the logo ink. On compact layouts the action group sits in a reserved row above the safe area, and the Export popup opens into the available space above it. The launcher reveals its outline on keyboard focus. The open sidebar paints behind the desktop actions up to the top edge and behind the compact actions down to the bottom edge. The controls and sidebar scrolling area remain independently reachable. Hover decoration is confined to the visible launcher label, with the existing keyboard outline still surrounding the link. The compact side rail reaches the top edge and has its own column beside the preview. In portrait the controls use a bottom sheet. The bottom toolbar is separated from the sidebar and its controls by a divider; zoom is hidden while the compact sidebar is open.",
+      "rationale": "The existing Organizations optgroup puts Rensselaer Union first. Other organization names follow alphabetical order. Shared styles, option roles and keyboard interactions apply to the moved row.",
       "sources": [
         "design-principles",
         "color",
@@ -34,7 +34,7 @@
     },
     "bar-and-exports": {
       "status": "reviewed",
-      "rationale": "The canvas reserves the controls row using the existing responsive workspace sizing. Export choices and file renderers keep the shared capture, colors, vector geometry and clear space. The popup and unavailable-export explanation follow the controls to the bottom on compact layouts.",
+      "rationale": "The union style value, route, artwork, geometry and serializers are retained. Launchers read the new label while pulling artwork from the same SVG renderer.",
       "sources": [
         "logo-system",
         "the-bar",
@@ -44,17 +44,17 @@
     },
     "media": {
       "status": "not-applicable",
-      "rationale": "The visual evidence captures the existing editor controls and preview. The interface change adds no runtime media.",
+      "rationale": "The attached review capture documents the Organizations menu in the existing editor. No new production media or artwork is used.",
       "sources": []
     },
     "assets-and-approvals": {
       "status": "not-applicable",
-      "rationale": "The existing bundled font, logo and icons support the navigation change. The two evidence images are editor screenshots. The change uses no new font, logo, or lockup.",
+      "rationale": "The review capture uses the existing picker text and generated sample geometry. No runtime asset, lockup or official-library submission is part of this change.",
       "sources": []
     },
     "governance": {
       "status": "not-applicable",
-      "rationale": "The review covers editor navigation and responsive export placement. The governing rules and captured source records are unchanged.",
+      "rationale": "The policy, captured sources and validation rules retain their existing scope.",
       "sources": []
     }
   },
@@ -72,38 +72,38 @@
       "B09",
       "B10"
     ],
-    "disposition": "B01–B10 remain open. Navigation uses the existing app palette and supplied type. The change makes no new interpretation of artwork, font rights, logo composition or library approval."
+    "disposition": "B01–B10 retain their documented scope. This change labels and reorders a previously listed style and makes no new approval or permission claim."
   },
   "requiresFormalApproval": false,
-  "approvalStatus": "not-required-for-navigation-layout",
-  "approvalRationale": "This is an editor layout adjustment using the existing app controls, color palettes and fonts. It makes no official library submission or new institutional asset.",
+  "approvalStatus": "not-required-for-picker-organization",
+  "approvalRationale": "This reorders and renames an existing picker option using the established organization name. It introduces no new mark, club approval request or library submission.",
   "approvalEvidence": "No formal institutional approval claimed.",
-  "publicationScope": "Draft review in the public GitHub repository. Owner acceptance and private Brand Hub verification are pending.",
+  "publicationScope": "Owner authorized publication to the existing public repository and GitHub Pages on December 9. Scope covers the picker, consistent launcher and About labels, ordering regression coverage and a cropped application screenshot.",
   "checks": [
     {
       "name": "brand-policy",
       "result": "passed",
-      "evidence": "The local brand guard verifies the required source citations and current changed-file fingerprint."
+      "evidence": "Verified archived source integrity and the changed-file fingerprint with the brand guard."
     },
     {
       "name": "unit-tests",
       "result": "passed",
-      "evidence": "Jest passed 1293 tests across 106 suites on Node 22.23.0, including the synchronized generator shell, route bootstrap and launcher prefetch. After integrating Triangle Grid row offset (#274), all 1298 tests across 106 suites passed."
+      "evidence": "1,298 Jest tests in 106 suites on Node 22.23.0, including the Organizations ordering and label regression."
     },
     {
       "name": "rendered-ui",
       "result": "passed",
-      "evidence": "Chromium and WebKit exercised the desktop, phone and short landscape layout with reduced motion, launcher navigation, keyboard focus, sidebar toggles and export popup bounds. The Chromium theme smoke covered all ten available colors and measured launcher contrast. The WebKit mobile theme smoke covered all available colors on four routes in portrait and landscape, independent browser surfaces, repeated toggles, reload, Escape and viewport resize. The dark theme desktop and phone screenshots show the resulting placement. Both browsers passed 48 layout, first-paint and keyboard interaction cases, including local iframe fixtures and Mission Control’s unavailable Export explanation. The mobile theme smoke passed in both browsers. The follow-up measures the open sidebar against the desktop top and compact bottom in both engines, including layout breakpoints and the action button hit target. The refreshed Ring Wavefunction screenshots show the sidebar open in both layouts. The final hover check passed in Chromium and WebKit. It verified the resting label, label-only hover underline, visible keyboard focus ring, and compact arrow-only navigation. The dark-theme crop documents the desktop hover state. The compact revision reproduced Ring Wavefunction at 848 × 793 with a fine pointer. Both engines checked the compact rail and portrait sheet, preview fit, bottom toolbar separator and touch targets, zoom spacing, native touch scrolling and keyboard focus, and portrait and short landscape theme surfaces. After integration, the new Triangle Grid Loop and Speed controls and the GIF entry were reachable on the compact side rail in both engines. Each browser passed all 50 header, layout, first-paint and fixture cases on the integrated checkout. Compact focus keeps the workspace from scrolling behind the toolbar."
+      "evidence": "Chromium and WebKit at 1440 × 900 and iPhone 13 emulation. Verified direct route, Organizations order, absence from Static, desktop keyboard selection and focus, mobile touch selection, no label clipping and 5.42:1 selected-row text contrast. Both launcher sample routes and the About title use the new name. Inspected the Chromium Organizations capture."
     },
     {
       "name": "preview-export-parity",
-      "result": "passed",
-      "evidence": "The settings-first export smoke passed in Chromium and WebKit at six widths, including actual PNG downloads. A focused layout run downloaded SVGs through the editor in Chromium and WebKit on desktop, phone and short landscape. The theme smoke decoded sample transparent PNGs and checked their alpha. The edge follow-up also downloaded PNG and SVG from Ring Wavefunction in both engines at 1440 px desktop, 390 px portrait and 844 × 290 px landscape. Ring Wavefunction PNG and SVG downloads passed in both engines at the reported 848 × 793, desktop, portrait touch, and short landscape touch widths."
+      "result": "not-applicable",
+      "evidence": "The change leaves geometry and export paths intact. The launcher verification rendered the same Union polygon-based SVG sample from both launcher routes."
     },
     {
-      "name": "owner-acceptance",
-      "result": "pending",
-      "evidence": "The owner reported compact sidebar and toolbar crowding in revision eecbb4be and supplied a Ring Wavefunction screenshot. Review of the compact revision and verification in the private Brand Hub are pending."
+      "name": "user-acceptance",
+      "result": "passed",
+      "evidence": "On December 9 the owner confirmed the preview at b493f404 after being asked to check that Rensselaer Union appears first in Organizations. The release candidate integrates the current navigation layout from #273 and retains the accepted order and label."
     }
   ]
 }

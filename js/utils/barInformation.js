@@ -74,7 +74,7 @@
     "text": "Segment widths follow Fibonacci values 34, 21, 13, 8, 5, 3, 2 and 1, separated by gaps. This arrangement illustrates the sequence, not a measurement from nature."
   },
   "union": {
-    "title": "Union",
+    "title": "Rensselaer Union",
     "text": "The official bar of the Rensselaer Union."
   },
   "well-modes": {
