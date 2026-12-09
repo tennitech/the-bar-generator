@@ -11,7 +11,7 @@ const evidence = process.env.RPI_EVIDENCE_DIR;
   try {
     if (evidence) await fs.mkdir(evidence, { recursive: true });
     for (const [width, height, theme] of [[320, 568, 'black'], [390, 844, 'gray-on-red'],
-      [900, 850, 'white'], [901, 850, 'white'], [844, 390, 'black'], [1440, 900, 'gray-on-red']]) {
+      [900, 850, 'white'], [901, 850, 'white'], [844, 390, 'black'], [1440, 900, 'white-on-red']]) {
       const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' });
       const errors = [];
       page.on('pageerror', error => errors.push(error.message));
@@ -61,6 +61,30 @@ const evidence = process.env.RPI_EVIDENCE_DIR;
       });
       assert(contrast.every(ratio => ratio >= 4.5), JSON.stringify(contrast));
       if (evidence) await menu.screenshot({ path: `${evidence}/${engine}-${width}-default.png` });
+      const look = locator => locator.evaluate(node => {
+        const { backgroundColor, borderColor, color, boxShadow } = getComputedStyle(node);
+        return { backgroundColor, borderColor, color, boxShadow };
+      });
+      const choice = await look(menu.locator('.export_choice:has(input:checked)').first());
+      const unselected = await look(menu.locator('.export_choice:not(:has(input:checked))').first());
+      assert.notEqual(choice.backgroundColor, unselected.backgroundColor);
+      assert.notEqual(choice.boxShadow, 'none');
+      const png = page.locator('#save-png');
+      const copy = page.locator('#copy-png');
+      const idle = await look(png);
+      for (const action of [copy, page.locator('#save-svg')]) assert.deepEqual(await look(action), idle);
+      if (width >= 900) {
+        const menuSurface = (await look(menu)).backgroundColor;
+        for (const action of [png, copy]) {
+          await action.hover();
+          await action.evaluate(async node => { await Promise.allSettled(node.getAnimations().map(animation => animation.finished)); });
+          const hovered = await look(action);
+          assert.equal(hovered.backgroundColor, idle.color);
+          assert.equal(hovered.color, menuSurface);
+        }
+        await page.mouse.move(2, height - 2);
+      }
+
       assert(await menu.evaluate(element => {
         const controls = ['#export-composition-logo', '#export-background-transparent', '#export-size-large', '#save-png']
           .map(selector => element.querySelector(selector));
