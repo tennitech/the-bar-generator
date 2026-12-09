@@ -13,7 +13,7 @@ html.has-selector-entrance.is-selector-entering [data-entry-mode="stagger"] [dat
   opacity: 0;
 }
 html.has-selector-entrance.is-selector-entering [data-entry-mode="stagger"] [data-entrance-bar="active"] {
-  animation: selectorBarReveal var(--selector-bar-duration, 220ms) ease-out var(--selector-bar-delay, 0ms) both;
+  animation: selectorBarReveal var(--selector-bar-duration, 420ms) ease-out var(--selector-bar-delay, 0ms) both;
 }
 @keyframes selectorBarReveal {
   from { opacity: 0; }

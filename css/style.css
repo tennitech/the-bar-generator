@@ -4012,9 +4012,11 @@ body:is(.theme-white-on-red, .theme-gray-on-red) .header_launcher-link {
   gap: 0.375rem;
 }
 
-.header_launcher-link:hover .header_launcher-label {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+@media (hover: hover) {
+  .header_launcher-link:hover .header_launcher-label {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
 }
 
 .header_launcher-link:focus-visible {

@@ -14,6 +14,7 @@ const DRAG_THRESHOLD = 8;
 const INERTIA_FRICTION = 2.8;
 const INERTIA_CATCH_GRACE_MS = 180;
 const INERTIA_CATCH_DISTANCE = 18;
+const WHEEL_SETTLE_MS = 150;
 const INERTIA_STOP_SPEED = 8;
 const RELEASE_PROJECTION_SECONDS = 0.28;
 const RELEASE_SPRING_FREQUENCY = 10;
@@ -234,14 +235,11 @@ function createAssetElement(path) {
 }
 
 function syncRowTargetFactor(state) {
-  state.targetFactor = state.isPressed
-    ? PRESS_SPEED_FACTOR
-    : state.isHovered || state.focusedAsset || state.detailsAsset
-      ? HOVER_SPEED_FACTOR
-      : 1;
+  const held = state.isHovered || state.focusedAsset || state.detailsAsset || state.wheelSettleTimer;
+  state.targetFactor = state.isPressed ? PRESS_SPEED_FACTOR : held ? HOVER_SPEED_FACTOR : 1;
   // Keep a hovered link exactly still. Deliberate drag momentum is separate
   // from autoplay, so a release can coast even while the pointer stays here.
-  if (state.isPressed || state.isHovered || state.focusedAsset || state.detailsAsset) state.currentFactor = 0;
+  if (state.isPressed || held) state.currentFactor = 0;
 }
 
 function advanceRowSpeed(currentFactor, targetFactor, dt) {
@@ -437,6 +435,8 @@ function advanceRowInertia(velocity, seconds, offset = -velocity * RELEASE_PROJE
 
 function resetRowInteraction(state) {
   const drag = state.drag;
+  if (state.wheelSettleTimer) clearTimeout(state.wheelSettleTimer);
+  state.wheelSettleTimer = null;
   if (drag) state.suppressClick = true;
   state.drag = null;
   state.inertiaVelocity = 0;
@@ -576,6 +576,7 @@ function bindAssetInteractions(asset, state) {
     setHoveredAsset(state, hovered);
     syncRowTargetFactor(state);
     if (asset.hasPointerCapture(event.pointerId)) asset.releasePointerCapture(event.pointerId);
+    if (released && drag.moved && !state.inertiaVelocity) state.onMotionSettled?.();
   }
 
   asset.addEventListener('pointerup', finishPress);
@@ -632,6 +633,7 @@ function bindRowWheel(state) {
     state.inertiaOffset = 0;
     state.inertiaOrigin = null;
     state.currentFactor = 0;
+    state.onHorizontalWheel?.();
     // Positive scroll deltas move content left, regardless of lane direction.
     state.travel -= delta * state.direction;
     updateRowLayout(state);
@@ -667,6 +669,7 @@ function createRow(index) {
     inertiaVelocity: 0,
     inertiaOffset: 0,
     inertiaOrigin: null,
+    wheelSettleTimer: null,
     suppressClick: false,
     rowWidth: 0,
     rowHeight: 0,
@@ -1019,7 +1022,7 @@ function bindMarqueeDetails(stage, rowStates, panel) {
   const link = panel.querySelector('[data-marquee-details-link]');
   const fineHover = window.matchMedia?.('(hover: hover) and (pointer: fine)');
   let selection = null;
-  let pressedAsset = null, pressType = '';
+  let hoverPoint = null;
 
   stage.tabIndex = 0;
   stage.setAttribute('role', 'group');
@@ -1070,7 +1073,7 @@ function bindMarqueeDetails(stage, rowStates, panel) {
 
   function open(asset, focus = false) {
     const state = rowStates.find(row => row.element === asset.closest('.marquee_row'));
-    if (!state || state.drag) return false;
+    if (!state || state.drag || (!focus && (state.wheelSettleTimer || state.inertiaVelocity || state.inertiaOffset))) return false;
     if (selection?.asset !== asset) {
       if (selection) panel.hidePopover();
       selection = { asset, state, focus };
@@ -1117,42 +1120,73 @@ function bindMarqueeDetails(stage, rowStates, panel) {
     if (focus) (asset.isConnected ? asset : stage).focus({ preventScroll: true });
   });
   document.addEventListener('pointerdown', event => {
-    pressedAsset = event.target.closest('.bar_asset_wrap');
-    pressType = event.pointerType;
-    if (!panel.contains(event.target) && (pressType === 'mouse' || !pressedAsset)) panel.hidePopover();
+    if (!panel.contains(event.target)) panel.hidePopover();
   });
   window.addEventListener('pagehide', () => {
     panel.hidePopover();
   });
 
+  function rememberHoverPoint(event) {
+    hoverPoint = event.pointerType === 'touch' ? null : { x: event.clientX, y: event.clientY };
+  }
+
+  for (const state of rowStates) {
+    state.onMotionSettled = () => {
+      if (document.hidden || !hoverPoint || fineHover?.matches === false || selection?.focus) {
+        syncRowTargetFactor(state);
+        return;
+      }
+      // Momentum can move or recycle the original tile. Read the settled hit target.
+      const hit = document.elementFromPoint(hoverPoint.x, hoverPoint.y)?.closest('.bar_asset_wrap');
+      const asset = hit?.closest('.marquee_row') === state.element ? hit : null;
+      state.isHovered = Boolean(asset);
+      setHoveredAsset(state, asset);
+      syncRowTargetFactor(state);
+      if (asset) open(asset);
+    };
+    state.onHorizontalWheel = () => {
+      clearTimeout(state.wheelSettleTimer);
+      // Trackpads deliver native momentum as wheel events and expose no wheel-end event.
+      state.wheelSettleTimer = setTimeout(() => {
+        state.wheelSettleTimer = null;
+        state.onMotionSettled();
+      }, WHEEL_SETTLE_MS);
+      syncRowTargetFactor(state);
+    };
+  }
+
   function showHoveredAsset(event) {
-    if (event.pointerType === 'touch' || fineHover?.matches === false || event.buttons || selection?.focus) return;
+    rememberHoverPoint(event);
+    if (!hoverPoint || fineHover?.matches === false || event.buttons || selection?.focus) return;
     const asset = event.target.closest('.bar_asset_wrap');
     if (asset && asset !== selection?.asset) open(asset);
   }
   stage.addEventListener('pointerover', showHoveredAsset);
   stage.addEventListener('pointermove', showHoveredAsset);
+  stage.addEventListener('pointerdown', rememberHoverPoint, true);
+  stage.addEventListener('pointerup', rememberHoverPoint, true);
+  stage.addEventListener('pointerleave', () => { hoverPoint = null; });
   stage.addEventListener('pointerout', event => {
     const asset = selection?.asset;
     if (asset && asset === event.target.closest('.bar_asset_wrap') && !asset.contains(event.relatedTarget)) dismissHover();
   });
-  window.addEventListener('blur', dismissHover);
-  fineHover?.addEventListener?.('change', dismissHover);
+  function clearHover() {
+    hoverPoint = null;
+    dismissHover();
+  }
+  window.addEventListener('blur', clearHover);
+  fineHover?.addEventListener?.('change', clearHover);
   panel.addEventListener('focusin', () => {
     if (selection) selection.focus = true;
     panel.removeAttribute('data-hover-preview');
   });
 
   stage.addEventListener('click', event => {
-    const asset = event.target.closest('.bar_asset_wrap');
-    // WebKit can dispatch a mouse-typed click after a touch pointer sequence.
-    const pointerType = asset === pressedAsset ? pressType : event.pointerType;
-    if (!asset || event.defaultPrevented || event.button !== 0 || (event.detail && pointerType === 'mouse')
+    // Pointer activation follows the native anchor. Keyboard activation opens its named details.
+    if (event.defaultPrevented || event.button !== 0 || event.detail || event.pointerType
       || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    if (event.detail && selection?.asset === asset) {
-      event.preventDefault();
-      panel.hidePopover();
-    } else if (open(asset, true)) event.preventDefault();
+    const asset = event.target.closest('.bar_asset_wrap');
+    if (asset && open(asset, true)) event.preventDefault();
   });
   stage.addEventListener('focusin', event => {
     if (!event.target.matches('.bar_asset_wrap')) return;
@@ -1284,8 +1318,7 @@ async function initMarqueeScene(samples, stream) {
         state.travel += state.baseSpeed * state.currentFactor * dt * speedScale;
       }
       updateRowLayout(state);
-      // Keep a hover label aligned as a deliberate drag release continues to coast.
-      if (coasting && state.detailsAsset) positionDetails();
+      if (coasting && !state.inertiaVelocity && !state.inertiaOffset) state.onMotionSettled?.();
     });
 
     animationFrame = window.requestAnimationFrame(animateRows);
@@ -1305,9 +1338,11 @@ async function initMarqueeScene(samples, stream) {
     if (document.hidden || motion.paused) {
       if (document.hidden) cancelInteractions();
       else rowStates.forEach(state => {
+        const coasting = state.inertiaVelocity || state.inertiaOffset;
         state.inertiaVelocity = 0;
         state.inertiaOffset = 0;
         state.currentFactor = 0;
+        if (coasting) state.onMotionSettled?.();
       });
       if (animationFrame) window.cancelAnimationFrame(animationFrame);
       animationFrame = 0;

@@ -85,7 +85,7 @@
     // Interleave nearby samples so the sequence has no travelling front.
     const blankLead = 140;
     const delays = [0, 340, 170, 510, 170, 0, 340].map(delay => delay + blankLead);
-    const barDuration = 220;
+    const barDuration = 420;
     const duration = bars.length ? barDuration + Math.max(...delays.slice(0, bars.length)) : repeat ? 400 : 580;
     const asciiDuration = repeat ? 440 : 640;
     const pass = { plane, kind: 'selector', frame: 0, styles: [], hold: true, timer: 0,

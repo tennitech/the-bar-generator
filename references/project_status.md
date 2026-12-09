@@ -1,7 +1,15 @@
+## December 9 launcher touch navigation
+
+Tapping a bar on either launcher opens that sample's exact editor link.
+Horizontal swipes browse the lane. Mouse hover reveals the title. If
+the pointer stays over the lane, the title returns for the bar beneath
+it after the swipe or drag settles. Keyboard activation still opens the
+named details link.
+
 ## December 9 generator navigation
 
 The editor's top surface matches the selected preview background. Back to
-launcher uses regular-weight RPIGeist as a standalone link. Hovering
+launcher uses regular-weight RPIGeist as a standalone link. Mouse hover
 underlines the label, and keyboard focus outlines the whole link.
 GitHub, Export, and the design controls toggle form a group at the upper
 right.
@@ -127,7 +135,7 @@ row directions, and drag and pause behavior retain their existing paths.
 On both launcher routes, the gallery starts blank for 140 ms after the
 artwork is ready. Samples then emerge in place in four interleaved
 groups, starting 170 ms apart. Each sample fades from fully hidden to
-full opacity over 220 ms. The full sequence takes up to 870 ms. Horizontal
+full opacity over 420 ms. The full sequence takes up to 1,070 ms. Horizontal
 travel holds until the gallery is fully visible, then eases into the
 existing row speeds.
 The Back to launcher link and browser history restore the gallery
